@@ -11,6 +11,7 @@ export const PERMISOS = [
   { k: 'ganancias', n: 'Ver ganancias, costos y reportes', g: 'Dinero', i: 'grafico', delicado: 've cuánto ganas, tus costos y todos los reportes' },
   { k: 'gastos', n: 'Anotar gastos y pagar cuentas', g: 'Dinero', i: 'dinero' },
   { k: 'cierre', n: 'Hacer el cierre del día', g: 'Dinero', i: 'candado' },
+  { k: 'confirmar', n: 'Confirmar pagos con el banco', g: 'Dinero', i: 'check' },
   { k: 'anteriores', n: 'Registrar ventas, gastos y abonos de días anteriores', g: 'Dinero', i: 'calendario', delicado: 'puede anotar ventas, gastos y abonos con fecha de días pasados' },
   { k: 'tasas', n: 'Cambiar las tasas del dólar y del euro', g: 'Dinero', i: 'sube' },
   { k: 'productos', n: 'Agregar productos y cambiar precios', g: 'Inventario', i: 'etiqueta' },
@@ -40,6 +41,8 @@ export function puede(S, perfil, k) {
   if (k === 'equipo' && enAparatoEquipo) return false;
   if (perfil.rol === 'dueno') return true;
   const r = rolDe(S, perfil);
+  // Confirmar pagos es nuevo: los roles guardados antes lo heredan de “Cambiar los ajustes del negocio”.
+  if (k === 'confirmar' && r && r.p.confirmar === undefined) return !!r.p.ajustes;
   return !!(r && r.p[k]);
 }
 // Qué puede tocar quien administra: el dueño todo; un administrador no cambia al dueño ni a otros administradores,

@@ -13,8 +13,10 @@ import { Icono, Chips, iniciales, TONOS, avisar, hace } from '../ui.js';
 export function Equipo() {
   const { S, D, E, T, tel, abrir, yo, puede } = useApp();
   const N = useNube();
-  // Si una función está apagada (fiado, órdenes, inventario), su permiso no se muestra.
-  const DEP = { fiado: 'fiado', ordenes: 'ordenes', reponer: 'inventario' }, visible = pm => (pm.k !== 'tasas' || D.dual) && (!DEP[pm.k] || T.mod(DEP[pm.k]));
+  // Si una función está apagada (fiado, órdenes, inventario), su permiso sale apagado con el aviso de dónde encenderla.
+  const DEP = { fiado: 'fiado', ordenes: 'ordenes', reponer: 'inventario' }, visible = pm => pm.k !== 'tasas' || D.dual;
+  const NOM_FUN = { fiado: 'Fiado y cuentas por cobrar', ordenes: 'Órdenes', inventario: 'Inventario' };
+  const falta = pm => DEP[pm.k] && !T.mod(DEP[pm.k]) ? 'Primero enciende “' + NOM_FUN[DEP[pm.k]] + '” en Ajustes → Funciones' : pm.k === 'confirmar' && !S.negocio.pedirRef ? 'Se usa con “Pedir referencia” encendido (Ajustes → Formas de pago)' : '';
   const roles = S.roles;
   const editables = roles.filter(r => !r.fijo);
   const [rolSel, setRolSel] = useState(editables[0] ? editables[0].id : '');
@@ -22,6 +24,7 @@ export function Equipo() {
   const ventasDe = pid => S.ventas.filter(v => v.por === pid && v.t >= hoy0 && !v.anulada && !v.dev).length;
   const porPersona = S.perfiles.filter(p => r.porPersona[p.id]).map((p, i) => ({ n: p.n, v: r.porPersona[p.id], c: color(S.perfiles.indexOf(p)), i: 'personas' }));
   const tocar = (rol, k, on) => {
+    if (DEP[k] && !T.mod(DEP[k])) { avisar(falta(PERMISOS.find(p => p.k === k))); return; }
     if (rol.fijo) { avisar('El dueño siempre puede todo'); return; }
     if (!puedeEditarRol(yo, rol.id) || !puedeEditarPermiso(yo, k)) { avisar('Solo el dueño puede cambiar esto'); return; }
     const pm = PERMISOS.find(p => p.k === k);
@@ -58,8 +61,8 @@ export function Equipo() {
     <span class="sub" style="display:block;margin:-4px 0 10px">Toca para dar o quitar un permiso. El dueño siempre puede todo.</span>
     <div style="overflow-x:auto"><table class="matriz">
       <thead><tr><th>Permiso</th>${roles.map(rl => html`<th>${rl.n}${puedeBorrar(rl) ? html`<br /><button type="button" class="enlace-tasa toca" style="font-size:11px;color:var(--out-text)" onClick=${() => abrir('rolBorrar', { rid: rl.id })}>Borrar</button>` : null}</th>`)}</tr></thead>
-      <tbody>${PERMISOS.filter(visible).map(pm => html`<tr key=${pm.k}><td><span class="fila" style="gap:8px"><span class="simb-c" style="--c:var(--c1)"><${Icono} n=${pm.i} t=${14} /></span>${pm.n}</span></td>
-        ${roles.map(rl => { const on = rl.fijo || !!rl.p[pm.k], bloq = rl.fijo || !puedeEditarRol(yo, rl.id) || !puedeEditarPermiso(yo, pm.k); return html`<td><button type="button" class=${'permiso-btn toca ' + (on ? 'on' : 'off')} role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${pm.n + ' · ' + rl.n} title=${bloq ? (rl.fijo ? 'El dueño siempre puede todo' : 'Solo el dueño puede cambiar esto') : ''} style=${{ opacity: bloq ? 0.55 : 1 }} onClick=${() => tocar(rl, pm.k, on)}><${Icono} n=${on ? 'check' : 'menos1'} t=${15} g=${2.8} /></button></td>`; })}
+      <tbody>${PERMISOS.filter(visible).map(pm => html`<tr key=${pm.k}><td><span class="fila" style="gap:8px"><span class="simb-c" style="--c:var(--c1)"><${Icono} n=${pm.i} t=${14} /></span><span>${pm.n}${falta(pm) ? html`<span class="sub faint" style="display:block;font-size:11px">${falta(pm)}</span>` : null}</span></span></td>
+        ${roles.map(rl => { const on = rl.fijo || (pm.k === 'confirmar' && rl.p.confirmar === undefined ? !!rl.p.ajustes : !!rl.p[pm.k]), bloq = rl.fijo || !puedeEditarRol(yo, rl.id) || !puedeEditarPermiso(yo, pm.k); return html`<td><button type="button" class=${'permiso-btn toca ' + (on ? 'on' : 'off')} role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${pm.n + ' · ' + rl.n} title=${bloq ? (rl.fijo ? 'El dueño siempre puede todo' : 'Solo el dueño puede cambiar esto') : ''} style=${{ opacity: bloq ? 0.55 : 1 }} onClick=${() => tocar(rl, pm.k, on)}><${Icono} n=${on ? 'check' : 'menos1'} t=${15} g=${2.8} /></button></td>`; })}
       </tr>`)}</tbody>
     </table></div>
   </section>`;
@@ -68,10 +71,10 @@ export function Equipo() {
   const PorRol = rolActual ? html`<section class="tarjeta entra" data-guia="roles" style="--i:1">
     <div class="tarjeta-tit">Qué puede hacer cada rol<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('rol')}>+ Rol</button></div>
     <${Chips} opciones=${editables.map(x => ({ v: x.id, n: x.n }))} valor=${rolActual.id} onCambio=${setRolSel} desliza chico />
-    <div class="lista" style="margin-top:8px">${PERMISOS.filter(visible).map(pm => { const on = !!rolActual.p[pm.k], bloq = !puedeEditarRol(yo, rolActual.id) || !puedeEditarPermiso(yo, pm.k); return html`
-      <button type="button" key=${rolActual.id + pm.k} class="item toca" role="switch" aria-checked=${on ? 'true' : 'false'} style=${{ color: 'var(--ink)', opacity: bloq ? 0.6 : 1 }} onClick=${() => tocar(rolActual, pm.k, on)}>
+    <div class="lista" style="margin-top:8px">${PERMISOS.filter(visible).map(pm => { const on = pm.k === 'confirmar' && rolActual.p.confirmar === undefined ? !!rolActual.p.ajustes : !!rolActual.p[pm.k], bloq = !puedeEditarRol(yo, rolActual.id) || !puedeEditarPermiso(yo, pm.k), apagada = DEP[pm.k] && !T.mod(DEP[pm.k]), nota = falta(pm); return html`
+      <button type="button" key=${rolActual.id + pm.k} class="item toca" role="switch" aria-checked=${on ? 'true' : 'false'} style=${{ color: 'var(--ink)', opacity: bloq || apagada ? 0.6 : 1 }} onClick=${() => tocar(rolActual, pm.k, on)}>
         <span class="simb-c" style=${{ '--c': on ? 'var(--in)' : 'var(--faint)', width: '32px', height: '32px' }}><${Icono} n=${pm.i} t=${16} /></span>
-        <span class="crece" style="font-size:14px">${pm.n}${pm.principal ? html`<span class="sub faint" style="display:block;font-size:11px">Solo cuentas principales</span>` : null}</span>
+        <span class="crece" style="font-size:14px">${pm.n}${pm.principal ? html`<span class="sub faint" style="display:block;font-size:11px">Solo cuentas principales</span>` : null}${nota ? html`<span class="sub faint" style="display:block;font-size:11px">${nota}</span>` : null}</span>
         <span class=${'inter' + (on ? ' on' : '')}></span>
       </button>`; })}</div>
     <span class="sub faint" style="display:block;margin-top:8px">El dueño siempre puede todo. Un administrador no puede cambiar a otros administradores.</span>

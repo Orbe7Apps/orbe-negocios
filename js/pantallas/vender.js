@@ -194,7 +194,7 @@ export function Vender() {
   // La frase de arriba: cuánto llevas hoy o, con algo en la venta, cuánto va esta.
   const hoyR = resumen(inicioDia(Date.now()), Date.now() + 1, suc), cosa = T.inv ? 'producto' : 'servicio';
   const FraseVender = !prods.length ? null : html`<${Frase}><span>${!prods.length ? html`Agrega tu primer ${cosa} y aquí lo ${T.inv ? 'vendes' : 'cobras'} con un toque.`
-    : n ? html`En esta venta: <b>${items.length} ${items.length === 1 ? cosa : cosa + 's'}</b> por <b class="v num">${D.m(total)}</b>${D.dual ? html` <span class="num">(${D.bs(total).map((x, i, a) => (i ? ' · ' : '') + x.t + (a.length > 1 ? ' ' + (i ? x.n : 'con ' + x.n) : '')).join('')})</span>` : ''}.`
+    : n ? html`En esta venta: <b>${items.length} ${items.length === 1 ? cosa : cosa + 's'}</b> por <b class="v num">${D.m(total)}</b>${D.dual ? html` <span class="num">(${D.st(total)})</span>` : ''}.`
     : hoyR.n ? html`Hoy llevas <b class="v num">${D.m(hoyR.total)}</b> en ${hoyR.n} ${hoyR.n === 1 ? 'venta' : 'ventas'}. Toca lo que se lleva para empezar otra.`
     : html`Aún no hay ventas hoy. Toca lo que se lleva para empezar.`}</span>${tel && D.dual ? html` <${ChipTasa} chico />` : null}</${Frase}>`;
 
@@ -222,7 +222,7 @@ export function Vender() {
       <section class="tarjeta entra" style="--i:3"><div class="tarjeta-tit">Hoy${suc ? ' en ' + suc : ' en la caja'}<span class="fila" style="gap:8px"><span class="sub">${r.n} ${r.n === 1 ? "venta" : "ventas"}</span>${T.mod('caja') && html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('caja')}><${Icono} n="billete" t=${14} />Caja</button>`}</span></div>
         <div class="rejilla-3" style="margin-bottom:14px">
           <div class="cifra"><span class="sub">Vendido</span><${Monto} v=${r.total} f=${D.m} clase="v" /></div>
-          <div class="cifra"><span class="sub">Ticket promedio</span><${Monto} v=${r.ticket} f=${D.m} clase="v" /></div>
+          <div class="cifra"><span class="sub">Venta promedio</span><${Monto} v=${r.ticket} f=${D.m} clase="v" /></div>
           <div class="cifra"><span class="sub">Fiado</span><${Monto} v=${r.fiado} f=${D.m} clase="v amber" /></div>
         </div>
         ${pagos.length ? html`<${Reparto} segs=${pagos} f=${D.m} titulo="Cómo te pagaron" tam=${104} grosor=${9} hueco=${3} />` : html`<p class="vacio">Todavía no hay ventas hoy.</p>`}

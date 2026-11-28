@@ -316,5 +316,5 @@ function segundaTasa(S, P) {
   S.negocio.pays.filter(m => cobraEnOtra(P, m) && tp[m]).forEach(m => { cuenta[tp[m]] = (cuenta[tp[m]] || 0) + 1; });
   const k = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0]; if (!k) return null;
   const v = tasaDe(k), x = (TASAS_EXTRA[P.id] || []).find(t => t.k === k);
-  return { k, v, n: k === 'propia' ? 'tu tasa' : k === 'euro' ? 'BCV €' : x ? x.n.toLowerCase() : k, ver: S.negocio.bsVer || 'dos' };
+  return { k, v, n: k === 'euro' ? 'BCV €' : 'tasa ' + (k === 'usdt' ? 'USDT' : x ? x.n.toLowerCase() : k), ver: S.negocio.bsVer || 'dos' };
 }

@@ -125,7 +125,7 @@ export function Armar({ d, cerrar }) {
       ${costo > 0 && puede('ganancias') && html`<span class="sub num">Costo ${D.m(costo)} · ganas ${D.m(fin - costo)}</span>`}
     </div>
     <label class="campo"><span>Precio final (lo puedes cambiar)</span><input class="grande num" type="text" inputmode="decimal" value=${precio == null ? coma(sug) : precio} aria-label="Precio final" onInput=${ev => setPrecio(ev.target.value)} />
-      ${D.dual && fin > 0 && html`<span class="sub num">${D.s(fin)}</span>`}</label>
+      ${D.dual && fin > 0 && html`<span class="sub num">${D.st(fin)}</span>`}</label>
     <div class="chips">${redondeos.map(v => html`<button type="button" key=${v} class=${'chip chico toca' + (Math.abs(fin - v) < 0.004 ? ' on' : '')} onClick=${() => setPrecio(coma(v))}>${D.m(v)}</button>`)}</div>
     <label class="campo"><span>Detalles (opcional)</span><textarea rows="2" value=${det} placeholder=${torta ? 'Sabor, colores, letrero “Feliz 7, Sofía”…' : 'Colores, mensaje, medidas…'} onInput=${ev => setDet(ev.target.value)}></textarea></label>
     ${conEncargo && html`<div class="campo"><span>¿Cuándo se lo lleva?</span>

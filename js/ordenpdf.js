@@ -33,7 +33,7 @@ export function datosOrden(o, ctx) {
     estado: o.estado === 'cancelada' ? 'Cancelada' : (ESTADOS_ORDEN.find(e => e.k === o.estado) || {}).n || '',
     que: o.que, det: o.det || '',
     items: o.items.map(it => ({ n: it.n, q: it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
-    impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(total), totalOtra: D.dual ? D.s(total) : '', tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
+    impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(total), totalOtra: D.dual ? D.st(total) : '', bsN: D.dual ? total : 0, tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
     anticipo: ant > 0 ? D.m(ant) : '', saldo: D.m(saldo), saldoN: saldo,
     cond: n.condOrden != null ? n.condOrden : COND_ORDEN, papel: papelDe(P),
     recibidaHora: fechaHoraDoc(o.t), respN: resp, totalN: total, imp: tt.imp, taxIncl: !!n.taxIncl, desglose: tt.desglose || [], ...docDe(cli, P),
@@ -52,7 +52,7 @@ function datosCot(o, { S, P, D }) {
     recibida: fecha(o.t), cliente: cli.n, telCli: cli.tel || o.tel || '', entrega: fecha(o.vence), resp: resp ? 'Atendió: ' + resp : '',
     estado: (ESTADOS_COT[estadoCot(o)] || [''])[0], que: '', det: o.nota || '',
     items: o.items.map(it => ({ n: it.n, q: it.u ? String(it.q).replace('.', ',') + ' ' + it.u : it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
-    impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(tt.total), totalOtra: D.dual ? D.s(tt.total) : '', tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
+    impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(tt.total), totalOtra: D.dual ? D.st(tt.total) : '', bsN: D.dual ? tt.total : 0, tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
     anticipo: '', saldo: D.m(tt.total), saldoN: tt.total,
     cond: n.condCot != null ? n.condCot : COND_COT, papel: papelDe(P),
     recibidaHora: fechaHoraDoc(o.t), respN: resp, totalN: tt.total, imp: tt.imp, taxIncl: !!n.taxIncl, desglose: tt.desglose || [], ...docDe(cli, P),
@@ -85,8 +85,8 @@ export async function pdfOrden(o, ctx) {
     x.items.map((it, i) => [String(i + 1), it.n, String(it.q), it.p, it.t]), { vacio: o.cot ? 'Sin productos' : 'Sin trabajos anotados todavía' });
   const filas = [];
   if (x.imp > 0.004) { filas.push([x.taxIncl ? 'Base imponible' : 'Subtotal', D.m(x.totalN - x.imp)]); x.desglose.filter(d => d.r).forEach(d => filas.push([P.tax[0] + ' (' + String(d.r).replace('.', ',') + ' %)', D.m(d.imp)])); }
-  if (x.anticipo) { if (!filas.length) filas.push(['Total', x.total]); else filas.push(['Total', x.total]); filas.push(['Anticipo recibido', '−' + x.anticipo]); filas.push(['Saldo', x.saldo, 'fuerte']); if (x.totalOtra) filas.push(['Saldo en ' + x.tasa, D.s(x.saldoN), 'bs']); }
-  else { filas.push([o.cot ? 'Total' : 'Total a pagar', x.total, 'fuerte']); if (x.totalOtra) filas.push(['Total en ' + x.tasa, x.totalOtra, 'bs']); }
+  if (x.anticipo) { if (!filas.length) filas.push(['Total', x.total]); else filas.push(['Total', x.total]); filas.push(['Anticipo recibido', '−' + x.anticipo]); filas.push(['Saldo', x.saldo, 'fuerte']); if (x.totalOtra) filasBs(D, 'Saldo en ' + x.tasa, x.saldoN).forEach(f => filas.push(f.concat('bs'))); }
+  else { filas.push([o.cot ? 'Total' : 'Total a pagar', x.total, 'fuerte']); if (x.totalOtra) filasBs(D, 'Total en ' + x.tasa, x.bsN).forEach(f => filas.push(f.concat('bs'))); }
   const montoL = x.anticipo ? x.saldoN : x.totalN;
   const nota = tasa ? (o.cot ? 'Equivalente en bolívares calculado a la ' + tasa.nombre.toLowerCase().replace('tasa bcv', 'tasa oficial del BCV') + ' del ' + tasa.fecha + ' (' + tasa.valor + '). El monto en Bs se ajusta a la tasa del día del pago.'
     : tasa.nombre + ' del ' + tasa.fecha + ': ' + tasa.valor + '. El ' + (x.anticipo ? 'saldo' : 'total') + ' en Bs se calcula a la tasa del día del pago.') : '';
@@ -128,7 +128,7 @@ export function imprimirOrden(o, ctx) {
   if (x.imp > 0.004) { tot.push([x.taxIncl ? 'Base imponible' : 'Subtotal', D.m(x.totalN - x.imp)]); x.desglose.filter(d => d.r).forEach(d => tot.push([P.tax[0] + ' (' + String(d.r).replace('.', ',') + ' %)', D.m(d.imp)])); }
   if (x.anticipo) tot.push(['Total', x.total], ['Anticipo recibido', '−' + x.anticipo], ['Saldo', x.saldo, 'f']);
   else tot.push([o.cot ? 'Total' : 'Total a pagar', x.total, 'f']);
-  if (x.totalOtra) tot.push([(x.anticipo ? 'Saldo en ' : 'Total en ') + x.tasa, x.anticipo ? D.s(x.saldoN) : x.totalOtra, 'b']);
+  if (x.totalOtra) filasBs(D, (x.anticipo ? 'Saldo en ' : 'Total en ') + x.tasa, x.anticipo ? x.saldoN : x.bsN).forEach(f => tot.push(f.concat('b')));
   const montoL = x.anticipo ? x.saldoN : x.totalN;
   z.innerHTML = `<style>@page { size: ${x.papel === 'letter' ? 'letter' : 'A4'}; margin: 14mm 16mm; }</style>
     <div class="imp-cab">${logo ? `<img src="${esc(logo)}" alt="" class="imp-logo">` : `<span class="imp-logo imp-inic">${esc(x.inic)}</span>`}
@@ -157,3 +157,6 @@ export function imprimirOrden(o, ctx) {
   const ya = () => window.print();
   if (img && !img.complete) { img.onload = ya; img.onerror = ya; } else setTimeout(ya, 60);
 }
+
+// Filas del monto en Bs: una con la tasa principal o, si el negocio usa otra (p. ej. tasa propia), una por cada tasa.
+function filasBs(D, rotulo, v) { const l = D.bs(v); return l.map(x => [rotulo + (l.length > 1 ? ' (' + x.n + ')' : ''), x.t]); }

@@ -122,20 +122,23 @@ export function dinero(P, tasa, tasaEur, seg) {
   const nf2 = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sim = P.s + (P.s.length > 1 ? ' ' : '');
   const m = v => (v < -0.004 ? '−' : '') + (P.eur ? nf.format(Math.abs(v)) + ' €' : sim + nf.format(Math.abs(v)));
+  function dineroBs(v) {
+    const of = { t: ve ? 'Bs ' + nf2.format(v * (tasa || TASA_VE_RESPALDO)) : ar ? 'US$ ' + nf2.format(v / (tasa || P.r)) : '', n: ve ? 'BCV' : 'oficial' };
+    if (!seg || !seg.v || seg.ver === 'oficial') return [of];
+    const mia = { t: ve ? 'Bs ' + nf2.format(v * seg.v) : 'US$ ' + nf2.format(v / seg.v), n: seg.n };
+    return seg.ver === 'mia' ? [mia] : [mia, of];
+  }
   return {
     dec, dual: ve || ar,
     m,
     corto: v => P.eur ? nfc.format(v) + ' €' : sim + nfc.format(v),
     s: v => ve ? 'Bs ' + nf2.format(v * (tasa || TASA_VE_RESPALDO)) : ar ? 'US$ ' + nf2.format(v / (tasa || P.r)) : '',
     // Segunda tasa (la que el negocio eligió para cobrar en Bs, p. ej. su tasa propia) y qué se muestra debajo de los $:
-    // 'dos' (la suya y la oficial), 'mia' (solo la suya) u 'oficial'. bs(v) da las líneas: [{ t: 'Bs 1.000,00', n: 'tu tasa' }, …].
+    // 'dos' (la suya y la oficial), 'mia' (solo la suya) u 'oficial'. bs(v) da las líneas: [{ t: 'Bs 1.000,00', n: 'tasa propia' }, …].
     seg: seg && seg.v ? seg : null,
-    bs: v => {
-      const of = { t: ve ? 'Bs ' + nf2.format(v * (tasa || TASA_VE_RESPALDO)) : ar ? 'US$ ' + nf2.format(v / (tasa || P.r)) : '', n: ve ? 'BCV' : 'oficial' };
-      if (!seg || !seg.v || seg.ver === 'oficial') return [of];
-      const mia = { t: ve ? 'Bs ' + nf2.format(v * seg.v) : 'US$ ' + nf2.format(v / seg.v), n: seg.n };
-      return seg.ver === 'mia' ? [mia] : [mia, of];
-    },
+    bs: dineroBs,
+    // Lo mismo en una sola línea de texto: “Bs 5.200,00 con tasa propia · Bs 8.756,80 BCV” (o solo una).
+    st: v => { const l = dineroBs(v); return l.map((x, i) => x.t + (l.length > 1 ? ' ' + (i ? x.n : 'con ' + x.n) : '')).join(' · '); },
     tasa: tasa || (ve ? TASA_VE_RESPALDO : P.r),
     // Euro: en Venezuela, bolívares por euro; en los de moneda local + dólar, moneda local por euro.
     tasaEur: tasaEur || (ve ? (tasa || TASA_VE_RESPALDO) * EUR_USD : P.r * EUR_USD),

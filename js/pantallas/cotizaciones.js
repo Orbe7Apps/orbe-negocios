@@ -41,7 +41,7 @@ export function Cotizar({ d, cerrar }) {
         ${d.items.slice(0, 6).map(it => html`<div class="fila" style="gap:8px;font-size:14px"><span class="crece corta">${verQ(it.q, it.u)} × ${it.n}</span><b class="num">${D.m(it.q * it.p)}</b></div>`)}
         ${d.items.length > 6 && html`<span class="sub">y ${d.items.length - 6} más</span>`}
         <div class="fila" style="gap:8px;padding-top:6px"><b class="crece">Total</b><b class="num" style="font-size:18px">${D.m(tt.total)}</b></div>
-        ${D.dual && html`<span class="sub num" style="text-align:right">${D.s(tt.total)}</span>`}
+        ${D.dual && D.bs(tt.total).map((x, i, a) => html`<span key=${x.n} class=${'sub num' + (i ? ' faint' : '')} style="text-align:right">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
       </div>
       <label class="campo"><span>Cliente</span><input type="text" value=${f.nom} placeholder="Nombre del cliente" autocomplete="off" onInput=${e => pon({ nom: e.target.value })} /></label>
       ${sug.length > 0 && html`<div class="chips entra" style="margin-top:-4px">${sug.map(x => html`<button type="button" key=${x.id} class="chip chico toca" onClick=${() => pon({ nom: x.n, tel: x.tel || f.tel })}><${Icono} n="personas" t=${13} />${x.n}</button>`)}</div>`}
@@ -81,7 +81,7 @@ export function Cotizacion({ d, cerrar }) {
       <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);gap:8px">
         ${ct.items.map(it => html`<div class="fila" style="gap:8px;font-size:14px"><span class="crece">${verQ(it.q, it.u)} × ${it.n}</span><b class="num">${D.m(it.q * it.p)}</b></div>`)}
         <div class="fila" style="gap:8px;padding-top:6px"><b class="crece">Total</b><b class="num" style="font-size:20px">${D.m(tt.total)}</b></div>
-        ${D.dual && html`<span class="sub num" style="text-align:right">${D.s(tt.total)}</span>`}
+        ${D.dual && D.bs(tt.total).map((x, i, a) => html`<span key=${x.n} class=${'sub num' + (i ? ' faint' : '')} style="text-align:right">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
       </div>
       ${ct.nota && html`<span class="sub" style="line-height:1.45">Nota: ${ct.nota}</span>`}
       <div class="chips">

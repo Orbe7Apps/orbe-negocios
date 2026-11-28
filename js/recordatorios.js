@@ -41,7 +41,7 @@ export function recordatorios(S, T, P, D, ahora = Date.now()) {
   if (usa(tipo('fiado'))) deudores().filter(c => c.deuda > 0.004 && c.desde && ahora - c.desde >= aj.fiadoDias * DIA).forEach(c => {
     const vuelta = Math.floor(ahora / (aj.fiadoDias * DIA));
     add({ k: 'f:' + c.id + ':' + vuelta, tipo: 'fiado', quien: c.n, tel: c.tel, cuando: c.desde, sub: 'Debe ' + D.m(c.deuda) + ' desde hace ' + Math.floor((ahora - c.desde) / DIA) + ' días',
-      texto: 'Hola ' + primero(c.n) + ', te escribe ' + n.nombre + '. Te recuerdo que tienes pendiente ' + D.m(c.deuda) + (D.dual ? ' (' + D.s(c.deuda) + ')' : '') + '. Puedes pagar por ' + n.pays.slice(0, 2).join(' o ') + '. ¡Gracias!' });
+      texto: 'Hola ' + primero(c.n) + ', te escribe ' + n.nombre + '. Te recuerdo que tienes pendiente ' + D.m(c.deuda) + (D.dual ? ' (' + D.st(c.deuda) + ')' : '') + '. Puedes pagar por ' + n.pays.slice(0, 2).join(' o ') + '. ¡Gracias!' });
   });
   // Órdenes listas que todavía no se avisaron.
   if (usa(tipo('orden'))) (S.ordenes || []).filter(o => o.estado === 'lista' && !o.avisado).forEach(o => {
