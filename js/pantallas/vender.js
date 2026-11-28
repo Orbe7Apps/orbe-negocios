@@ -181,7 +181,7 @@ export function Vender() {
   const BotonCargo = puede('vender') ? html`<button type="button" class="enlace-tasa toca" style="align-self:center" onClick=${cargo}>+ Servicio o cargo</button>` : null;
   const Total = html`<div class="fila" style="align-items:flex-end">
     <span class="crece" style="display:flex;flex-direction:column;gap:1px"><span class="sub">Total · ${n} ${n === 1 ? (T.inv ? 'producto' : 'servicio') : (T.inv ? 'productos' : 'servicios')}</span><b class="num" style="font-size:28px;letter-spacing:-0.02em">${D.m(total)}</b>
-      ${D.dual && n ? html`<span class="sub num">${D.s(total)}</span>` : null}${tt.txt && n ? html`<span class="sub faint num">${tt.txt}: ${D.m(tt.imp)}</span>` : null}
+      ${D.dual && n ? D.bs(total).map((x, i, a) => html`<span class=${'sub num' + (i ? ' faint' : '')} key=${x.n}>${x.t}${a.length > 1 ? html` <span class="bs-n">${i ? x.n : 'con ' + x.n}</span>` : ''}</span>`) : null}${tt.txt && n ? html`<span class="sub faint num">${tt.txt}: ${D.m(tt.imp)}</span>` : null}
       ${ahorro > 0.004 && n ? html`<span class="sub num in entra" style="font-weight:600">Ahorra ${D.m(ahorro)}${descGlobal > 0 ? ' · descuento ' + (descTxt || D.m(descGlobal)) : ''}</span>` : null}</span>
     ${n ? html`<span class="fila" style="gap:6px">${puede('descuentos') && html`<button type="button" class=${'btn2 chico toca' + (cart.desc ? ' acento' : '')} onClick=${() => abrir('descuento', { desc: cart.desc, sub: items.reduce((a, it) => a + it.q * it.p, 0) + descGlobal, onListo: dd => setCart(Object.assign({}, carritoGuardado, { desc: dd })) })}><${Icono} n="porciento" t=${13} />Descuento</button>`}<button type="button" class="btn2 chico toca" onClick=${vaciar}>Vaciar${tel ? '' : html` <span class="tecla">Esc</span>`}</button></span>` : null}
   </div>`;
@@ -194,7 +194,7 @@ export function Vender() {
   // La frase de arriba: cuánto llevas hoy o, con algo en la venta, cuánto va esta.
   const hoyR = resumen(inicioDia(Date.now()), Date.now() + 1, suc), cosa = T.inv ? 'producto' : 'servicio';
   const FraseVender = !prods.length ? null : html`<${Frase}><span>${!prods.length ? html`Agrega tu primer ${cosa} y aquí lo ${T.inv ? 'vendes' : 'cobras'} con un toque.`
-    : n ? html`En esta venta: <b>${items.length} ${items.length === 1 ? cosa : cosa + 's'}</b> por <b class="v num">${D.m(total)}</b>${D.dual ? html` <span class="num">(${D.s(total)})</span>` : ''}.`
+    : n ? html`En esta venta: <b>${items.length} ${items.length === 1 ? cosa : cosa + 's'}</b> por <b class="v num">${D.m(total)}</b>${D.dual ? html` <span class="num">(${D.bs(total).map((x, i, a) => (i ? ' · ' : '') + x.t + (a.length > 1 ? ' ' + (i ? x.n : 'con ' + x.n) : '')).join('')})</span>` : ''}.`
     : hoyR.n ? html`Hoy llevas <b class="v num">${D.m(hoyR.total)}</b> en ${hoyR.n} ${hoyR.n === 1 ? 'venta' : 'ventas'}. Toca lo que se lleva para empezar otra.`
     : html`Aún no hay ventas hoy. Toca lo que se lleva para empezar.`}</span>${tel && D.dual ? html` <${ChipTasa} chico />` : null}</${Frase}>`;
 
@@ -266,7 +266,7 @@ function CarroFlotante({ n, total, cosa, visible, onVer, onCobrar }) {
   return html`<div class=${'carro-flota' + (on ? ' on' : '')} aria-hidden=${on ? 'false' : 'true'}>
     <button type="button" class="carro-ver toca" tabindex=${on ? 0 : -1} onClick=${onVer} aria-label=${'Ver la venta: ' + n + ' ' + (n === 1 ? cosa : cosa + 's')}>
       <span class="carro-n num" key=${'n' + n}>${n}</span>
-      <span class="carro-tot"><b class="num" key=${'t' + total}>${D.m(total)}</b>${D.dual ? html`<small class="num">${D.s(total)}</small>` : null}</span>
+      <span class="carro-tot"><b class="num" key=${'t' + total}>${D.m(total)}</b>${D.dual ? D.bs(total).map((x, i, a) => html`<small class="num" key=${x.n}>${x.t}${a.length > 1 ? ' ' + x.n : ''}</small>`) : null}</span>
     </button>
     <button type="button" class="carro-cobrar toca" tabindex=${on ? 0 : -1} onClick=${onCobrar}>Cobrar<${Icono} n="sig" t=${16} g=${2.4} c="#fff" /></button>
   </div>`;

@@ -1368,3 +1368,5 @@ html.pc.con-teclado .hoja { top: calc(var(--arriba-visible, 0px) + var(--alto-vi
 /* Con el teclado la hoja va pegada a él sin retraso; por debajo sigue su mismo fondo, así nunca se asoma la pantalla de atrás entre la hoja y el teclado */
 html.con-teclado .hoja { box-shadow: 0 120px 0 var(--surface); }
 html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.bs-n { font-size: .86em; color: var(--faint); }
+.carro-tot small + small { font-size: 11px; opacity: .65; }
