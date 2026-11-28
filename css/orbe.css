@@ -812,7 +812,7 @@ html.en-recorrido .nav-tel { background: var(--oscuro); }
 
 /* Con el teclado abierto la hoja ya queda encima de él: sin el espacio del borde de abajo del iPhone */
 .con-teclado .hoja-pie { padding-bottom: 12px; }
-.hoja { transition: transform .3s var(--spring), bottom .2s ease; }
+.hoja { transition: transform .3s var(--spring); }
 /* Fechas en iPhone: Safari las dibuja a su ancho propio (se salen de la hoja) y vacías quedan aplastadas */
 .campo input[type=date], .campo input[type=datetime-local], .campo input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 52px; line-height: 52px; text-align: left; }
 .campo input::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
@@ -1365,3 +1365,6 @@ html.con-teclado .aviso-toast { bottom: calc(var(--teclado, 0px) + 12px); }
 .tel-raiz .app-fondo { scroll-padding: calc(var(--sa-top) + 14px) 0 18px; }
 /* Computadora o tableta con teclado en pantalla: la ventana centrada se centra en lo que queda a la vista */
 html.pc.con-teclado .hoja { top: calc(var(--arriba-visible, 0px) + var(--alto-visible, 100vh) / 2); max-height: calc(var(--alto-visible, 100vh) - 24px); }
+/* Con el teclado la hoja va pegada a él sin retraso; por debajo sigue su mismo fondo, así nunca se asoma la pantalla de atrás entre la hoja y el teclado */
+html.con-teclado .hoja { box-shadow: 0 120px 0 var(--surface); }
+html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }

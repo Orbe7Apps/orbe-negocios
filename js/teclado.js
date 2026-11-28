@@ -1,47 +1,69 @@
 // Teclado del teléfono. En iPhone y en Android (Chrome 108+) el teclado tapa la pantalla sin achicarla:
 // se mide cuánto tapa (visualViewport) para que las hojas suban justo encima, la pantalla de fondo se acorte
 // hasta el teclado y las barras flotantes (abajo, botón Orbe, carrito) se escondan mientras se escribe.
-// Además, el campo que se está llenando siempre queda a la vista, con un desplazamiento suave y sin saltos:
+// Además, el campo que se está llenando siempre queda a la vista, al instante y sin saltos:
 // ni debajo del teclado, ni debajo del botón de la hoja, ni debajo del buscador pegado arriba.
 // Nunca enfoca nada por su cuenta: el teclado solo se abre cuando la persona toca un campo.
 const raiz = document.documentElement;
 const ESCRIBE = 'input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]), textarea, [contenteditable=""], [contenteditable=true]';
 const escribe = el => !!(el && el.matches && el.matches(ESCRIBE) && !el.readOnly && !el.disabled);
-const quieto = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function iniciarTeclado() {
   const vv = window.visualViewport;
   if (!vv) return;
   // Alto de la pantalla sin teclado (para navegadores que sí la achican al salir el teclado).
-  let ancho = innerWidth, base = innerHeight, abierto = false, tapaAntes = -1, espera = 0, cuadro = 0;
+  let ancho = innerWidth, base = innerHeight, abierto = false, tapaVista = 0, bajoDesde = 0, revisa = 0, espera = 0;
   const medir = () => {
-    cuadro = 0;
     if (innerWidth !== ancho) { ancho = innerWidth; base = innerHeight; } // se giró el teléfono
-    if (!escribe(document.activeElement)) base = Math.max(base, innerHeight);
-    const tapa = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+    const foco = escribe(document.activeElement);
+    if (!foco) base = Math.max(base, innerHeight);
+    // iPhone corre toda la página hacia arriba para mostrar el campo: se devuelve a su lugar en el acto
+    // (el campo se acomoda dentro de su propia lista, que es lo que no salta).
+    if (vv.offsetTop > 0 && raiz.classList.contains('tel') && (document.scrollingElement || raiz).scrollHeight <= innerHeight + 2) window.scrollTo(0, 0);
+    let tapa = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+    // Al pasar de un campo de letras a uno de números el teclado se va y vuelve un instante:
+    // mientras siga un campo enfocado, se mantiene la altura de antes para que la hoja no baje y suba.
+    if (foco && abierto && tapa <= 80) {
+      if (!bajoDesde) bajoDesde = Date.now();
+      if (Date.now() - bajoDesde < 450) { tapa = tapaVista; clearTimeout(revisa); revisa = setTimeout(medir, 460); }
+    } else bajoDesde = 0;
     const achica = base - innerHeight;
-    const ahora = tapa > 80 || (achica > 120 && escribe(document.activeElement));
-    raiz.style.setProperty('--teclado', tapa > 80 ? tapa + 'px' : '0px');
-    raiz.style.setProperty('--alto-visible', Math.round(vv.height) + 'px');
+    const ahora = tapa > 80 || (achica > 120 && foco);
+    const cambio = Math.abs(tapa - tapaVista) > 4;
+    tapaVista = tapa > 80 ? tapa : 0;
+    raiz.style.setProperty('--teclado', tapaVista + 'px');
+    raiz.style.setProperty('--alto-visible', Math.round(Math.min(vv.height, innerHeight - tapaVista)) + 'px');
     raiz.style.setProperty('--arriba-visible', Math.round(vv.offsetTop) + 'px');
+    const abre = ahora && !abierto;
     if (ahora !== abierto) { abierto = ahora; raiz.classList.toggle('con-teclado', ahora); }
-    // iPhone corre toda la página hacia arriba para mostrar el campo (y la deja corrida): se devuelve a su
-    // lugar y el campo se acomoda dentro de su propia lista, que es lo que no salta.
-    if (abierto && vv.offsetTop > 0 && raiz.classList.contains('tel') && (document.scrollingElement || raiz).scrollHeight <= innerHeight + 2) window.scrollTo(0, 0);
-    if (abierto && Math.abs(tapa - tapaAntes) > 4) acomodar(70);
-    tapaAntes = tapa;
+    // Apenas el teclado sube (o cambia de alto), el campo queda a la vista: sin esperas ni recorridos lentos.
+    if (abierto && foco && (abre || cambio)) { clearTimeout(espera); mostrarCampo(document.activeElement); }
   };
-  const pedir = () => { if (!cuadro) cuadro = requestAnimationFrame(medir); };
-  // Espera a que el teclado termine de subir (o a que se cambie de campo) y acomoda una sola vez.
-  const acomodar = ms => { clearTimeout(espera); espera = setTimeout(() => { if (abierto && escribe(document.activeElement)) mostrarCampo(document.activeElement); }, ms); };
-  vv.addEventListener('resize', pedir); vv.addEventListener('scroll', pedir); addEventListener('resize', pedir);
+  vv.addEventListener('resize', medir); vv.addEventListener('scroll', medir); addEventListener('resize', medir);
   document.addEventListener('focusin', e => {
     if (!escribe(e.target)) return;
-    pedir();
-    // Con el teclado ya abierto (se pasó a otro campo) se acomoda enseguida; si no, cuando termine de subir.
-    acomodar(abierto ? 60 : 450);
+    medir();
+    // Con el teclado ya abierto (se pasó a otro campo) se acomoda en el mismo cuadro; si no, al subir el teclado
+    // (y por si el navegador no avisa, una última revisión).
+    clearTimeout(espera);
+    if (abierto) mostrarCampo(e.target); else espera = setTimeout(() => { medir(); if (abierto && escribe(document.activeElement)) mostrarCampo(document.activeElement); }, 600);
   });
-  document.addEventListener('focusout', () => setTimeout(pedir, 60));
+  document.addEventListener('focusout', () => setTimeout(medir, 60));
+  // iPhone: al tocar un campo, Safari corre la página entera para mostrarlo y luego la app la devuelve (se ve
+  // como un brinco doble). Se enfoca el campo desde el mismo toque pero sin que Safari mueva nada; la app lo
+  // acomoda sola. Sigue siendo la persona quien abre el teclado al tocar.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    let inicio = null;
+    document.addEventListener('touchstart', e => { const t = e.touches[0]; inicio = t ? { x: t.clientX, y: t.clientY, el: e.target } : null; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const el = e.target, t = e.changedTouches[0], ini = inicio; inicio = null;
+      if (!ini || !t || ini.el !== el || !escribe(el) || document.activeElement === el || !raiz.classList.contains('tel')) return;
+      if (Math.abs(t.clientX - ini.x) > 10 || Math.abs(t.clientY - ini.y) > 10) return; // fue un desplazamiento
+      e.preventDefault();
+      try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); }
+      if (el.setSelectionRange && /^(text|search|tel|url|password|)$/.test(el.type || '')) { try { const n = el.value.length; el.setSelectionRange(n, n); } catch (x) { /* sin cursor */ } }
+    }, { passive: false });
+  }
   medir();
 }
 
@@ -85,7 +107,7 @@ export function mostrarCampo(el) {
     const nuevo = Math.max(0, Math.min(max, sc.scrollTop + d));
     const real = nuevo - sc.scrollTop;
     if (Math.abs(real) < 2) continue;
-    try { sc.scrollTo({ top: nuevo, behavior: quieto() ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = nuevo; }
+    sc.scrollTop = nuevo; // directo: con el teclado abierto un recorrido suave se siente lento
     corrido += real;
   }
 }
