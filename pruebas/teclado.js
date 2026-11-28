@@ -19,7 +19,9 @@ const falso = alto => {
   Object.defineProperty(vv, 'height', { get: () => h == null ? innerHeight : h });
   const escribe = el => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([readonly]), textarea, [contenteditable=true]');
   const poner = x => { h = x; vv.dispatchEvent(new Event('resize')); };
-  document.addEventListener('focusin', e => { clearTimeout(sube); if (escribe(e.target)) { if (h == null) { poner(innerHeight - alto * 0.5); sube = setTimeout(() => poner(innerHeight - alto), 120); } } else if (h != null) poner(null); });
+  document.addEventListener('focusin', e => { clearTimeout(sube); if (escribe(e.target)) { if (h == null) { poner(innerHeight - alto * 0.5); sube = setTimeout(() => poner(innerHeight - alto), 120); }
+    // Como en iPhone al pasar de letras a números: el teclado se va un instante y vuelve con otro alto.
+    else { const otro = /decimal|numeric|tel/.test(e.target.inputMode || e.target.type) ? alto - 40 : alto; poner(null); sube = setTimeout(() => poner(innerHeight - otro), 60); } } else if (h != null) poner(null); });
   document.addEventListener('focusout', () => { clearTimeout(sube); setTimeout(() => { if (!escribe(document.activeElement) && h != null) poner(null); }, 30); });
   window.__tecladoAlto = () => h == null ? 0 : innerHeight - h;
 };
@@ -68,6 +70,15 @@ const falso = alto => {
           return { nombre, vueltas, kb, top: Math.round(b.top), bottom: Math.round(b.bottom), limite: Math.round(limite), arriba: Math.round(arriba), tapan, sobreTeclado, hojaMal };
         }, [sel, i]);
         if (!r) continue; revisados++;
+        // Pasar al campo siguiente con el teclado abierto: la hoja no debe bajar y subir.
+        const brinco = await p.evaluate(async ([sel, i]) => {
+          const todos = [...document.querySelectorAll(sel)].filter(x => x.offsetParent && !x.disabled), el = document.querySelectorAll(sel)[i], k = todos.indexOf(el), sig = todos[k + 1];
+          const hoja = el && el.closest('.hoja'); if (!sig || !hoja) return 0;
+          const b0 = hoja.getBoundingClientRect().bottom; let peor = 0; sig.focus({ preventScroll: true });
+          const t0 = performance.now(); await new Promise(r => { const f = () => { peor = Math.max(peor, Math.abs(hoja.getBoundingClientRect().bottom - b0)); if (performance.now() - t0 < 600) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
+          return Math.round(peor);
+        }, [sel, i]);
+        if (brinco > 50) problemas.push(ap + ' · ' + donde + ' · “' + r.nombre + '”: al pasar al siguiente la hoja se mueve ' + brinco + ' px');
         const tag = ap + ' · ' + donde + ' · “' + r.nombre + '”';
         if (!r.kb) { problemas.push(tag + ': no salió el teclado'); continue; }
         if (r.bottom > r.limite - 4) problemas.push(tag + ': queda bajo el teclado (' + r.bottom + ' > ' + r.limite + ')');
