@@ -87,6 +87,7 @@ export function Reportes() {
   const nombreArchivo = 'orbe-ventas-' + new Date(desde).toISOString().slice(0, 10) + '.csv';
   const Moneda = D.dual ? html`<div class="segmento" data-guia="moneda" role="group" aria-label="Moneda de los reportes">${[['p', P.id === 'VE' ? '$' : P.s], ['s', simb2]].concat(S.negocio.euro ? [['e', '€']] : []).map(o => html`<button type="button" class=${mon === o[0] ? 'on' : ''} aria-pressed=${mon === o[0] ? 'true' : 'false'} onClick=${() => setMon(o[0])}>${o[1]}</button>`)}</div>` : null;
   const Acciones = html`<div class="chips" data-guia="exportar">
+    <button type="button" class="btn2 chico toca" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}><${Icono} n="calendario" t=${15} />Un día</button>
     <button type="button" class="btn2 chico toca" onClick=${() => { descargar(nombreArchivo, ventasCSV(desde, hasta), 'text/csv;charset=utf-8'); avisar('Excel descargado'); }}><${Icono} n="descarga" t=${15} />Excel</button>
     <button type="button" class="btn2 chico toca" onClick=${pdf}><${Icono} n="doc" t=${15} />PDF</button>
   </div>`;
