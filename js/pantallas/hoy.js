@@ -56,7 +56,7 @@ export function Hoy() {
   // Precios que se quedaron atrás: por debajo de la meta de ganancia (los que casi no dejan nada, en rojo).
   const sinGan = bajoCosto(), flojos = bajoMeta();
   if (flojos.length && puede('productos') && T.inv && T.mod('precios')) pendientes.push({ i: 'etiqueta', t: sinGan.length ? 't-ros' : 't-amb', txt: flojos.length + (flojos.length === 1 ? ' precio gana' : ' precios ganan') + ' menos de tu meta del ' + Math.round(margenMeta() * 100) + ' %', sub: sinGan.length ? sinGan.length + (sinGan.length === 1 ? ' casi no deja nada' : ' casi no dejan nada') + ': ' + sinGan.slice(0, 2).map(p => p.n).join(', ') : 'Toca para ajustarlos de un toque', go: () => abrir('precios') });
-  if (S.negocio.pedirRef && puede('ajustes')) { const n = vigentes().filter(v => v.t > Date.now() - 7 * DIA).reduce((a, v) => a + v.pagos.filter(p => !p.ok && p.v > 0 && esElectronico(p.m)).length, 0);
+  if (S.negocio.pedirRef && puede('confirmar')) { const n = vigentes().filter(v => v.t > Date.now() - 7 * DIA).reduce((a, v) => a + v.pagos.filter(p => !p.ok && p.v > 0 && esElectronico(p.m)).length, 0);
     if (n) pendientes.push({ i: 'check', t: 't-azu', txt: n + (n === 1 ? ' pago por confirmar' : ' pagos por confirmar'), sub: 'Revisa en el banco y confírmalos con la referencia', go: () => abrir('conciliar') }); }
   // Caja sin fondo: se sugiere anotar con cuánto efectivo se empieza (no obliga).
   if (T.mod('caja') && !cierre && !cajaAbierta() && puede('vender') && S.negocio.pays.some(m => /Efectivo/.test(m))) pendientes.push({ i: 'billete', t: 't-vio', txt: 'Abre la caja', sub: 'Anota con cuánto efectivo empiezas para que el cierre cuadre', go: () => abrir('movCaja', { tipo: 'fondo' }) });
@@ -121,7 +121,7 @@ export function Hoy() {
   </div>`;
   // Tarjeta oscura: lo vendido, la tasa, la barra del día y tres cifras que se tocan.
   const tasaTxt = D.dual ? nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.tasa) : '';
-  const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', null] : ['Ticket', D.m(r.ticket), '', null], T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes')] : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda')] : ['Ticket', D.m(r.ticket), '', null], puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos')] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null]];
+  const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', null] : ['Venta promedio', D.m(r.ticket), '', null], T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes')] : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda')] : ['Venta promedio', D.m(r.ticket), '', null], puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos')] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null]];
   const Hero = (conBarras, alto) => html`<section class="hero entra" data-tour="resumen">
     <div class="fila" style="align-items:flex-start;gap:12px">
       <span class="crece" style="display:flex;flex-direction:column;gap:3px;min-width:0">

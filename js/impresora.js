@@ -55,7 +55,7 @@ export function lineasRecibo(v, { S, P, D }) {
   if (v.imp > 0 && !v.impDesglose) L.push({ a: v.impTxt || P.tax[0], b: D.m(v.imp) });
   (v.impDesglose || []).forEach(x => L.push({ a: x.r ? P.tax[0] + ' ' + x.r + '% s/ ' + D.m(x.base) : 'Exento ' + D.m(x.base), b: x.r ? D.m(x.imp) : '' }));
   L.push({ a: 'TOTAL', b: D.m(v.total), g: 1, n: 1 });
-  if (D.dual) L.push({ a: '', b: D.s(v.total) });
+  if (D.dual) { const l = D.bs(v.total); l.forEach(x => L.push({ a: l.length > 1 ? (x.n[0].toUpperCase() + x.n.slice(1)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('€', 'EUR') : '', b: x.t })); }
   if (v.igtf > 0) L.push({ a: 'IGTF 3% (divisas)', b: D.m(v.igtf) });
   v.pagos.forEach(p => L.push({ a: p.m + (p.ref ? ' Ref ' + p.ref : ''), b: D.m(p.v) }));
   if (v.recibido > 0 && !v.vueltoSaldo) L.push({ a: 'Recibido', b: D.m(v.recibido) }, { a: 'Vuelto', b: D.m(v.recibido - v.total - (v.igtf || 0)) });

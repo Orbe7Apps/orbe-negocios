@@ -25,7 +25,7 @@ export function VentasDia({ cerrar }) {
   const [verProds, setVerProds] = useState(false);
   const nProd = verProds ? prods.length : Math.min(prods.length, 5);
   const anuladas = todas.filter(v => v.anulada).length, devs = todas.filter(v => v.dev).length;
-  const cifras = [['Ventas', String(r.n)], ['Ticket promedio', D.m(r.ticket)], puede('ganancias') ? ['Ganancia', D.m(r.ganancia), 'var(--in)'] : r.fiado ? ['Fiado', D.m(r.fiado), 'var(--amber)'] : null].filter(Boolean);
+  const cifras = [['Ventas', String(r.n)], ['Venta promedio', D.m(r.ticket)], puede('ganancias') ? ['Ganancia', D.m(r.ganancia), 'var(--in)'] : r.fiado ? ['Fiado', D.m(r.fiado), 'var(--amber)'] : null].filter(Boolean);
   const qty = q => String(Math.round(q * 1000) / 1000).replace('.', ',');
 
   return html`<${Hoja} titulo="Ventas de hoy" onCerrar=${cerrar} contenido=${() => ({

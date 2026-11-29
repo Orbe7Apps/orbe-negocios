@@ -150,8 +150,8 @@ function Cobrar({ d, cerrar }) {
   const fmt2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   return html`<${Hoja} titulo=${d.titulo || (T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
-      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && html`<span class="sub num monto-bs" key=${fp.m}>${D.s(totalCobrar)}${S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
-        ${D.dual && html`<button type="button" class="enlace-tasa toca" onClick=${() => c(() => abrir('tasa', { volver: d }))}>${nombreTasa(P, S.tasa)} ${P.id === 'VE' ? 'Bs' : P.s} ${fmt2(D.tasa)}${S.negocio.euro ? ' · € ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''} · cambiar</button>`}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
+        ${D.dual && html`<button type="button" class="enlace-tasa toca" onClick=${() => c(() => abrir('tasa', { volver: d }))}>${nombreTasa(P, S.tasa)} ${P.id === 'VE' ? 'Bs' : P.s} ${fmt2(D.tasa)}${D.seg && D.seg.ver !== 'oficial' ? ' · ' + D.seg.n[0].toUpperCase() + D.seg.n.slice(1) + ' ' + (P.id === 'VE' ? 'Bs' : P.s) + ' ' + fmt2(D.seg.v) : ''}${S.negocio.euro ? ' · € ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''} · cambiar</button>`}</div>
       <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true })}</div>
       ${(metodos.length > 1 || verAtendio || !pideCli) && html`<div class="atajos">
         ${metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
@@ -190,7 +190,7 @@ export function garantiaTxt(v, it) {
 export function textoRecibo(v, S, D, P) {
   const cli = S.clientes.find(c => c.id === v.cli);
   return [S.negocio.nombre + (S.negocio.razon ? ' · ' + S.negocio.razon : ''), S.negocio.fiscal ? P.fiscal[0] + ' ' + S.negocio.fiscal : '', 'Recibo #' + v.n + ' · ' + new Date(v.t).toLocaleString('es'), 'COMPROBANTE NO FISCAL', (S.perfiles || []).find(p => p.id === (v.pro || v.por)) ? 'Te atendió ' + S.perfiles.find(p => p.id === (v.pro || v.por)).n.split(' ')[0] : '', '',
-    ...v.items.map(it => it.q + ' x ' + it.n + ': ' + D.m(it.q * it.p) + (garantiaTxt(v, it) ? '\n   ' + garantiaTxt(v, it) : '')), '', 'Total: ' + D.m(v.total) + (D.dual ? ' (' + D.s(v.total) + ')' : ''),
+    ...v.items.map(it => it.q + ' x ' + it.n + ': ' + D.m(it.q * it.p) + (garantiaTxt(v, it) ? '\n   ' + garantiaTxt(v, it) : '')), '', 'Total: ' + D.m(v.total) + (D.dual ? ' (' + D.st(v.total) + ')' : ''),
     v.igtf > 0 ? 'IGTF 3 %: ' + D.m(v.igtf) : '',
     ...v.pagos.map(p => p.m + (p.ref ? ' (ref ' + p.ref + ')' : '') + ': ' + D.m(p.v)), cli ? 'Cliente: ' + cli.n : '', '', '¡Gracias por tu compra!'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
@@ -228,7 +228,7 @@ function Recibo({ d, cerrar }) {
         ${v.imp > 0 && !v.impDesglose && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${v.impTxt}</span><span>${D.m(v.imp)}</span></span>`}
         ${v.impDesglose && v.impDesglose.map(x => html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base)}</span><span>${x.r ? D.m(x.imp) : ''}</span></span>`)}
         <span class="fila" style="justify-content:space-between;font-weight:700;font-size:15px"><span>TOTAL</span><span>${D.m(v.total)}</span></span>
-        ${D.dual && html`<span style="text-align:right;color:#625f7d">${D.s(v.total)}</span>`}
+        ${D.dual && D.bs(v.total).map((x, i, a) => html`<span key=${x.n} style="text-align:right;color:#625f7d">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
         ${v.igtf > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>IGTF 3 % (divisas)</span><span>${D.m(v.igtf)}</span></span>`}
         ${v.pagos.map(p => html`<span class="fila" style="justify-content:space-between;color:#625f7d;gap:8px"><span>${p.m}${p.ref ? ' · Ref ' + p.ref : ''}${p.ok ? ' ✓' : ''}</span><span>${D.m(p.v)}</span></span>`)}
         ${v.vueltoSaldo > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>Vuelto a favor del cliente</span><span>${D.m(v.vueltoSaldo)}</span></span>`}
@@ -358,7 +358,7 @@ function Abono({ d, cerrar }) {
 function Recordar({ d, cerrar }) {
   const { S, D } = useApp();
   const c0 = deudores().find(x => x.id === d.cid) || { n: '', deuda: 0 };
-  const texto = 'Hola ' + c0.n.split(' ')[0] + ', te escribe ' + S.negocio.nombre + '. Te recuerdo que tienes pendiente ' + D.m(c0.deuda) + (D.dual ? ' (' + D.s(c0.deuda) + ')' : '') + '.\nPuedes pagar por ' + S.negocio.pays.slice(0, 2).join(' o ') + '. ¡Gracias!';
+  const texto = 'Hola ' + c0.n.split(' ')[0] + ', te escribe ' + S.negocio.nombre + '. Te recuerdo que tienes pendiente ' + D.m(c0.deuda) + (D.dual ? ' (' + D.st(c0.deuda) + ')' : '') + '.\nPuedes pagar por ' + S.negocio.pays.slice(0, 2).join(' o ') + '. ¡Gracias!';
   return html`<${Hoja} titulo="Recordar pago" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       <div style="border-radius:20px;background:#0e1f1a;padding:16px;display:flex;flex-direction:column;gap:8px">
@@ -606,7 +606,7 @@ function Producto({ d, cerrar }) {
       ${enDolar && atable && html`<label class="campo entra"><span>Precio en dólares</span><input class="num" type="text" inputmode="decimal" value=${f.usd} placeholder="0" onInput=${e => pon({ usd: e.target.value })} /></label>${usd > 0 && html`<span class="sub num">Hoy son ${D.m(p)} (US$ 1 = ${D.m(D.tasa)})</span>`}`}
       <div class="pila" style="gap:8px" data-guia="precio">
         <div class=${esPer ? '' : 'rejilla-2'} style="gap:10px">${enDolar && atable ? html`<div class="campo"><span>Precio</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(p)}</b></div>` : html`<label class="campo"><span>${esPer ? 'Precio mínimo (opcional)' : 'Precio' + (u && !FRACCIONES[u] ? ' por ' + u : '')}</span><input type="text" inputmode="decimal" value=${f.p} placeholder="0" onInput=${e => pon({ p: e.target.value })} /></label>`}${!esPer && html`<label class="campo"><span>Costo (opcional)</span><input type="text" inputmode="decimal" value=${f.c} placeholder="0" onInput=${e => pon({ c: e.target.value })} /></label>`}</div>
-        ${p > 0 && ((D.dual && !atable) || (!esPer && co > 0)) && html`<span class="sub entra num">${D.dual && !atable ? '= ' + D.s(p) : ''}${D.dual && !atable && !esPer && co > 0 ? ' · ' : ''}${!esPer && co > 0 && html`Ganas <b class=${p - co >= 0 ? 'in' : 'out'}>${D.m(p - co)}</b> por cada uno (${Math.round((p - co) / p * 100)} %)`}</span>`}
+        ${p > 0 && ((D.dual && !atable) || (!esPer && co > 0)) && html`<span class="sub entra num">${D.dual && !atable ? '= ' + D.st(p) : ''}${D.dual && !atable && !esPer && co > 0 ? ' · ' : ''}${!esPer && co > 0 && html`Ganas <b class=${p - co >= 0 ? 'in' : 'out'}>${D.m(p - co)}</b> por cada uno (${Math.round((p - co) / p * 100)} %)`}</span>`}
       </div>
       ${tipo === 'per' && html`<span class="sub faint entra" data-guia="tipo-info" style="font-size:13px;line-height:1.4">Al venderlo eliges piezas y extras; el precio se sugiere solo.</span>`}
       ${tipo !== 'per' && (T.mod('personalizados') || rolP) && (esExtra
@@ -661,7 +661,7 @@ function ProductoListo({ d, cerrar }) {
       <b style="font-size:20px;letter-spacing:-.02em">Ya sabes agregar productos</b>
       <span class="sub" style="font-size:15px;line-height:1.45;max-width:320px">“${p.n}” ya sale en ${donde}.${cuenta && p.min > 0 ? ' Cuando queden ' + p.min + ', Orbe te avisa en “Para hacer hoy”.' : ''}</span>
       <div class="fila tarjeta" style="box-shadow:none;background:var(--fill2);gap:12px;width:100%;text-align:left;margin-top:8px">${FotoProd(p, 44, html`<span class="ic t-amb" style="width:44px;height:44px;border-radius:14px">${p.ab || iniciales(p.n)}</span>`)}
-        <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b>${p.n}</b><span class="sub num">${D.m(p.p)}${D.dual ? ' · ' + D.s(p.p) : ''}${cuenta ? ' · Tienes ' + verQ(p.q, p.u) : ''}</span></span></div>
+        <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b>${p.n}</b><span class="sub num">${D.m(p.p)}${D.dual ? ' · ' + D.st(p.p) : ''}${cuenta ? ' · Tienes ' + verQ(p.q, p.u) : ''}</span></span></div>
     </div>`,
     pie: html`<button type="button" class="btn toca" onClick=${() => c(() => abrir('producto', {}))}>Agregar otro</button>${Pie2('Ver dónde se vende', () => verDonde(c))}`
   })} />`;
@@ -1003,6 +1003,7 @@ function Tasa({ d, cerrar }) {
   const [valor, setValor] = useState(S.tasa.valor ? String(S.tasa.valor).replace('.', ',') : '');
   const [otras, setOtras] = useState(() => extras.reduce((o, x) => (o[x.k] = S.tasas[x.k] && S.tasas[x.k].valor ? String(S.tasas[x.k].valor).replace('.', ',') : '', o), {}));
   const [porPago, setPorPago] = useState(Object.assign({}, S.negocio.tasaPago));
+  const [bsVer, setBsVer] = useState(S.negocio.bsVer || 'dos');
   const [euro, setEuro] = useState(S.tasas.euro && S.tasas.euro.valor ? String(S.tasas.euro.valor).replace('.', ',') : '');
   const [leyendo, setLeyendo] = useState('');
   const [aMano, setAMano] = useState(conFuente ? '' : 'principal');
@@ -1027,7 +1028,7 @@ function Tasa({ d, cerrar }) {
     guardarTasa(modo === 'manual' || leida ? { modo, fuente, valor: t } : { modo, fuente, fecha: '' }, D.bonito);
     extras.forEach(x => { const v = numero(otras[x.k]); if (v && v !== (S.tasas[x.k] || {}).valor) guardarTasaExtra(x.k, { valor: v, modo: 'manual' }); });
     const ev = numero(euro); if (ev && ev !== (S.tasas.euro || {}).valor) guardarTasaExtra('euro', { valor: ev, modo: 'manual' });
-    cambiarNegocio({ tasaPago: porPago });
+    cambiarNegocio({ tasaPago: porPago, bsVer });
     c(() => avisar('Tasas guardadas'));
   };
   // Leer de una vez todas las que se usan y tienen de dónde leerse.
@@ -1064,7 +1065,9 @@ function Tasa({ d, cerrar }) {
     ${auto && html`<button type="button" class=${'btn2 chico toca' + (leyendo === k ? ' apagado' : '')} style="min-height:48px" aria-label=${'Leer de internet la tasa ' + nomTasa(k)} onClick=${() => { if (k === 'principal') setModo('auto'); leerYa(k); }}><${Icono} n="refrescar" t=${14} />${leyendo === k ? 'Leyendo…' : 'Leer'}</button>`}
   </div>`;
   const Tarjeta = k => { const v = valorDe(k), q = quienes(k).filter(m => k !== 'principal' || enOtra.includes(m)), est = estadoDe(k);
-    const para = k === 'principal' ? 'Tus precios' + (q.length ? ' y ' + lista(q) : '') : q.length ? lista(q) : (k === 'euro' && S.negocio.euro ? 'Cobrar en euros' : '');
+    // “Tus precios”: en la tarjeta de la tasa con que se ven los Bs debajo de los $ (con “Las dos”, en las dos).
+    const k2 = segunda(), enPrecios = k === 'principal' ? !k2 || bsVer !== 'mia' : k === k2 && bsVer !== 'oficial';
+    const para = [enPrecios ? 'Tus precios' : ''].concat(q.length ? [lista(q)] : k === 'euro' && S.negocio.euro ? ['Cobrar en euros'] : []).filter(Boolean).join(' y ');
     return html`<button type="button" key=${k} class=${'tasa-uso-t toca' + (aMano === k ? ' on' : '')} disabled=${!editar} aria-label=${nomTasa(k) + ': ' + (v ? mon + nf.format(v) : 'sin tasa') + (editar ? '. Tocar para escribirla a mano' : '')} onClick=${() => setAMano(aMano === k ? '' : k)}>
       <span class="n">${nomTasa(k)}${editar && html` <${Icono} n="lapiz" t=${11} />`}</span>
       <b class="num">${v ? mon + nf.format(v) : '—'}</b>
@@ -1089,6 +1092,9 @@ function Tasa({ d, cerrar }) {
       </div>`}
     </div>`; };
   const todasBCV = S.negocio.pays.every(m => deForma(m) === 'principal');
+  // Segunda tasa: la que más usan las formas en Bs, si no es la BCV.
+  function segunda() { const c = {}; enOtra.forEach(m => { const k = deForma(m); if (k !== 'principal') c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; }
+  const k2 = segunda();
   return html`<${Hoja} titulo=${'Tasas'} onCerrar=${() => { cerrar(); if (d.volver) setTimeout(() => abrir('cobrar', d.volver), 0); }} contenido=${c => ({
     cuerpo: html`
       <div class="tasa-uso" data-guia="tasas-uso">
@@ -1102,7 +1108,14 @@ function Tasa({ d, cerrar }) {
       ${P.id === 'AR' && editar && html`<div class="campo"><span>¿Qué dólar muestras?</span><${Chips} opciones=${FUENTES_AR} valor=${fuente} onCambio=${v => { setFuente(v); setModo('auto'); leerYa('principal', v); }} chico /></div>`}
       ${enOtra.length > 0 && html`<span class="titulo-funciones" style="padding-top:4px">${editar ? '¿Con qué tasa cobras en ' + (ve ? 'bolívares' : P.cur) + '?' : 'Con qué tasa se cobra'}</span>
         <div class="pila" style="gap:14px" data-guia="tasas-formas">${enOtra.map(Forma)}</div>
-        ${editar && todasBCV && html`<span class="sub faint">Lo normal: todo con ${ve ? 'BCV $' : 'la principal'}. Cambia solo la que cobres distinto.</span>`}`}
+        ${editar && todasBCV && html`<span class="sub faint">Lo normal: todo con ${ve ? 'BCV $' : 'la principal'}. Cambia solo la que cobres distinto.</span>`}
+      ${k2 && html`<div class="pila entra" style="gap:8px" data-guia="tasas-ver">
+        <span class="titulo-funciones" style="padding-top:4px">¿Qué ${ve ? 'Bs' : P.cur} ves debajo de tus precios?</span>
+        ${editar ? html`<${Chips} opciones=${[{ v: 'dos', n: 'Las dos' }, { v: 'mia', n: 'Solo ' + (k2 === 'euro' ? 'BCV €' : 'la ' + nomTasa(k2).toLowerCase()) }, { v: 'oficial', n: 'Solo ' + (ve ? 'BCV' : 'la oficial') }]} valor=${bsVer} onCambio=${setBsVer} chico />` : null}
+        <div class="tarjeta pila" style="gap:2px;box-shadow:none;background:var(--fill2)"><span class="sub">Así se verá una venta de $10:</span>
+          ${(bsVer !== 'oficial' ? [[mon + nf.format(10 * (valorDe(k2) || 0)), 'con ' + (k2 === 'euro' ? 'BCV €' : 'tasa ' + (k2 === 'usdt' ? 'USDT' : nomTasa(k2).toLowerCase()))]] : []).concat(bsVer !== 'mia' ? [[mon + nf.format(10 * (valorDe('principal') || 0)), 'con ' + (ve ? 'BCV' : 'la oficial')]] : []).map(([a, b], i, arr) => html`<span class=${'num' + (i ? ' sub' : '')} style=${i ? '' : 'font-weight:600'}>$10 = ${a}${arr.length > 1 || bsVer === 'mia' ? ' ' + b : ''}</span>`)}
+        </div>
+      </div>`}`}
       ${editar && enDolar.length > 0 && html`<details class="avanzado"><summary>Formas en ${ve ? 'dólares' : 'otra moneda'}</summary>
         <div class="pila" style="gap:14px;padding-top:10px"><span class="sub">${lista(enDolar)} no se pasan a ${ve ? 'bolívares' : P.cur}: casi nunca necesitan tasa.</span>${enDolar.map(Forma)}</div></details>`}
       ${hist.length > 2 && html`<details class="avanzado">

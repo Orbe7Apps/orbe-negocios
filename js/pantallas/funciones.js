@@ -2,7 +2,7 @@
 import { html, useState, useRef } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { cambiarNegocio } from '../datos.js';
-import { RUBROS, MODULOS, rubro, adivinarRubro } from '../rubros.js';
+import { RUBROS, MODULOS, rubro, adivinarRubro, modulosDe } from '../rubros.js';
 import { Hoja, Icono, avisar, Pista } from '../ui.js';
 
 const TONO = { vio: 't-vio', amb: 't-amb', ver: 't-ver', ros: 't-ros', azu: 't-azu' };
@@ -52,7 +52,7 @@ export function Funciones() {
     <${ListaFunciones} on=${T.mods} onCambio=${poner} reco=${R ? R.mods : []} rubroN=${R ? R.n : ''} />`;
 }
 
-// Hoja para cambiar el rubro: se encienden sus funciones recomendadas; productos y ventas no cambian.
+// Hoja para cambiar el rubro: se suman sus funciones recomendadas (nada se apaga); productos y ventas no cambian.
 export function ElegirRubro({ cerrar }) {
   const { S } = useApp();
   const [busca, setBusca] = useState('');
@@ -62,7 +62,9 @@ export function ElegirRubro({ cerrar }) {
   const guardar = c => {
     if (!R) { avisar('Elige un rubro'); return; }
     if (R.id === S.negocio.rubro) { c(); return; }
-    cambiarNegocio({ rubro: R.id, tipo: R.t, mods: {} }, 'Cambió el rubro a ' + R.n);
+    // Lo que ya estaba encendido se queda; solo se suman las funciones recomendadas del rubro nuevo.
+    const antes = modulosDe(S.negocio), mods = {}; MODULOS.forEach(m => { mods[m.k] = !!antes[m.k] || R.mods.includes(m.k); });
+    cambiarNegocio({ rubro: R.id, tipo: R.t, mods }, 'Cambió el rubro a ' + R.n);
     c(() => avisar('Listo: Orbe ahora está armado para ' + R.n.toLowerCase()));
   };
   return html`<${Hoja} titulo="Rubro del negocio" onCerrar=${cerrar} contenido=${c => ({
@@ -74,7 +76,7 @@ export function ElegirRubro({ cerrar }) {
           <span style="flex:1;display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0"><b style="font-size:14px">${r.n}</b><span class="sub corta">${r.ex}</span></span>
           ${on && html`<${Icono} n="check" t=${18} g=${3} c="var(--accent)" />`}
         </button>`; })}</div>
-      ${R && R.id !== S.negocio.rubro && html`<span class="sub entra" style="line-height:1.45">Se encienden las funciones recomendadas para ${R.n.toLowerCase()}. Tus productos, clientes y ventas se quedan como están.</span>`}`,
+      ${R && R.id !== S.negocio.rubro && html`<span class="sub entra" style="line-height:1.45">Se encienden las funciones recomendadas para ${R.n.toLowerCase()}; lo que ya tienes encendido se queda. Tus productos, clientes y ventas se quedan como están.</span>`}`,
     pie: html`<button type="button" class=${'btn toca' + (R ? '' : ' apagado')} onClick=${() => guardar(c)}>${R && R.id !== S.negocio.rubro ? 'Cambiar a ' + R.n : 'Listo'}</button>`
   })} />`;
 }

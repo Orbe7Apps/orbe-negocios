@@ -2,11 +2,12 @@
 import { html, render, useState, useEffect } from './lib/preact-htm.js';
 import { Ctx } from './ctx.js';
 import { iniciarTeclado } from './teclado.js';
-import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada } from './datos.js';
+import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada } from './datos.js';
 import { CorrerTutorial, Tutoriales } from './tutoriales.js';
 import { ChipTasa } from './pantallas/tasas.js';
 import { puede, rolDe } from './permisos.js';
-import { pais, dinero, leerTasa } from './paises.js';
+import { pais, dinero, leerTasa, TASAS_EXTRA } from './paises.js';
+import { enOtra as cobraEnOtra } from './pantallas/pagos.js';
 import { tipoNegocio } from './rubros.js';
 import { Icono, LogoOrbe, Avisos, iniciales, avisar, TONOS, Bandera, MarcaNegocio, useAtras } from './ui.js';
 import { Inicio } from './pantallas/inicio.js';
@@ -131,7 +132,7 @@ function App() {
   const T = tipoNegocio(S.negocio);
   const permitida = s => SECCIONES[s] && (!PERMISO_SEC[s] || pd(PERMISO_SEC[s])) && (!MODULO_SEC[s] || T.mod(MODULO_SEC[s]));
 
-  const P = pais(S.negocio.pais), D = dinero(P, S.tasa.valor, usaEuro(S.negocio) ? tasaEuro() : 0);
+  const P = pais(S.negocio.pais), D = dinero(P, S.tasa.valor, usaEuro(S.negocio) ? tasaEuro() : 0, segundaTasa(S, P));
   // Varios locales: aparece el selector de sucursal y los gráficos por sucursal (sea negocio o empresa).
   const E = S.negocio.sucursales.length > 1;
   const valida = permitida(sec) ? sec : 'hoy';
@@ -307,4 +308,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   let recargada = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (pidioActivar && !recargada) { recargada = true; try { sessionStorage.setItem('orbe-sigue', '1'); } catch (e) {} location.reload(); } });
   navigator.serviceWorker.register('sw.js').then(reg => { reg.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }); }).catch(() => {});
+}
+
+// Segunda tasa: la que usan las formas en Bs (Pago Móvil, Punto, Efectivo Bs) cuando no es la BCV. Si usan varias, la más usada.
+function segundaTasa(S, P) {
+  const tp = S.negocio.tasaPago || {}, cuenta = {};
+  S.negocio.pays.filter(m => cobraEnOtra(P, m) && tp[m]).forEach(m => { cuenta[tp[m]] = (cuenta[tp[m]] || 0) + 1; });
+  const k = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0]; if (!k) return null;
+  const v = tasaDe(k), x = (TASAS_EXTRA[P.id] || []).find(t => t.k === k);
+  return { k, v, n: k === 'euro' ? 'BCV €' : 'tasa ' + (k === 'usdt' ? 'USDT' : x ? x.n.toLowerCase() : k), ver: S.negocio.bsVer || 'dos' };
 }

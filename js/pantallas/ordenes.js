@@ -195,7 +195,7 @@ export function Orden({ d, cerrar }) {
         <div class="fila" style="padding-top:8px;margin-top:2px"><span class="crece sub">Total</span><b class="num">${D.m(tot)}</b></div>
         ${ant > 0 && html`<div class="fila sub num"><span class="crece">Anticipos y abonos</span><span>−${D.m(ant)}</span></div>`}
         ${o.estado !== 'cancelada' && html`<div class="fila"><b class="crece">${o.estado === 'entregada' ? 'Cobrada' : 'Debe'}</b><b class="num" style="font-size:18px">${D.m(o.estado === 'entregada' ? tot : deb)}</b></div>`}
-        ${D.dual && o.estado !== 'entregada' && deb > 0 && html`<span class="sub num" style="text-align:right">${D.s(deb)}</span>`}
+        ${D.dual && o.estado !== 'entregada' && deb > 0 && D.bs(deb).map((x, i, a) => html`<span key=${x.n} class=${'sub num' + (i ? ' faint' : '')} style="text-align:right">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
         ${abierta && pp && deb > 0 && html`<button type="button" class="enlace-tasa toca" style="align-self:center" onClick=${() => c(() => abrir('abonoOrden', { oid: o.id }))}>+ Anotar un abono</button>`}
       </div>
       <div class="pila" style="gap:4px">
