@@ -1325,7 +1325,7 @@ details.avanzado[open] summary::after { transform: rotate(180deg); }
 /* Celular: buscador y filtros pegados arriba al bajar (Vender e Inventario). No cambian de alto: nada salta. */
 .cabeza-pegada { display: flex; flex-direction: column; gap: 10px; }
 .tel .cabeza-pegada { position: sticky; top: var(--sa-top); z-index: 20; margin: -6px -16px 0; padding: 6px 16px 8px; border-radius: 0 0 22px 22px; background: transparent; transition: background-color .35s var(--spring), box-shadow .35s var(--spring); }
-.tel .cabeza-pegada.pegada { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 10px 24px -16px rgba(26, 23, 51, .45); }
+.tel .cabeza-pegada.pegada { background: color-mix(in srgb, var(--bg) 96%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 10px 24px -16px rgba(26, 23, 51, .45); }
 html.en-recorrido .cabeza-pegada { position: static; }
 /* La tasa del día, como píldora dentro de la frase de Vender */
 .chip-tasa.chico { display: flex; width: fit-content; margin: 8px auto 0; left: -9px; min-height: 32px; padding: 0 10px; gap: 10px; border: 0; border-radius: 16px; background: var(--fill); font-size: 12.5px; position: relative; }
@@ -1376,3 +1376,9 @@ html.con-teclado .hoja { box-shadow: 0 120px 0 var(--surface); }
 html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 .bs-n { font-size: .86em; color: var(--faint); }
 .carro-tot small + small { font-size: 11px; opacity: .65; }
+
+/* Cobrar: “Tus precios” va como una forma de pago más, la primera; muestra la tasa con que salen tus Bs y abre Tasas. */
+.chip.chip-tus-precios { color: var(--ink); }
+.chip-tus-precios .ctp-txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.15; }
+.chip-tus-precios .ctp-txt b { font-size: 14px; font-weight: 600; }
+.chip-tus-precios .ctp-txt small { font-size: 11.5px; font-weight: 600; color: var(--accent-text, var(--accent)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

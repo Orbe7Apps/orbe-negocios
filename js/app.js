@@ -92,6 +92,24 @@ function App() {
   }, []);
   // Atrás del teléfono con una hoja abierta: se cierra la hoja (con su animación).
   useAtras(!!hoja, () => window.dispatchEvent(new Event('orbe-atras')));
+  // Una hoja nunca queda “abierta” sin verse (en iPhone, al salir de Cobrar la pantalla quedaba achicada, arriba
+  // y sin el “+”): si no aparece o se quedó a medio cerrar, se suelta. Al cerrarla, la pantalla vuelve a donde estaba.
+  useEffect(() => {
+    if (!hoja) return;
+    const sc = document.querySelector('.app-fondo'), y = sc ? sc.scrollTop : 0, pant = document.querySelector('.pantalla, .contenido');
+    let sinVer = 0;
+    const r = setInterval(() => {
+      const h = document.querySelector('.hoja:not(.capa):not(.hoja-ayuda)');
+      if (!h || h.classList.contains('sale')) { if (++sinVer >= 3) setHoja(null); } else sinVer = 0;
+    }, 300);
+    return () => {
+      clearInterval(r);
+      // Solo si saltó hasta arriba (iPhone); si algo la movió a propósito (p. ej. iluminar un producto), se respeta.
+      if (!sc || y < 40 || !pant || !pant.isConnected || document.querySelector('.pantalla, .contenido') !== pant) return;
+      const volver = () => { if (sc.scrollTop < 4) sc.scrollTop = y; };
+      volver(); requestAnimationFrame(volver); setTimeout(volver, 120);
+    };
+  }, [hoja]);
   useEffect(() => { document.documentElement.classList.toggle('pc', !tel); document.documentElement.classList.toggle('tel', tel); }, [tel]);
   useEffect(() => { aplicarTema(S.ajustes.tema); }, [S.ajustes.tema]);
   const N = useNube();
