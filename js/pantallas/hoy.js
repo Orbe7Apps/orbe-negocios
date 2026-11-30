@@ -5,7 +5,7 @@ import { citaActiva, resumen, serieDias, inicioDia, deudores, porPagar, bajoMini
 import { esElectronico } from '../paises.js';
 import { Barras, Linea, Reparto, Monto, color } from '../graficos.js';
 import { Anillos, COLORES_ANILLOS, ajustesMeta, metaDeHoy, diaSemana, DIAS_SEMANA } from '../meta.js';
-import { Icono, LogoOrbe, iniciales, hora, fechaCorta, Bandera, MarcaNegocio, avisar, avisarDeshacer } from '../ui.js';
+import { Icono, LogoOrbe, iniciales, hora, fechaCorta, MarcaNegocio, avisar, avisarDeshacer } from '../ui.js';
 import { nombreTasa } from '../paises.js';
 import { FilaVenta } from './hojas.js';
 import { OrdenesHoy } from './ordenes.js';
@@ -163,10 +163,10 @@ export function Hoy() {
   </section>`;
 
   if (tel) return html`
-    <header class="cab entra">
+    <header class="cab cab-hoy entra">
       <button type="button" class="cab-negocio toca crece" aria-label=${puede('ajustes') ? 'Editar los datos y el logo del negocio' : S.negocio.nombre} onClick=${editarNegocio}>
-        <${MarcaNegocio} n=${S.negocio} lapiz=${puede('ajustes')} />
-        <span class="crece"><b class="corta">${S.negocio.nombre}</b><span class="sub corta">${new Date().toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })} · <${Bandera} id=${P.id} t=${14} /> ${E ? (suc || 'Todos los locales') : T.n}</span></span>
+        <${MarcaNegocio} n=${S.negocio} />
+        <span class="crece"><b class="corta">${S.negocio.nombre}</b><span class="sub corta">${new Date().toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '').replace('.', '')} · ${E ? (suc || 'Todos los locales') : T.n}</span></span>
       </button>
       <${BotonAyuda} k="hoy" />
       ${!enLinea && html`<span class="pildora" style=${{ background: 'var(--amber-soft)', color: 'var(--amber-text)' }}><span class="punto"></span>Sin internet</span>`}

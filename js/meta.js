@@ -67,8 +67,8 @@ export function MetaDia({ cerrar }) {
   };
   return html`<${Hoja} titulo="Meta del día" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`<div class="mley">
-        <${Anillos} v=${[80, 56, 92]} t=${64} />
-        <div class="mley-l">${SIGNIFICADO.map((x, i) => html`<div><i style=${{ background: COLORES_ANILLOS[i] }}></i><b>${x[0]}</b><span>${x[1]}</span></div>`)}</div>
+        <${Anillos} v=${[80, 56, 92]} t=${84} />
+        <div class="mley-l">${SIGNIFICADO.map((x, i) => html`<div><b><i style=${{ background: COLORES_ANILLOS[i] }}></i>${x[0]}</b><span>${x[1]}</span></div>`)}</div>
       </div>
       ${m.apagada ? html`<p class="sub" style="line-height:1.45;margin:0">La meta está apagada. Enciéndela en Más → Ajustes → Meta del día.</p>` : html`
       <div class="segmento" style="width:100%">${[['igual', 'Fija'], ['dias', 'Por día'], ['prom', 'Mi promedio']].map(x => html`<button type="button" style="flex:1" class=${modo === x[0] ? 'on' : ''} onClick=${() => setModo(x[0])}>${x[1]}</button>`)}</div>

@@ -87,7 +87,7 @@ export function VentasDia({ d, cerrar }) {
   return html`<${Hoja} titulo=${titulo} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       ${Elegir}
-      <section class="vend entra" key=${'r' + dia} data-guia="dia-total">
+      <section class="vend centro entra" key=${'r' + dia} data-guia="dia-total">
         <span class="vend-eti">${otros ? (esHoy ? 'Vendido hoy' : 'Vendido el ' + largo(dia).replace(/\.$/, '')) : 'Vendido hoy'}${E ? ' · ' + (suc || 'Todos los locales') : ''} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
         <b class="num vend-big">${D.m(r.total)}</b>
         ${otraMoneda && html`<span class="vend-bs num">${otraMoneda}</span>`}
