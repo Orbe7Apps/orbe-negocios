@@ -8,7 +8,8 @@ import { useApp } from './ctx.js';
 import { GuiaVivo, usePortal } from './guia.js';
 import { empezarGuia } from './guias.js';
 import { Icono, avisar } from './ui.js';
-import { listaProductos, guardarPerfil } from './datos.js';
+import { listaProductos, guardarPerfil, leer, inicioDia } from './datos.js';
+const hayVentasHoy = () => { const d = inicioDia(Date.now()); return leer().ventas.some(v => v.t >= d); };
 import { tomarCarrito, ponerCarrito } from './pantallas/vender.js';
 
 const hay = s => !!document.querySelector(s);
@@ -151,6 +152,15 @@ export const TUTORIALES = [
     x.D.seg && { sel: '[data-guia=tasas-ver]', titulo: 'Tus precios', texto: 'Con otra tasa, todos tus precios en Bs salen solo con ella: ventas, recibos y PDF. La BCV queda como dato.', despues: cerrarHoja },
     fin('¡Listo!', 'Si eliges una tasa propia, todos tus Bs salen con ella. Si no, con la BCV del día.')
   ]) },
+  { id: 'verdias', g: 'Dinero', t: 'Ver ventas de días anteriores', d: '40 s', i: 'calendario', req: x => x.puede('ganancias') || x.puede('cierre') || x.puede('anteriores'), pasos: x => [
+    hayVentasHoy() ? { sec: 'hoy', sel: '[data-guia=ver-hoy]', toca: true, titulo: 'Tus ventas', texto: 'Abajo, en “Últimas ventas”, toca “Ver todas las ventas de hoy”.' }
+      : { sec: 'hoy', sel: '[data-guia=ver-dias]', toca: true, titulo: 'Días anteriores', texto: 'Abajo, en “Últimas ventas”, toca “Ver días anteriores”.' },
+    { sel: '[data-guia=dia-anterior]', toca: true, titulo: 'El día anterior', texto: 'Toca la flecha ← para ir un día atrás. La → te regresa. Con “Cambiar” eliges cualquier día.' },
+    { sel: '[data-guia=dia-total]', titulo: 'Lo vendido ese día', texto: 'El total del día. Los bolívares van con la tasa que tenía cada venta.' },
+    { sel: '[data-guia=dia-cifras]', titulo: 'Las cifras', texto: 'Cuántas ventas hubo, el promedio de cada una y, si puedes verla, la ganancia.' },
+    { sel: '[data-guia=dia-grafico]', titulo: 'Hora por hora', texto: 'A qué hora vendiste más ese día. Más abajo: cómo te pagaron, quién vendió y cada venta.', despues: cerrarHoja },
+    fin('¡Listo!', 'Solo se mira: ver un día anterior no cambia nada de tu caja.')
+  ] },
   { id: 'anteriores', g: 'Dinero', t: 'Registrar días anteriores', d: '1 min', i: 'calendario', req: x => x.puede('anteriores'), pasos: x => [
     { titulo: 'Lo del cuaderno', texto: 'Para pasar ventas, gastos y abonos de días que ya pasaron. Te lo abro.', antes: x => x.abrir('anteriores') },
     { sel: '[data-guia=ant-dias]', titulo: '¿Qué día?', texto: 'Ayer, antier o cualquier día de las últimas semanas. El punto marca los días que ya tienen algo.' },

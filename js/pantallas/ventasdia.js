@@ -7,7 +7,7 @@ import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { leer, resumen, inicioDia, diaClave } from '../datos.js';
 import { Hoja, Chips, Icono, simbolo } from '../ui.js';
-import { color } from '../graficos.js';
+import { color, Barras } from '../graficos.js';
 import { CampoFecha } from '../elegir.js';
 import { FilaVenta } from './hojas.js';
 
@@ -52,7 +52,9 @@ export function VentasDia({ d, cerrar }) {
   const prods = Object.keys(r.porProd).map(k => r.porProd[k]).filter(x => x.q).sort((a, b) => b.v - a.v);
   const nProd = verProds ? prods.length : Math.min(prods.length, 5);
   const anuladas = todas.filter(v => v.anulada).length, devs = todas.filter(v => v.dev).length;
-  const cifras = [['Ventas', String(r.n)], ['Venta promedio', D.m(r.ticket)], puede('ganancias') ? ['Ganancia', D.m(r.ganancia), 'var(--in)'] : r.fiado ? ['Fiado', D.m(r.fiado), 'var(--amber)'] : null].filter(Boolean);
+  const cifras = [['Ventas', String(r.n)], ['Promedio', D.m(r.ticket)], puede('ganancias') ? ['Ganancia', D.m(r.ganancia), 'var(--in-text)'] : r.fiado ? ['Fiado', D.m(r.fiado), 'var(--amber-text)'] : null].filter(Boolean);
+  // Ventas por hora, de 7 a. m. a 9 p. m.
+  const horas = []; for (let h = 7; h <= 21; h++) horas.push({ l: h % 2 ? '' : String(h > 12 ? h - 12 : h), v: r.porHora[h], tip: (h > 12 ? h - 12 : h) + (h >= 12 ? ' pm' : ' am') + ' · ' + D.m(r.porHora[h]) });
   const qty = q => String(Math.round(q * 1000) / 1000).replace('.', ',');
   const f2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   // En días pasados, la otra moneda va con la tasa que tenía cada venta ese día (no con la de hoy).
@@ -65,7 +67,7 @@ export function VentasDia({ d, cerrar }) {
   const titulo = esHoy ? 'Ventas de hoy' : 'Días anteriores';
   const Elegir = otros ? html`<div class="pila" style="gap:10px" data-guia="dia-elegir">
     <div class="fila" style="gap:6px">
-      <button type="button" class="icono-btn chico toca" aria-label="Día anterior" onClick=${() => { setOtro(false); ir(dia - DIA); }}><${Icono} n="atras" t=${16} g=${2.4} /></button>
+      <button type="button" class="icono-btn chico toca" aria-label="Día anterior" data-guia="dia-anterior" onClick=${() => { setOtro(false); ir(dia - DIA); }}><${Icono} n="atras" t=${16} g=${2.4} /></button>
       <button type="button" class="crece toca dia-ver" aria-expanded=${elegir ? 'true' : 'false'} onClick=${() => setElegir(!elegir)}>
         <${Icono} n="calendario" t=${15} g=${2.2} /><b class="corta">${esHoy ? 'Hoy, ' + largo(dia) : dia === ayer ? 'Ayer, ' + largo(dia) : mayus(largo(dia))}</b><span class="sub">${elegir ? 'Listo' : 'Cambiar'}</span></button>
       <button type="button" class="icono-btn chico toca" aria-label="Día siguiente" disabled=${esHoy} onClick=${() => { setOtro(false); if (!esHoy) ir(dia + DIA); }}><${Icono} n="sig" t=${16} g=${2.4} /></button>
@@ -85,12 +87,16 @@ export function VentasDia({ d, cerrar }) {
   return html`<${Hoja} titulo=${titulo} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       ${Elegir}
-      <div class="cierre-resumen entra" key=${'r' + dia}>
-        <span class="sub">${otros ? 'Vendido' : new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${E ? ' · ' + (suc || 'Todos los locales') : ''}</span>
-        <b class="num cierre-total">${D.m(r.total)}</b>
-        ${otraMoneda && html`<span class="sub num">${otraMoneda}</span>`}
-        <div class="cierre-cifras">${cifras.map(k => html`<div><span class="sub">${k[0]}</span><b class="num" style=${{ color: k[2] || 'var(--ink)' }}>${k[1]}</b></div>`)}</div>
-      </div>
+      <section class="vend centro entra" key=${'r' + dia} data-guia="dia-total">
+        <span class="vend-eti">${otros ? (esHoy ? 'Vendido hoy' : 'Vendido el ' + largo(dia).replace(/\.$/, '')) : 'Vendido hoy'}${E ? ' · ' + (suc || 'Todos los locales') : ''} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
+        <b class="num vend-big">${D.m(r.total)}</b>
+        ${otraMoneda && html`<span class="vend-bs num">${otraMoneda}</span>`}
+      </section>
+      <div class="kpis-hoy" key=${'k' + dia} data-guia="dia-cifras">${cifras.map((k, i) => html`<div class="kpi-hoy entra" style=${{ '--i': i + 1, cursor: 'default' }}><span class="kpi-eti">${k[0]}</span><b class="num" style=${{ color: k[2] || 'var(--ink)' }}>${k[1]}</b></div>`)}</div>
+      <section class="tarjeta entra" style="--i:4;box-shadow:none;border:1px solid var(--line)" key=${'g' + dia} data-guia="dia-grafico">
+        <div class="tarjeta-tit">Ventas por hora</div>
+        ${r.n > 0 ? html`<${Barras} datos=${horas} alto=${100} resaltar=${esHoy ? new Date().getHours() - 7 : -1} hueco=${5} colorBase="var(--accent)" colorRes="var(--primary)" />` : html`<p class="vacio">${esHoy ? 'Las ventas de hoy salen aquí hora por hora.' : 'Ese día no hubo ventas.'}</p>`}
+      </section>
 
       ${(gastos.length > 0 || abonos.length > 0) && html`<div class="rejilla-2 ant-res entra" data-guia="dia-resumen"><div><span class="sub">Gastos</span><b class=${'num' + (sumaG ? ' out' : '')}>${sumaG ? '−' + D.m(sumaG) : D.m(0)}</b></div><div><span class="sub">Abonos</span><b class="num">${D.m(sumaA)}</b></div></div>`}
 
