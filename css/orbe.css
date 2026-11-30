@@ -1301,6 +1301,12 @@ details.avanzado[open] summary::after { transform: rotate(180deg); }
 .dias-ant-d.hoy { background: none; color: var(--faint); font-weight: 500; font-size: 13px; }
 .dias-ant-d i { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--in); }
 .dias-ant-d.on i { background: var(--accent-ink); }
+.dias-ant-d.hoy-dia { font-size: 12px; font-weight: 600; }
+.dias-punto { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--in); flex: none; }
+.dia-ver { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; border-radius: 22px; background: var(--fill); color: var(--ink); padding: 0 14px; font-size: 14px; min-width: 0; text-align: left; }
+.dia-ver b { flex: 1; min-width: 0; font-weight: 600; }
+.dia-ver .sub { color: var(--accent); font-weight: 600; }
+.icono-btn:disabled { opacity: .35; }
 .ant-boton { box-shadow: none; border: 0; background: var(--fill); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 12px; min-height: 96px; text-align: left; color: var(--ink); border-radius: 18px; }
 .ant-boton b { font-size: 15px; }
 .ant-boton .sub { line-height: 1.3; }

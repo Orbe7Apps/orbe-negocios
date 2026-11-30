@@ -118,6 +118,7 @@ export function Hoy() {
     <div class="lista">${recientes.slice(0, nVentas).map((v, k) => html`<${FilaVenta} key=${v.id} v=${v} i=${k} fecha />`)}</div>
     ${!recientes.length && html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
     ${r.n > 0 && html`<button type="button" class="ver-mas toca" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
+    ${(puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-dias" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver días anteriores</button>`}
   </div>`;
   // Tarjeta oscura: lo vendido, la tasa, la barra del día y tres cifras que se tocan.
   // Con tasa propia, primero la de tus precios; la BCV del día queda al lado como dato.
