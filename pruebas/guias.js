@@ -51,7 +51,8 @@ const PC = process.env.PC === '1';
       else await seguir('hoy');
       // Vender
       await p.evaluate(() => { location.hash = '#vender'; }); await p.waitForTimeout(1200);
-      const fv = await p.locator('.frase-viva').first().innerText().catch(() => '');
+      // Rediseño: en el celular la frase de Vender es “Toca lo que se lleva” (.pedido-pista).
+      const fv = await p.locator(PC ? '.frase-viva' : '.pedido-pista').first().innerText().catch(() => '');
       console.log(tag + ' · frase de Vender: ' + fv);
       if (!fv || /undefined|NaN|\[object/.test(fv)) mal('frase de Vender rara: ' + fv);
       // Desde el “?”: “Guíame paso a paso”
@@ -70,7 +71,8 @@ const PC = process.env.PC === '1';
       for (const sec of ['inventario', 'gastos', 'agenda', 'ordenes', 'cotizaciones', 'cuotas', 'reportes', 'equipo', 'mas']) {
         await p.evaluate(h => { location.hash = '#' + h; }, sec); await p.waitForTimeout(1200);
         if (!(await p.evaluate(h => !!document.querySelector('[data-sec="' + h + '"]'), sec))) { console.log(tag + ' · ' + sec + ': no está en este perfil'); continue; }
-        const fs = await p.locator('.frase-viva').first().innerText().catch(() => '');
+        // Rediseño: el Inventario del celular no lleva frase; en su lugar, las cifras de arriba.
+        const fs = await p.locator(!PC && sec === 'inventario' && await p.locator('.inv-cifras').count() ? '.inv-cifras' : '.frase-viva').first().innerText().catch(() => '');
         console.log(tag + ' · frase de ' + sec + ': ' + fs);
         if (sec !== 'mas' && (!fs && !(await p.locator('.escena').count()) || /undefined|NaN|\[object/.test(fs))) mal('frase de ' + sec + ' rara: ' + fs);
         if (!(await guiame())) mal('el “?” de ' + sec + ' no ofrece “Guíame paso a paso”');
