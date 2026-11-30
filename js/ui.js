@@ -159,8 +159,10 @@ export function Interruptor({ on, onCambio, titulo, sub }) {
 }
 
 // rejilla: todas a la vista en dos columnas (formas de pago en el celular), sin fila que se desliza.
-export function Chips({ opciones, valor, onCambio, desliza, calido, chico, rejilla }) {
+// antes: algo que va primero en la misma fila o rejilla (p. ej. “Tus precios” en Cobrar).
+export function Chips({ opciones, valor, onCambio, desliza, calido, chico, rejilla, antes }) {
   return html`<div class=${'chips' + (rejilla ? ' rejilla-chips' : desliza ? ' desliza' : '')}>
+    ${antes || null}
     ${opciones.map(o => { const v = typeof o === 'string' ? o : o.v, n = typeof o === 'string' ? o : o.n, on = v === valor;
       return html`<button type="button" key=${v} class=${'chip toca' + (on ? ' on' : '') + (on && calido && calido(v) ? ' calido' : '') + (chico ? ' chico' : '')} aria-pressed=${on ? 'true' : 'false'} onClick=${() => onCambio(v)}>${n}</button>`; })}
   </div>`;
@@ -307,7 +309,8 @@ export function CabezaPegada({ children }) {
   useEffect(() => {
     const el = caja.current, sc = el && el.closest('.app-fondo');
     if (!el || !sc) return;
-    const mirar = () => setPegada(sc.scrollTop > 4 && el.getBoundingClientRect().top - sc.getBoundingClientRect().top <= 1);
+    // Queda pegada a la altura de la zona de la cámara (--sa-top): en iPhone no es 0, por eso se mide su “top” real.
+    const mirar = () => { const tope = parseFloat(getComputedStyle(el).top) || 0; setPegada(sc.scrollTop > 4 && el.getBoundingClientRect().top - sc.getBoundingClientRect().top <= tope + 1); };
     sc.addEventListener('scroll', mirar, { passive: true }); mirar();
     return () => sc.removeEventListener('scroll', mirar);
   }, []);

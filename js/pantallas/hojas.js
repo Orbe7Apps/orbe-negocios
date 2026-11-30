@@ -1,5 +1,5 @@
 // Todas las hojas (teléfono) o ventanas (computadora) de la app.
-import { html, useState, useEffect, useRef } from '../lib/preact-htm.js';
+import { html, useState, useEffect, useRef, useErrorBoundary } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave } from '../datos.js';
 import { rolDe, puedeEditarRol, PERMISOS } from '../permisos.js';
@@ -63,8 +63,11 @@ function Confirmar({ d, cerrar }) {
 
 export function HojaActual({ hoja, cerrar }) {
   const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores }[hoja.t];
+  // Si algo de la hoja falla al dibujarse, se cierra y se avisa: nunca queda la pantalla achicada y sin hoja.
+  const [fallo] = useErrorBoundary(e => { console.error('Hoja ' + hoja.t, e); setTimeout(cerrar, 0); avisar('No se pudo abrir. Intenta otra vez'); });
+  useEffect(() => { if (!H) cerrar(); }, []);
   ponerAyudaHoja(hoja.t === 'producto' && !leer().productos.length ? 'producto' : hoja.t);
-  return H ? html`<${H} d=${hoja.datos} cerrar=${cerrar} />` : null;
+  return H && !fallo ? html`<${H} d=${hoja.datos} cerrar=${cerrar} />` : null;
 }
 
 // ---------- cobrar ----------
@@ -151,8 +154,10 @@ function Cobrar({ d, cerrar }) {
   return html`<${Hoja} titulo=${d.titulo || (T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
-        ${D.dual && html`<button type="button" class="enlace-tasa toca" onClick=${() => c(() => abrir('tasa', { volver: d }))}>${D.seg ? D.seg.n[0].toUpperCase() + D.seg.n.slice(1) + ' ' + (P.id === 'VE' ? 'Bs' : P.s) + ' ' + fmt2(D.seg.v) + ' · ' + (P.id === 'VE' ? 'BCV del día' : 'oficial') + ' ' + fmt2(D.tasa) : nombreTasa(P, S.tasa) + ' ' + (P.id === 'VE' ? 'Bs' : P.s) + ' ' + fmt2(D.tasa)}${S.negocio.euro ? ' · € ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''} · cambiar</button>`}</div>
-      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true })}</div>
+        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>
+      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true,
+        // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
+        antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>
       ${(metodos.length > 1 || verAtendio || !pideCli) && html`<div class="atajos">
         ${metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
         ${verAtendio && html`<${Atajo} n="persona" t=${'Atendió: ' + ((pros.find(x => x.id === pro) || {}).n || '').split(' ')[0]} on=${verPro} onClick=${() => setVerPro(!verPro)} />`}

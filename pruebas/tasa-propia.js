@@ -47,7 +47,9 @@ const PC = process.env.PC === '1';
   await p.locator('.btn', { hasText: /^Cobrar/ }).first().click(); await p.waitForTimeout(900);
   const txtC = await p.locator('.hoja').first().innerText().catch(() => '');
   await foto('cobrar');
-  if (!/Tasa propia Bs 500,00/.test(txtC)) mal('Cobrar no dice “Tasa propia Bs 500,00”');
+  // La tasa va como la primera forma de pago: “Tus precios” con Bs 500,00.
+  const primera = await p.locator('.hoja [data-guia="formas"] .chips .chip').first().innerText().catch(() => '');
+  if (!/Tus precios/.test(primera) || !/Bs 500,00/.test(primera)) mal('Cobrar no trae “Tus precios · Bs 500,00” como primera opción (' + primera.replace(/\n/g, ' ') + ')');
   if (!/BCV del día/.test(txtC)) mal('Cobrar no deja la BCV del día como dato');
   if (t0 && bcv && txtC.includes(bsDe(t0, bcv))) mal('Cobrar muestra el total a BCV');
   if (/undefined|NaN/.test(txtC)) mal('texto raro al cobrar');
