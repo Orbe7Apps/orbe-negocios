@@ -103,17 +103,45 @@ export function Inventario() {
     : html`<p class="vacio">Agrega lo que cobras sin ser un producto: instalación, revisión, envío… También al vender, con “+ Servicio o cargo”.</p>`}
     ${pp && html`<button type="button" class="btn2 acento toca" style="align-self:center" onClick=${() => editarP({ svc: true })}>+ Servicio</button>`}</div>`;
 
+  // Celular (rediseño): arriba Promos; buscador con escáner y precios; pestañas y grupos pegados; dos cifras; la lista en una
+  // tarjeta (cuánto queda con su barra, costo, precio y ganancia) con “Llegó” al lado; abajo Nuevo producto y la factura.
+  const herrBusca = [(pp || puede('reponer')) && T.mod('escaner') && ['escanear', 'Escanear código de barras', () => abrir('escaner', { para: 'inventario' })], pp && T.mod('precios') && ['porciento', 'Cambiar precios', () => abrir('precios'), bajoMeta().length > 0]].filter(Boolean);
+  const nuevo = () => filtro === 'Servicios' ? editarP({ svc: true }) : editarP({ g: grupo && grupo !== 'sin' ? grupo : '' });
+  const Cifras = vg && conStock.length ? html`<div class="inv-cifras resumen-inv entra">
+    <div class="kpi-inv"><span>En estantes, a costo</span><b class="num">${D.m(valor)}</b><small>Lo que pagaste. No es dinero en caja.</small></div>
+    <div class="kpi-inv"><span>Ganas en promedio</span><b class="num in">${Math.round(margen * 100)} %</b><small>${bajos.length ? html`<b class="amber">${bajos.length}</b> por reponer` : 'por cada venta'}</small></div>
+  </div>` : null;
+  const queda = p => { const e = estado(p); return p.q === 0 ? html`<span class="pildora mini t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora mini t-amb">Queda poco</span>` : null; };
+  const Filas = lista.length ? html`<section class="tarjeta inv-lista" data-tour="productos">${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`
+    <div key=${p.id} class="inv2 entra" style=${{ '--i': i }}>
+      <button type="button" data-guia="producto" class="inv2-btn toca" onClick=${() => editarP({ pid: p.id })}>
+        ${FotoProd(p, 44, html`<span class="ic inv2-ic" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p)}>${p.ab}</span>`)}
+        <span class="crece inv2-txt">
+          <span class="inv2-n"><b>${p.n}</b>${queda(p)}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora mini t-ros">Sin ganancia</span>` : null}${PillPer(p)}${conPer && ap[p.id] ? html`<span class="pildora mini t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</span>
+          <span class="sub num"><b class="num" style="color:var(--ink)">${verQ(p.q, u)}</b>${p.min > 0 ? ' · avisa con menos de ' + verQ(p.min) : ''}</span>
+          <span class="barra-prog inv2-barra"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span>
+          ${p.vars && p.vars.length ? html`<span class="sub num" style="font-size:11px">${p.vars.map(v => v.n + ' ' + verQ(v.q || 0)).join(' · ')}</span>` : null}
+          <span class="inv2-meta">${vg ? html`<span>Costo<b class="num">${D.m(p.c)}</b></span>` : null}<span>Precio<b class="num">${D.m(p.p)}${p.u && !FRACCIONES[p.u] ? html`<small> / ${p.u}</small>` : ''}</b></span>${vg ? html`<span>Ganas<b class="num in">${p.p ? Math.round((p.p - p.c) / p.p * 100) : 0} %</b></span>` : null}</span>
+        </span>
+      </button>
+      ${pr && html`<button type="button" class="llego2 toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${() => abrir('reponer', { pid: p.id })}><${Icono} n="mas1" t=${16} g=${2.6} />Llegó</button>`}
+    </div>`; })}</section>` : null;
   if (tel) return html`
-    <div class="fila entra" style="gap:8px"><h1 class="titulo crece">Inventario</h1><${BotonAyuda} />${pp && html`<button type="button" data-guia="agregar" class="icono-btn toca boton-agregar" aria-label=${filtro === 'Servicios' ? 'Agregar servicio' : 'Agregar producto'} onClick=${() => filtro === 'Servicios' ? editarP({ svc: true }) : editarP({ g: grupo && grupo !== 'sin' ? grupo : '' })}><${Icono} n="mas1" t=${20} g=${2.6} /></button>`}</div>
-    ${FraseInv}
-    ${Herramientas}
-    ${Pestañas}
+    <div class="fila entra" style="gap:8px"><h1 class="titulo crece">Inventario</h1>${pp && T.mod('promos') && html`<button type="button" class="btn2 chico acento toca" data-tour="promos" onClick=${() => abrir('promos')}><${Icono} n="porciento" t=${14} />Promos${promosVigentes().length ? html` <span class="num">${promosVigentes().length}</span>` : ''}</button>`}<${BotonAyuda} />${pp && html`<button type="button" data-guia="agregar" class="icono-btn toca boton-agregar" aria-label=${filtro === 'Servicios' ? 'Agregar servicio' : 'Agregar producto'} onClick=${nuevo}><${Icono} n="mas1" t=${20} g=${2.6} /></button>`}</div>
     <${CabezaPegada}>
-    <label class="buscador buscador-oscuro entra"><${Icono} n="buscar" t=${17} /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${'Buscar entre ' + listaProductos().length} aria-label="Buscar en el inventario" />${(pp || puede('reponer')) && html`${T.mod('escaner') && html`<button type="button" class="buscador-cam toca" aria-label="Escanear código de barras" onClick=${() => abrir('escaner', { para: 'inventario' })}><${Icono} n="escanear" t=${17} /></button>`}`}</label>
+    <div class="pedido-cabeza">
+    <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Buscar en inventario" aria-label="Buscar en el inventario" /></label>
+      ${herrBusca.length ? html`<span class="fila" style="gap:8px" data-tour="escanear">${herrBusca.map(h => html`<button type="button" key=${h[0]} class="icono-btn toca herr-busca" aria-label=${h[1]} onClick=${h[2]}><${Icono} n=${h[0]} t=${19} />${h[3] ? html`<i class="punto-aviso" style="top:6px;right:6px"></i>` : null}</button>`)}</span>` : null}</div>
+    ${Pestañas}
     ${(filtro !== 'Servicios' || servs.some(p => p.g)) && html`<${FiltroGrupos} valor=${grupo} onCambio=${setGrupo} lista=${deTab} />`}
+    </div>
     </${CabezaPegada}>
-    ${filtro !== 'Servicios' && Resumen}
-    ${filtro === 'Servicios' ? ListaServicios : html`${NoHay(lista, base)}${Tarjetas}${!lista.length && !q.trim() ? html`<p class="vacio">${filtro === 'Por reponer' ? 'Nada por reponer.' : grupo ? 'No hay nada en este grupo.' : 'Todavía no tienes productos.'}</p>` : null}`}`;
+    ${filtro !== 'Servicios' && Cifras}
+    ${filtro === 'Servicios' ? ListaServicios : html`${NoHay(lista, base)}${Filas}${!lista.length && !q.trim() ? html`<p class="vacio">${filtro === 'Por reponer' ? 'Nada por reponer. Todo tiene más que su aviso.' : grupo ? 'No hay nada en este grupo.' : 'Todavía no tienes productos.'}</p>` : null}`}
+    ${filtro !== 'Servicios' && (pp || ((pp || puede('reponer')) && T.mod('compras'))) && html`<div class="pila entra" style="gap:8px">
+      ${pp && html`<button type="button" class="btn2 toca inv-accion" onClick=${nuevo}><${Icono} n="mas1" t=${16} g=${2.4} />Nuevo producto</button>`}
+      ${(pp || puede('reponer')) && T.mod('compras') && html`<button type="button" class="btn2 toca inv-accion suave" data-tour="factura" onClick=${() => abrir('factura')}><${Icono} n="camara" t=${16} />Cargar factura con foto</button>`}
+    </div>`}`;
 
   return html`
     ${FraseInv}

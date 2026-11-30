@@ -77,11 +77,12 @@ const PASOS = {
     ];
     const herr = ['escaner', 'compras', 'promos', 'precios'].filter(m => T.mod(m)).map(m => ({ escaner: 'escanear códigos', compras: 'cargar la factura del proveedor', promos: 'hacer promociones', precios: 'subir precios de una vez' })[m]);
     return [
-      { sel: '.frase-viva', titulo: T.inv ? 'Cómo está tu inventario' : 'Tus servicios', texto: T.inv ? 'Esta frase te dice qué se está acabando. Si nada, cuánto tienes en estantes.' : 'Esta frase te dice cuántos servicios ofreces y cuál te piden más.' },
+      hay('.frase-viva') && { sel: '.frase-viva', titulo: T.inv ? 'Cómo está tu inventario' : 'Tus servicios', texto: T.inv ? 'Esta frase te dice qué se está acabando. Si nada, cuánto tienes en estantes.' : 'Esta frase te dice cuántos servicios ofreces y cuál te piden más.' },
       T.inv && hay('[data-guia=pestanas]') && { sel: '[data-guia=pestanas]', titulo: 'Por reponer', texto: 'Toca “Por reponer” para ver solo lo que se está acabando, y anótalo en tu lista de compras.' },
       { sel: '[data-guia=producto]', titulo: 'Cada ' + cosa, texto: T.inv ? (x.tel ? 'La barra muestra cuánto te queda: verde bien, amarillo poco, rojo agotado. “Llegó” suma la mercancía que te llegó.' : 'En la tabla ves cuánto tienes, el mínimo y el estado. “Reponer” suma lo que llegó.') + ' Tócalo para cambiar precio o existencia.' : 'Con su precio y lo que dura. Tócalo para cambiarlo.' },
       T.inv && hay('.resumen-inv') && { sel: '.resumen-inv', titulo: 'Tu dinero en estantes', texto: 'Lo que tienes a precio de costo y cuánto ganas en promedio en cada venta.' },
-      T.inv && herr.length && hay('[data-tour=escanear]') && { sel: '[data-tour=escanear]', titulo: 'Herramientas', texto: 'Aquí puedes ' + herr.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.' },
+      T.inv && herr.length && hay('[data-tour=escanear]') && { sel: '[data-tour=escanear]', titulo: 'Herramientas', texto: 'Aquí puedes ' + (x.tel ? herr.filter(h => /escanear|precios/.test(h)) : herr).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.' },
+      T.inv && x.tel && hay('[data-tour=factura]') && { sel: '[data-tour=factura]', titulo: 'Factura con foto', texto: 'Le tomas foto a la factura del proveedor y Orbe suma lo que llegó.' },
       puede('productos') && hay('[data-guia=agregar]') && { sel: '[data-guia=agregar]', titulo: 'Agregar', texto: 'Toca aquí para un ' + cosa + ' nuevo. Primero eliges qué es y después llenas lo esencial.' },
       { fin: true, titulo: '¡Listo!', texto: T.inv ? 'Cada venta baja la existencia sola. Orbe te avisa en Hoy cuando algo se acaba.' : 'Lo que agregues aquí aparece en Vender como un botón.' }
     ];
