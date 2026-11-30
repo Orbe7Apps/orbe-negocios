@@ -186,11 +186,19 @@ export function Hoy() {
     ${Recientes}`;
 
   // ---------- computadora ----------
+  // Rediseño (fase 7): debajo de cada ficha, cómo vino en los últimos 7 días (mismas cifras de cada día; solo se dibuja).
+  const extraPC = nom => {
+    if (nom === 'Ganancia') return html`<${MiniLinea} d=${semana.map(x => x.ganancia)} c="var(--in)" />`;
+    if (nom === 'Promedio') return html`<${MiniLinea} d=${semana.map(x => x.n ? x.total / x.n : 0)} c="var(--accent)" />`;
+    if (nom === 'Te deben' || nom === 'Por pagar') { const l = nom === 'Por pagar' ? pp.slice(0, 2).map(g => [g.n || 'Cuenta', D.m(g.v), '']) : deben.slice(0, 2).map(c => [c.n.split(' ')[0], D.m(c.deuda), '']);
+      return l.length ? html`<span class="prox-pc">${l.map((x, j) => html`<span key=${j}><i class=${j ? 'n' : ''}></i><em class="corta">${x[0]}</em><b class="num">${x[1]}</b>${x[2] && html`<small>${x[2]}</small>`}</span>`)}</span>` : null; }
+    return null;
+  };
   return html`
     ${FraseHoy}
     <div class="panel-cifras">
       ${Vendido}
-      ${kpis.map((k, i) => html`<button type="button" class="tarjeta cifra entra toca" style=${{ '--i': i + 1, border: 0, textAlign: 'left', color: 'var(--ink)', cursor: k[3] ? 'pointer' : 'default' }} onClick=${k[3] || undefined}><span class="sub">${k[0]}${i === 0 && verGan ? ' de hoy' : ''}</span><b class=${'v num ' + ({ 'v-verde': 'in', 'v-ambar': 'amber', 'v-rojo': 'out' }[k[2]] || '')}>${k[1]}</b><span class="sub faint">${k[4]}</span></button>`)}
+      ${kpis.map((k, i) => html`<button type="button" class="tarjeta cifra entra toca" style=${{ '--i': i + 1, border: 0, textAlign: 'left', color: 'var(--ink)', cursor: k[3] ? 'pointer' : 'default' }} onClick=${k[3] || undefined}><span class="sub">${k[0]}${i === 0 && verGan ? ' de hoy' : ''}</span><b class=${'v num ' + ({ 'v-verde': 'in', 'v-ambar': 'amber', 'v-rojo': 'out' }[k[2]] || '')}>${k[1]}</b><span class="sub faint">${k[4]}</span>${extraPC(k[0])}</button>`)}
     </div>
     <${AvisoPlan} />
     ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
@@ -225,4 +233,14 @@ export function venceTxt(t) {
   if (d === 0) return 'Vence hoy';
   if (d === 1) return 'Vence mañana';
   return 'Vence en ' + d + ' días';
+}
+
+// Minigráfico de línea suave con relleno (fichas del Panel en la computadora).
+function MiniLinea({ d, c }) {
+  if (!d.length || !d.some(v => v > 0)) return null;
+  const W = 200, H = 44, mx = Math.max(...d), mn = Math.min(...d) * 0.85, id = 'mk' + Math.random().toString(36).slice(2, 7);
+  const pts = d.map((v, i) => [i / (d.length - 1 || 1) * W, H - 4 - (v - mn) / ((mx - mn) || 1) * (H - 12)]);
+  let p = 'M' + pts[0][0] + ',' + pts[0][1];
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], cx = (x0 + x1) / 2; p += ' C' + cx + ',' + y0 + ' ' + cx + ',' + y1 + ' ' + x1 + ',' + y1; }
+  return html`<span class="mini-pc"><svg viewBox=${'0 0 ' + W + ' ' + H} preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id=${id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color=${c} stop-opacity=".28" /><stop offset="1" stop-color=${c} stop-opacity="0" /></linearGradient></defs><path d=${p + ' L' + W + ',' + H + ' L0,' + H + ' Z'} fill=${'url(#' + id + ')'} /><path d=${p} fill="none" stroke=${c} stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg><small>últimos 7 días</small></span>`;
 }

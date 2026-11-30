@@ -1562,3 +1562,16 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .cli2-debe { font-size: 15px; color: var(--amber-text); }
 .cli2-debe.out { color: var(--out-text); }
 .cli2-acc { gap: 8px; padding-left: 50px; }
+
+/* Fase 7 (rediseño): minigráficos y próximas cuentas en las fichas del Panel. */
+.mini-pc { display: block; width: 100%; margin-top: auto; padding-top: 10px; }
+.mini-pc svg { display: block; width: 100%; height: 44px; }
+.mini-pc small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.prox-pc { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: auto; padding-top: 10px; }
+.prox-pc > span { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 12px; text-align: left; }
+.prox-pc i { width: 7px; height: 7px; border-radius: 50%; background: var(--out); }
+.prox-pc i.n { background: var(--faint); }
+.prox-pc em { font-style: normal; color: var(--muted); }
+.prox-pc b { font-size: 12.5px; }
+.prox-pc small { color: var(--muted); font-size: 11px; }
+.panel-cifras > .cifra { justify-content: flex-start; }
