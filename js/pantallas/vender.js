@@ -155,7 +155,19 @@ export function Vender() {
     <div class="chips">${sugeridos.map(p => html`<button type="button" class="chip toca" onClick=${() => { sumar(p); setQ(''); avisar('Agregado: ' + p.n); }}>${p.n}</button>`)}${grupo ? html`<button type="button" class="chip chico toca" onClick=${() => setGrupo('')}>Buscar en todo</button>` : null}</div></div>` : null;
   const enCarrito = p => Object.keys(cart.q).filter(k => k === p.id || k.startsWith(p.id + '~')).reduce((a, k) => a + (porPeso(p) ? 1 : cart.q[k]), 0);
   // Sin productos todavía: la guía para agregarlos (o cobrar un cargo suelto con “+ Servicio o cargo”).
-  const Grilla = !prods.length ? html`<${CatalogoVacio} donde="vender" />` : html`<div class="productos">${visibles.map((p, i) => { const c = enCarrito(p); return html`
+  // Celular (rediseño): tarjeta con un cuadro arriba (la foto o las iniciales en el color suave de su grupo), nombre y precio.
+  const cuadro = p => { const g = grupoDe(S, p); return p.foto ? html`<span class="prod-img foto"><img src=${p.foto} alt="" draggable="false" loading="lazy" /></span>`
+    : html`<span class="prod-img" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : null}><b>${p.ab}</b></span>`; };
+  const detalle = p => [p.dur ? (p.dur >= 60 ? p.dur / 60 + ' h' : p.dur + ' min') : '', p.vars && p.vars.length ? p.vars.length + ' opciones' : '', fraccion(p) && !porPeso(p) ? 'por ' + p.u : ''].filter(Boolean).join(' · ');
+  const Grilla = !prods.length ? html`<${CatalogoVacio} donde="vender" />` : tel ? html`<div class="productos dos">${visibles.map((p, i) => { const c = enCarrito(p), ag = T.inv && p.q === 0, det = detalle(p); return html`
+    <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod tarj toca entra' + (c ? ' on' : '') + (ag ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (ag ? ' (agotado)' : '')}>
+      ${cuadro(p)}
+      ${c ? html`<span class="cant" key=${c}>${verQ(c)}</span>` : esArmable(p) ? html`<span class="armar-chip">Armar</span>` : ag ? html`<span class="tg-agot">Agotado</span>` : null}
+      ${promosVigentes().some(x => promoAplica(x, p)) && html`<span class="promo-chip">Promo</span>`}
+      <b class="prod-n">${p.n}</b>
+      ${det || (T.inv && p.q == null && !esArmable(p) && (!conServ || q.trim())) ? html`<small class="prod-det">${T.inv && p.q == null && !esArmable(p) && (!conServ || q.trim()) ? html`<span class="servicio-chip">Servicio</span> ` : ''}${det}</small>` : null}
+      <span class="prod-pr num">${esArmable(p) ? html`<small>Precio variable</small>` : D.m(p.p)}${porPeso(p) ? html` <small>/ ${p.u}</small>` : ''}</span>
+    </button>`; })}</div>` : html`<div class="productos">${visibles.map((p, i) => { const c = enCarrito(p); return html`
     <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod toca entra' + (c ? ' on' : '') + (T.inv && p.q === 0 ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok && tel) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (T.inv && p.q === 0 ? ' (agotado)' : '')}>
       ${c ? html`<span class="cant" key=${c}>${verQ(c)}</span>` : null}
       ${FotoProd(p, 36) || html`<span class="ic" style=${Object.assign({ width: '36px', height: '36px', fontSize: '13px', fontWeight: 700 }, tonoProd(S, p))}>${p.ab}</span>`}
@@ -198,19 +210,25 @@ export function Vender() {
     : hoyR.n ? html`Hoy llevas <b class="v num">${D.m(hoyR.total)}</b> en ${hoyR.n} ${hoyR.n === 1 ? 'venta' : 'ventas'}. Toca lo que se lleva para empezar otra.`
     : html`Aún no hay ventas hoy. Toca lo que se lleva para empezar.`}</span>${tel && D.dual ? html` <${ChipTasa} chico />` : null}</${Frase}>`;
 
+  // Celular: buscador, Productos/Servicios y grupos arriba (quedan pegados); debajo “Toca lo que se lleva” con la tasa de tus precios.
+  const nf2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
+  const Pista = !prods.length ? null : html`<p class="pedido-pista entra">${n ? html`<span>En ${T.vender === 'Pedido' ? 'este pedido' : 'esta venta'}: <b>${n} ${n === 1 ? cosa : cosa + 's'}</b> por <b class="num">${D.m(total)}</b>.</span>` : html`<span>Toca lo que se lleva.</span>`}
+    ${D.dual && html`<button type="button" class="pedido-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}>Tus precios · <span class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + nf2(D.seg ? D.seg.v : D.tasa)}</span></button>`}</p>`;
   if (tel) return html`
     <div class="fila entra"><h1 class="titulo crece">${T.vender === 'Pedido' ? 'Nuevo pedido' : T.vender === 'Cobrar' ? 'Cobrar' : 'Nueva venta'}</h1><${BotonAyuda} /></div>
     <${CarroFlotante} n=${n} total=${total} cosa=${T.inv ? 'producto' : 'servicio'} visible=${!carroVisto} onVer=${() => tarjetaCarro.current && tarjetaCarro.current.scrollIntoView({ behavior: 'smooth', block: 'center' })} onCobrar=${cobrar} />
-    ${FraseVender}
-    ${Clases}
     <${CabezaPegada}>
-    <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${prods.length ? 'Buscar entre ' + prods.length : 'Buscar'} aria-label="Buscar producto" /></label>
+    <div class="pedido-cabeza">
+    <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${prods.length ? (T.mod('escaner') ? 'Buscar producto o código' : 'Buscar entre ' + prods.length) : 'Buscar'} aria-label="Buscar producto" /></label>
       ${T.mod('escaner') && html`<button type="button" class="icono-btn toca escanear-mini" aria-label="Escanear código de barras" onClick=${() => abrir('escaner', { para: 'vender', onAgregar: sumarEscaneado })}><${Icono} n="escanear" t=${20} /></button>`}</div>
+    ${Clases}
     ${(!conServ || deClase.some(p => p.g)) && html`<${FiltroGrupos} valor=${grupo} onCambio=${setGrupo} lista=${deClase} />`}
+    </div>
     </${CabezaPegada}>
+    ${Pista}
     ${Sugerencias}
     ${Grilla}
-    <div class="tarjeta pila entra carro-en-pagina" ref=${tarjetaCarro}>${n ? Lineas : null}${BotonCargo}${Total}</div>
+    <div class="tarjeta pila entra carro-en-pagina" ref=${tarjetaCarro}>${n ? html`<div class="tarjeta-tit" style="margin:0">Tu ${T.vender === 'Pedido' ? 'pedido' : 'venta'}<span class="sub">toca una línea para cambiarla</span></div>` : null}${n ? Lineas : null}${BotonCargo}${Total}</div>
     ${Boton}`;
 
   // Panel “Hoy en esta caja”: aprovecha el espacio debajo de los productos con lo que el cajero necesita a mano.
@@ -265,9 +283,8 @@ function CarroFlotante({ n, total, cosa, visible, onVer, onCobrar }) {
   const on = n > 0 && visible;
   return html`<div class=${'carro-flota' + (on ? ' on' : '')} aria-hidden=${on ? 'false' : 'true'}>
     <button type="button" class="carro-ver toca" tabindex=${on ? 0 : -1} onClick=${onVer} aria-label=${'Ver la venta: ' + n + ' ' + (n === 1 ? cosa : cosa + 's')}>
-      <span class="carro-n num" key=${'n' + n}>${n}</span>
-      <span class="carro-tot"><b class="num" key=${'t' + total}>${D.m(total)}</b>${D.dual ? D.bs(total).map((x, i, a) => html`<small class="num" key=${x.n}>${x.t}${a.length > 1 ? ' ' + x.n : ''}</small>`) : null}</span>
+      <span class="carro-tot"><b class="num" key=${'t' + total}>${D.m(total)}</b><small class="num" key=${'n' + n}>${n} ${n === 1 ? cosa : cosa + 's'}${D.dual ? D.bs(total).map(x => ' · ' + x.t).join('') : ''} · ver</small></span>
     </button>
-    <button type="button" class="carro-cobrar toca" tabindex=${on ? 0 : -1} onClick=${onCobrar}>Cobrar<${Icono} n="sig" t=${16} g=${2.4} c="#fff" /></button>
+    <button type="button" class="carro-cobrar toca" tabindex=${on ? 0 : -1} onClick=${onCobrar}>Cobrar</button>
   </div>`;
 }

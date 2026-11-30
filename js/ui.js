@@ -364,14 +364,14 @@ export function CabezaPegada({ children }) {
 // Una copia del ícono del producto sale de donde se tocó y cae en la barra del carrito.
 export function volarAlCarro(origen) {
   if (!origen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ic = origen.querySelector('.ic, img') || origen, r = ic.getBoundingClientRect();
+  const ic = origen.querySelector('.prod-img, .ic, img') || origen, r = ic.getBoundingClientRect();
   const copia = ic.cloneNode(true);
   copia.classList.add('vuela-al-carro');
   Object.assign(copia.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   document.body.appendChild(copia);
   // La barra aparece con el primer producto: se espera un cuadro para saber dónde quedó.
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const meta = document.querySelector('.carro-flota.on .carro-n');
+    const meta = document.querySelector('.carro-flota.on .carro-n, .carro-flota.on .carro-tot b');
     if (!meta || !copia.animate) { copia.remove(); return; }
     const m = meta.getBoundingClientRect(), dx = m.left + m.width / 2 - (r.left + r.width / 2), dy = m.top + m.height / 2 - (r.top + r.height / 2);
     const a = copia.animate([

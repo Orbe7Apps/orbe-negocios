@@ -1459,3 +1459,51 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .cab-hoy .boton-ayuda { width: 40px; height: 40px; border-width: 1px; color: var(--ink); font-size: 16px; }
 .vend.centro { align-items: center; text-align: center; }
 .kpi-hoy { align-items: center; text-align: center; }
+
+/* Fase 3 (rediseño): formas de pago en tarjetas al cobrar en el celular: ícono, nombre y lo que se paga con esa forma. */
+.formas-tarjeta .chips.rejilla-chips { gap: 8px; }
+.formas-tarjeta .chips.rejilla-chips .chip { min-height: 58px; padding: 8px 10px; gap: 10px; border-radius: 19px; background: var(--surface); border: 1.5px solid var(--line); color: var(--ink); white-space: normal; text-align: left; }
+.formas-tarjeta .chips.rejilla-chips .chip .simb { width: 32px; height: 32px; border-radius: 12px; margin-left: 0; flex: none; background: var(--fill); color: var(--muted); transition: background-color .2s ease, color .2s ease; }
+.formas-tarjeta .chips.rejilla-chips .chip.on { background: var(--accent-soft); border-color: var(--accent); }
+.formas-tarjeta .chips.rejilla-chips .chip.on .simb { background: var(--accent); color: #fff; }
+.formas-tarjeta .chips.rejilla-chips .chip.on.calido { background: var(--amber-soft); border-color: var(--amber); }
+.formas-tarjeta .chips.rejilla-chips .chip.on.calido .simb { background: var(--amber); }
+.formas-tarjeta .chip-tus-precios { border-style: dashed !important; }
+.fp-txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.2; }
+.fp-txt b { font-size: 13.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-txt small { font-size: 11.5px; font-weight: 500; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.formas-tarjeta .chip-tus-precios .ctp-txt b { font-size: 13.5px; }
+
+/* Fase 3 (rediseño): Pedido en el celular. */
+.pedido-cabeza { display: flex; flex-direction: column; gap: 10px; }
+.tel .pedido-cabeza .segmento.ancho { background: var(--fill); padding: 3px; }
+.tel .pedido-cabeza .segmento.ancho button { color: var(--muted); min-height: 36px; }
+.tel .pedido-cabeza .segmento.ancho button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(25, 23, 47, .12); }
+.pedido-cabeza .punto-grupo { display: none; }
+.pedido-cabeza .grupos-filtro .chip:not(.on) { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.pedido-pista { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; text-align: center; font-size: 13.5px; color: var(--muted); }
+.pedido-pista b { color: var(--ink); }
+.pedido-tasa { min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text, var(--accent)); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.productos.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.prod.tarj { align-items: stretch; justify-content: flex-start; text-align: left; gap: 6px; padding: 10px; min-height: 148px; border-radius: 22px; border: 1.5px solid var(--line); box-shadow: none; transition: border-color .2s ease, background-color .2s ease, transform .18s var(--spring); }
+.prod.tarj.on { background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); border-color: var(--accent); }
+.prod-img { display: grid; place-items: center; height: 64px; border-radius: 16px; background: var(--fill); color: var(--muted); overflow: hidden; margin-bottom: 2px; }
+.prod-img b { font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+.prod-img.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prod.tarj .prod-n { font-size: 14px; font-weight: 600; line-height: 1.25; padding: 0 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prod.tarj .prod-det { font-size: 11.5px; color: var(--muted); padding: 0 2px; line-height: 1.3; }
+.prod.tarj .prod-pr { margin-top: auto; padding: 0 2px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.prod.tarj .prod-pr small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.prod.tarj .cant { top: 14px; right: 14px; min-width: 26px; height: 26px; background: var(--primary, var(--accent)); color: #fff; font-size: 13px; }
+.prod.tarj .armar-chip, .prod.tarj .tg-agot { top: 14px; right: 14px; }
+.prod.tarj .promo-chip { top: 14px; left: 14px; }
+.tg-agot { position: absolute; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--out-soft); color: var(--out-text); }
+.prod.tarj.agotado { background: var(--surface); border-style: solid; opacity: .6; }
+.prod.tarj.agotado .prod-img { filter: grayscale(1); }
+.tel .carro-flota { background: var(--oscuro); padding: 8px 8px 8px 16px; border-radius: 24px; box-shadow: 0 10px 26px -8px rgba(25, 23, 47, .45); }
+.tel .carro-flota .carro-ver { padding: 0; }
+.tel .carro-flota .carro-tot b { font-size: 17px; }
+.tel .carro-flota .carro-tot small { font-size: 12.5px; opacity: .72; }
+.tel .carro-flota .carro-cobrar { background: var(--primary, var(--accent)); border-radius: 17px; min-height: 46px; padding: 0 20px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .tel .carro-flota { outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; } }
+:root[data-theme=dark] .tel .carro-flota { outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; }
