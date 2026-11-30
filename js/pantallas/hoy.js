@@ -121,7 +121,9 @@ export function Hoy() {
     ${(puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-dias" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver días anteriores</button>`}
   </div>`;
   // Tarjeta oscura: lo vendido, la tasa, la barra del día y tres cifras que se tocan.
-  const tasaTxt = D.dual ? nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.tasa) : '';
+  // Con tasa propia, primero la de tus precios; la BCV del día queda al lado como dato.
+  const nf2 = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tasaTxt = !D.dual ? '' : D.seg ? D.seg.n[0].toUpperCase() + D.seg.n.slice(1) + ' ' + nf2.format(D.seg.v) + ' · ' + nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + nf2.format(D.tasa) : nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + nf2.format(D.tasa);
   const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', null] : ['Venta promedio', D.m(r.ticket), '', null], T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes')] : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda')] : ['Venta promedio', D.m(r.ticket), '', null], puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos')] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null]];
   const Hero = (conBarras, alto) => html`<section class="hero entra" data-tour="resumen">
     <div class="fila" style="align-items:flex-start;gap:12px">

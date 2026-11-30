@@ -17,12 +17,12 @@ const cuadros = n => new Promise(ok => { const f = k => k ? requestAnimationFram
 const cerrarHoja = () => { if (hay('.hoja')) window.dispatchEvent(new Event('orbe-cerrar-hoja')); };
 
 // ---------- cómo llegar a cada lugar, tocando ----------
-// Teléfono: la barra de abajo, o el botón Orbe para lo que no cabe en ella. Computadora: el menú de la izquierda.
+// Teléfono: la barra de abajo, o el botón “+” para lo que no cabe en ella. Computadora: el menú de la izquierda.
 function llegar(x, s, nombre) {
   if (!x.tel) return [{ sel: '.lateral [data-nav="' + s + '"]', toca: true, titulo: 'Ve a ' + nombre, texto: 'Toca “' + nombre + '” en el menú de la izquierda.' }];
   if (hay('.nav-tel [data-nav="' + s + '"]')) return [{ sel: '.nav-tel [data-nav="' + s + '"]', toca: true, titulo: 'Ve a ' + nombre, texto: 'Toca “' + nombre + '” abajo.' }];
   return [
-    { sel: '[data-tour=boton-orbe]', toca: true, titulo: 'Abre el botón Orbe', texto: 'El logo del centro, abajo. Ahí está lo que no cabe en la barra.' },
+    { sel: '[data-tour=boton-orbe]', toca: true, titulo: 'Abre el botón “+”', texto: 'El “+” del centro, abajo. Ahí está lo que no cabe en la barra.' },
     { sel: '.orbe-panel [data-ir="' + s + '"]', toca: true, titulo: nombre, texto: 'Toca “' + nombre + '”.' }
   ];
 }
@@ -53,8 +53,8 @@ export const TUTORIALES = [
     return [
       { titulo: 'Hola, ' + yo.n.split(' ')[0], texto: 'Te enseño ' + n.nombre + ' con tus propios dedos: yo te señalo, tú tocas. Son 2 minutos y nada de lo que hagas aquí se guarda.', boton: 'Empezar' },
       { sec: 'hoy', sel: '.frase-viva', titulo: 'Así va el día', texto: 'Esta frase te cuenta lo importante de hoy. Cambia sola cada vez que vendes o cobras.' },
-      ...(vende ? hastaCobrar(x).concat([
-        { sel: '[data-guia=formas]', toca: true, titulo: '¿Cómo te pagó?', texto: 'Toca una forma de pago.' + (x.D.dual ? ' Fíjate que con Pago Móvil el monto pasa a bolívares.' : '') },
+      ...(vende ? hastaCobrar(x).slice(0, -2).concat(x.D.dual ? [{ sel: '.chip-tasa', titulo: x.D.seg ? 'Tu tasa' : 'La tasa del día', texto: x.D.seg ? 'Tus precios en Bs salen con tu ' + x.D.seg.n + '. La BCV del día va al lado, solo como dato.' : 'Con la tasa BCV del día se pasan tus precios a Bs. Si pones una tasa propia, todos tus Bs salen con ella.' }] : [], hastaCobrar(x).slice(-2), [
+        { sel: '[data-guia=formas]', toca: true, titulo: '¿Cómo te pagó?', texto: 'Toca una forma de pago.' + (x.D.dual ? ' Arriba ves el total también en bolívares' + (x.D.seg ? ', con tu ' + x.D.seg.n : '') + '.' : '') },
         practicaCobrar()
       ]) : []),
       ...(x.ver('clientes') ? llegar(x, 'clientes', 'Clientes').concat([{ sel: '[data-tour=deben], [data-guia=cliente], [data-guia=nuevo-cliente]', titulo: 'Tus clientes', texto: x.T.mod('fiado') ? 'Quien te debe sale de primero, y en rojo si lleva tiempo. Con un toque le recuerdas por WhatsApp.' : 'Cada cliente con lo que te ha comprado. Desde aquí le mandas el recibo o un mensaje.' }]) : []),
@@ -123,7 +123,7 @@ export const TUTORIALES = [
   ] },
 
   { id: 'caja', g: 'Dinero', t: 'Abrir y cerrar tu turno', d: '1 min', i: 'billete', req: x => x.puede('vender') && x.T.mod('caja'), pasos: x => (x.tel ? [
-    { sel: '[data-tour=boton-orbe]', toca: true, titulo: 'Abre el botón Orbe', texto: 'El logo del centro, abajo.' },
+    { sel: '[data-tour=boton-orbe]', toca: true, titulo: 'Abre el botón “+”', texto: 'El “+” del centro, abajo.' },
     { sel: '.orbe-panel [data-crear=caja]', toca: true, titulo: 'Caja', texto: 'Toca “Caja”.' }
   ] : [{ titulo: 'La caja', texto: 'Te abro la caja para verla juntos.', antes: x => x.abrir('caja') }]).concat([
     { sel: '[data-guia=caja-estado]', titulo: 'Abrir la caja', texto: 'Al empezar, “Abrir caja” y anotas con cuánto efectivo empiezas.' },
@@ -147,8 +147,9 @@ export const TUTORIALES = [
   ]) },
   { id: 'tasa', g: 'Dinero', t: 'Cambiar la tasa del dólar', d: '30 s', i: 'sube', req: x => x.puede('tasas') && x.D.dual, pasos: x => (x.tel ? [{ sec: 'hoy', sel: '.hero-tasa', toca: true, titulo: 'La tasa de hoy', texto: 'Toca la tasa.' }] : [{ titulo: 'Las tasas', texto: 'Te abro las tasas para verlas juntos.', antes: x => x.abrir('tasa') }]).concat([
     { sel: '[data-guia=tasas-uso]', titulo: 'Las tasas que usas', texto: 'Se leen solas de internet. Si hace falta, toca una y escríbela a mano.' },
-    { sel: '[data-guia=tasas-formas]', titulo: 'La tasa de cada forma', texto: 'Cada forma en bolívares puede cobrar con BCV $, BCV € u otra tasa.', despues: cerrarHoja },
-    fin('¡Listo!', 'Todo lo que ves en Bs sale de estas tasas.')
+    { sel: '[data-guia=tasas-formas]', titulo: 'La tasa de cada forma', texto: 'Cada forma en bolívares puede cobrar con BCV $, BCV € u Otra (paralela, USDT o propia).', despues: x.D.seg ? null : cerrarHoja },
+    x.D.seg && { sel: '[data-guia=tasas-ver]', titulo: 'Tus precios', texto: 'Con otra tasa, todos tus precios en Bs salen solo con ella: ventas, recibos y PDF. La BCV queda como dato.', despues: cerrarHoja },
+    fin('¡Listo!', 'Si eliges una tasa propia, todos tus Bs salen con ella. Si no, con la BCV del día.')
   ]) },
   { id: 'anteriores', g: 'Dinero', t: 'Registrar días anteriores', d: '1 min', i: 'calendario', req: x => x.puede('anteriores'), pasos: x => [
     { titulo: 'Lo del cuaderno', texto: 'Para pasar ventas, gastos y abonos de días que ya pasaron. Te lo abro.', antes: x => x.abrir('anteriores') },
@@ -163,7 +164,7 @@ export const TUTORIALES = [
   ]) },
   { id: 'reponer', g: 'Inventario', t: 'Anotar la mercancía que llegó', d: '1 min', i: 'caja', req: x => x.T.inv && x.ver('inventario') && x.puede('reponer'), pasos: x => llegar(x, 'inventario', 'Inventario').concat([
     { sel: '[data-guia=pestanas]', titulo: 'Por reponer', texto: 'Aquí ves solo lo que se está acabando.' },
-    { sel: '[data-guia=producto]', titulo: 'Reponer', texto: 'Toca el producto y luego “Reponer”: cuántos llegaron y a cuánto los compraste.' },
+    { sel: '[data-guia=producto]', titulo: 'Reponer', texto: x.tel ? 'Toca “Llegó” en el producto: cuántos llegaron y a cuánto los compraste.' : 'Toca “Reponer” en el producto: cuántos llegaron y a cuánto los compraste.' },
     fin('¡Listo!', 'La existencia sube y el costo se actualiza.')
   ]) },
   { id: 'herramientas', g: 'Inventario', t: 'Factura con foto y promociones', d: '1 min', i: 'camara', req: x => x.T.inv && x.ver('inventario') && (x.T.mod('compras') || x.T.mod('promos')) && x.puede('productos'), pasos: x => llegar(x, 'inventario', 'Inventario').concat([
@@ -195,7 +196,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'Solo ve lo que su rol permite. Si te equivocas, lo borras con “Deshacer”.')
   ]) },
   { id: 'roles', g: 'Reportes y equipo', t: 'Qué puede hacer cada rol', d: '1 min', i: 'escudo', req: x => x.ver('equipo'), pasos: x => (x.tel ? llegarAjuste(x, 'equipo', 'Equipo y permisos') : llegar(x, 'equipo', 'Equipo y permisos')).concat([
-    { sel: '[data-guia=roles]', titulo: 'Los permisos', texto: 'Enciende o apaga cada permiso por rol. Los delicados (anular, descuentos, ganancias) piden confirmación y quedan en el registro.' },
+    { sel: '[data-guia=roles]', titulo: 'Los permisos', texto: 'Enciende o apaga cada permiso por rol. Los delicados (anular, descuentos, ganancias) piden confirmación y quedan en el registro. Los de funciones apagadas salen en gris.' },
     fin('¡Listo!', 'Cuando le das un permiso a alguien, su tutorial le aparece aquí.')
   ]) },
 

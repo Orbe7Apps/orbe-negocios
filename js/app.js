@@ -311,10 +311,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 // Segunda tasa: la que usan las formas en Bs (Pago Móvil, Punto, Efectivo Bs) cuando no es la BCV. Si usan varias, la más usada.
+// Con ella salen todos los precios en Bs de la app; la BCV queda solo como dato.
 function segundaTasa(S, P) {
   const tp = S.negocio.tasaPago || {}, cuenta = {};
   S.negocio.pays.filter(m => cobraEnOtra(P, m) && tp[m]).forEach(m => { cuenta[tp[m]] = (cuenta[tp[m]] || 0) + 1; });
   const k = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0]; if (!k) return null;
   const v = tasaDe(k), x = (TASAS_EXTRA[P.id] || []).find(t => t.k === k);
-  return { k, v, n: k === 'euro' ? 'BCV €' : 'tasa ' + (k === 'usdt' ? 'USDT' : x ? x.n.toLowerCase() : k), ver: S.negocio.bsVer || 'dos' };
+  return { k, v, n: k === 'euro' ? 'BCV €' : 'tasa ' + (k === 'usdt' ? 'USDT' : x ? x.n.toLowerCase() : k) };
 }
