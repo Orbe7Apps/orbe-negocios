@@ -40,7 +40,9 @@ export function BarraTasas() {
 export function ChipTasa({ chico } = {}) {
   const { S, P, D, abrir } = useApp();
   if (!D.dual) return null;
-  const lista = infoTasas(S, P, D), mon = P.id === 'VE' ? 'Bs' : P.s, nf = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Con tasa propia (u otra para cobrar en Bs), esa va primero: es la de tus precios. La BCV queda al lado como dato.
+  const todas = infoTasas(S, P, D), mon = P.id === 'VE' ? 'Bs' : P.s, nf = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const lista = D.seg ? todas.filter(t => t.k === D.seg.k).concat(todas.filter(t => t.k !== D.seg.k)) : todas;
   const vieja = lista.some(t => t.estado === 'vieja' || t.estado === 'estimada');
   return html`<button type="button" class=${'chip-tasa toca' + (chico ? ' chico' : '')} title="Ver y cambiar las tasas" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}>
     ${vieja && html`<i class="punto-aviso"></i>`}

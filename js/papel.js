@@ -80,7 +80,9 @@ export function textoTasa(S, P, D) {
   const nf = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fuente = P.id === 'VE' ? ((S.tasa && S.tasa.fuente) === 'oficial' || !(S.tasa && S.tasa.fuente) ? 'BCV' : (S.tasa.fuente === 'paralela' ? 'paralela' : S.tasa.fuente)) : 'del dólar';
   const hoy = new Date().toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
-  return { nombre: 'Tasa ' + fuente, fecha: hoy, valor: P.id === 'VE' ? 'Bs ' + nf.format(D.tasa) + ' por $' : P.s + ' ' + nf.format(D.tasa) + ' por US$' };
+  // Con tasa propia (u otra para cobrar en Bs) los Bs del documento salen con esa: se dice esa.
+  const t = D.seg ? D.seg.v : D.tasa, nombre = D.seg ? D.seg.n[0].toUpperCase() + D.seg.n.slice(1) : 'Tasa ' + fuente;
+  return { nombre, fecha: hoy, valor: P.id === 'VE' ? 'Bs ' + nf.format(t) + ' por $' : P.s + ' ' + nf.format(t) + ' por US$' };
 }
 
 export const fechaDoc = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
