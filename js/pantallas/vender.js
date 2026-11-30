@@ -159,22 +159,14 @@ export function Vender() {
   const cuadro = p => { const g = grupoDe(S, p); return p.foto ? html`<span class="prod-img foto"><img src=${p.foto} alt="" draggable="false" loading="lazy" /></span>`
     : html`<span class="prod-img" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : null}><b>${p.ab}</b></span>`; };
   const detalle = p => [p.dur ? (p.dur >= 60 ? p.dur / 60 + ' h' : p.dur + ' min') : '', p.vars && p.vars.length ? p.vars.length + ' opciones' : '', fraccion(p) && !porPeso(p) ? 'por ' + p.u : ''].filter(Boolean).join(' · ');
-  const Grilla = !prods.length ? html`<${CatalogoVacio} donde="vender" />` : tel ? html`<div class="productos dos">${visibles.map((p, i) => { const c = enCarrito(p), ag = T.inv && p.q === 0, det = detalle(p); return html`
-    <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod tarj toca entra' + (c ? ' on' : '') + (ag ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (ag ? ' (agotado)' : '')}>
+  const Grilla = !prods.length ? html`<${CatalogoVacio} donde="vender" />` : html`<div class=${'productos' + (tel ? ' dos' : '')}>${visibles.map((p, i) => { const c = enCarrito(p), ag = T.inv && p.q === 0, det = detalle(p); return html`
+    <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod tarj toca entra' + (c ? ' on' : '') + (ag ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok && tel) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (ag ? ' (agotado)' : '')}>
       ${cuadro(p)}
       ${c ? html`<span class="cant" key=${c}>${verQ(c)}</span>` : esArmable(p) ? html`<span class="armar-chip">Armar</span>` : ag ? html`<span class="tg-agot">Agotado</span>` : null}
       ${promosVigentes().some(x => promoAplica(x, p)) && html`<span class="promo-chip">Promo</span>`}
       <b class="prod-n">${p.n}</b>
       ${det || (T.inv && p.q == null && !esArmable(p) && (!conServ || q.trim())) ? html`<small class="prod-det">${T.inv && p.q == null && !esArmable(p) && (!conServ || q.trim()) ? html`<span class="servicio-chip">Servicio</span> ` : ''}${det}</small>` : null}
       <span class="prod-pr num">${esArmable(p) ? html`<small>Precio variable</small>` : D.m(p.p)}${porPeso(p) ? html` <small>/ ${p.u}</small>` : ''}</span>
-    </button>`; })}</div>` : html`<div class="productos">${visibles.map((p, i) => { const c = enCarrito(p); return html`
-    <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod toca entra' + (c ? ' on' : '') + (T.inv && p.q === 0 ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok && tel) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (T.inv && p.q === 0 ? ' (agotado)' : '')}>
-      ${c ? html`<span class="cant" key=${c}>${verQ(c)}</span>` : null}
-      ${FotoProd(p, 36) || html`<span class="ic" style=${Object.assign({ width: '36px', height: '36px', fontSize: '13px', fontWeight: 700 }, tonoProd(S, p))}>${p.ab}</span>`}
-      ${esArmable(p) && html`<span class="armar-chip">Armar</span>`}<b>${p.n}</b><small class="num">${esArmable(p) ? 'Precio variable' : D.m(p.p)}${porPeso(p) ? ' / ' + p.u : fraccion(p) ? ' · por ' + p.u : ''}${p.dur ? ' · ' + (p.dur >= 60 ? p.dur / 60 + ' h' : p.dur + ' min') : ''}${p.vars && p.vars.length ? ' · ' + p.vars.length + ' opciones' : ''}</small>
-      ${promosVigentes().some(x => promoAplica(x, p)) && html`<span class="promo-chip">Promo</span>`}
-      ${T.inv && p.q == null && !esArmable(p) && (!conServ || q.trim()) && html`<span class="servicio-chip">Servicio</span>`}
-      ${T.inv && p.q === 0 && html`<span class="sin"><i></i>Agotado</span>`}
     </button>`; })}</div>`;
 
   const editar = it => abrir('linea', { k: it.k, it, onCant: x => ponCant(it.k, x), onMeta: m => { const c0 = carritoGuardado; setCart(Object.assign({}, c0, { meta: Object.assign({}, c0.meta, { [it.k]: m }) })); } });

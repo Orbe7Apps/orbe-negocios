@@ -770,7 +770,7 @@ html.en-recorrido .nav-tel { background: var(--oscuro); }
 .herramientas em { position: absolute; top: 6px; right: 10px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; background: var(--out); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
 .pc .herramientas { display: flex; gap: 8px; } .pc .herramientas button { flex-direction: row; padding: 6px 12px 6px 6px; border-radius: 18px; font-size: 13px; } .pc .herramientas button span { width: 28px; height: 28px; border-radius: 9px; }
 .segmento.ancho { display: flex; } .tel .segmento.ancho { width: 100%; } .tel .segmento.ancho button { flex: 1; padding: 0 6px; }
-.segmento.ancho { background: var(--oscuro); } .segmento.ancho button { color: rgba(255, 255, 255, .62); } .segmento.ancho button.on { background: #fff; color: #1a1733; }
+.segmento.ancho { background: var(--fill); } .segmento.ancho button { color: var(--muted); } .segmento.ancho button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(25, 23, 47, .12); }
 .resumen-inv { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px; font-size: 13px; color: var(--muted); }
 .resumen-inv b { color: var(--ink); }
 /* Más (celular) y Ajustes (computadora) por temas */
@@ -1533,3 +1533,12 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .llego2 { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 19px; background: var(--accent-soft); color: var(--accent-text, var(--accent)); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .15s ease; }
 .inv-accion { width: 100%; min-height: 52px; justify-content: center; gap: 8px; font-size: 15px; }
 .inv-accion.suave { background: transparent; color: var(--accent-text, var(--accent)); }
+
+/* Rediseño · escritorio cuadrado con el celular: segmentos claros, grupos sin puntos, cifras de Hoy centradas,
+   tarjetas de producto en Caja y formas de pago en tarjetas al cobrar. */
+.grupos-filtro .punto-grupo { display: none; }
+.grupos-filtro .chip:not(.on) { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.panel-cifras > .cifra { align-items: center; text-align: center; }
+.pc .productos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.pc .prod.tarj { min-height: 156px; }
+
