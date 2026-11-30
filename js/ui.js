@@ -80,7 +80,49 @@ export const ICONOS = {
   ajustes: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z'
 };
 
+// Íconos del rediseño 2026: línea más fina con un relleno suave. Si un nombre está aquí, se usa este dibujo; si no, el trazo de ICONOS.
+export const ICONOS_NUEVOS = {
+ "inicio": "<g class=\"f\"><path d=\"M5.5 9.8 12 4.5l6.5 5.3V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19z\"/></g><path d=\"M5.5 9.8 12 4.5l6.5 5.3V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19z\"/><path d=\"M3.5 11.4 12 4.5l8.5 6.9M10 20.5V16h4v4.5\"/>",
+ "carrito": "<g class=\"f\"><path d=\"M5 8h14l-1 11.6a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 19.6z\"/></g><path d=\"M5 8h14l-1 11.6a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 19.6z\"/><path d=\"M9 10V7a3 3 0 0 1 6 0v3\"/>",
+ "caja": "<g class=\"f\"><path d=\"M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z\"/></g><path d=\"M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z\"/><path d=\"m4 8.5 8 4.5 8-4.5M12 13v7\"/>",
+ "mas": "<circle cx=\"5.5\" cy=\"12\" r=\"1.7\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.7\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.7\" fill=\"currentColor\" stroke=\"none\"/>",
+ "buscar": "<g class=\"f\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/></g><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m15.5 15.5 4.5 4.5\"/>",
+ "persona": "<g class=\"f\"><circle cx=\"12\" cy=\"8.5\" r=\"3.8\"/></g><circle cx=\"12\" cy=\"8.5\" r=\"3.8\"/><path d=\"M5 20c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5\"/>",
+ "personas": "<g class=\"f\"><circle cx=\"9\" cy=\"9\" r=\"3.3\"/></g><circle cx=\"9\" cy=\"9\" r=\"3.3\"/><path d=\"M3 19.5c.6-3 3-4.8 6-4.8s5.4 1.8 6 4.8M15.5 5.8a3.2 3.2 0 0 1 0 6.4M17.5 14.9c1.8.6 3 2.2 3.5 4.6\"/>",
+ "orden": "<g class=\"f\"><rect x=\"5\" y=\"4.5\" width=\"14\" height=\"16\" rx=\"2.5\"/></g><rect x=\"5\" y=\"4.5\" width=\"14\" height=\"16\" rx=\"2.5\"/><path d=\"M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5M9 10.5h6M9 14.5h4\"/>",
+ "doc": "<g class=\"f\"><path d=\"M7 3h6.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/></g><path d=\"M7 3h6.5L19 8.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M13 3v5.5h6M9 13h6M9 17h4\"/>",
+ "calendario": "<g class=\"f\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15.5\" rx=\"2.5\"/></g><rect x=\"4\" y=\"5\" width=\"16\" height=\"15.5\" rx=\"2.5\"/><path d=\"M4 10h16M8.5 3v4M15.5 3v4\"/>",
+ "citas": "<g class=\"f\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15.5\" rx=\"2.5\"/></g><rect x=\"4\" y=\"5\" width=\"16\" height=\"15.5\" rx=\"2.5\"/><path d=\"M4 10h16M8.5 3v4M15.5 3v4\"/>",
+ "grafico": "<g class=\"f\"><rect x=\"4\" y=\"11\" width=\"4\" height=\"9\" rx=\"1.5\"/><rect x=\"16\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/></g><rect x=\"4\" y=\"11\" width=\"4\" height=\"9\" rx=\"1.5\"/><rect x=\"16\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"10\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.5\"/>",
+ "escudo": "<g class=\"f\"><path d=\"M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z\"/></g><path d=\"M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z\"/><path d=\"m9.2 12 2 2 3.8-3.8\"/>",
+ "billete": "<g class=\"f\"><rect x=\"3\" y=\"6.5\" width=\"18\" height=\"11\" rx=\"2.5\"/></g><rect x=\"3\" y=\"6.5\" width=\"18\" height=\"11\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.3\"/><path d=\"M6.5 12h.01M17.5 12h.01\"/>",
+ "tienda": "<g class=\"f\"><path d=\"M5 10.8V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-8.2\"/></g><path d=\"M5 10.8V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-8.2\"/><path d=\"M3.6 9.3 5.2 4.6A1 1 0 0 1 6.1 4h11.8a1 1 0 0 1 .9.6l1.6 4.7a2.6 2.6 0 0 1-4.6 1.8 2.6 2.6 0 0 1-3.8 0 2.6 2.6 0 0 1-3.8 0 2.6 2.6 0 0 1-4.6-1.8zM10 20.5V16h4v4.5\"/>",
+ "etiqueta": "<g class=\"f\"><path d=\"M3.5 11.3V5A1.5 1.5 0 0 1 5 3.5h6.3a1.5 1.5 0 0 1 1 .4l8 8a1.5 1.5 0 0 1 0 2.2l-6.2 6.2a1.5 1.5 0 0 1-2.2 0l-8-8a1.5 1.5 0 0 1-.4-1z\"/></g><path d=\"M3.5 11.3V5A1.5 1.5 0 0 1 5 3.5h6.3a1.5 1.5 0 0 1 1 .4l8 8a1.5 1.5 0 0 1 0 2.2l-6.2 6.2a1.5 1.5 0 0 1-2.2 0l-8-8a1.5 1.5 0 0 1-.4-1z\"/><circle cx=\"8\" cy=\"8\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>",
+ "basura": "<g class=\"f\"><path d=\"M6.5 7.5h11l-.9 11.6a1.5 1.5 0 0 1-1.5 1.4H8.9a1.5 1.5 0 0 1-1.5-1.4z\"/></g><path d=\"M6.5 7.5h11l-.9 11.6a1.5 1.5 0 0 1-1.5 1.4H8.9a1.5 1.5 0 0 1-1.5-1.4z\"/><path d=\"M4.5 7.5h15M9.5 7.5V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2.5\"/>",
+ "lapiz": "<g class=\"f\"><path d=\"M5 19l1-4 9.5-9.5a2.1 2.1 0 0 1 3 3L9 18z\"/></g><path d=\"M5 19l1-4 9.5-9.5a2.1 2.1 0 0 1 3 3L9 18z\"/><path d=\"M14 7l3 3\"/>",
+ "armar": "<g class=\"f\"><path d=\"M5 19l1-4 9.5-9.5a2.1 2.1 0 0 1 3 3L9 18z\"/></g><path d=\"M5 19l1-4 9.5-9.5a2.1 2.1 0 0 1 3 3L9 18z\"/><path d=\"M14 7l3 3\"/>",
+ "ajustes": "<path d=\"M4 7h8.8M17.2 7H20M4 17h2.8M11.2 17H20\"/><g class=\"f\"><circle cx=\"15\" cy=\"7\" r=\"2.2\"/><circle cx=\"9\" cy=\"17\" r=\"2.2\"/></g><circle cx=\"15\" cy=\"7\" r=\"2.2\"/><circle cx=\"9\" cy=\"17\" r=\"2.2\"/>",
+ "reloj": "<g class=\"f\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/></g><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>",
+ "candado": "<g class=\"f\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/></g><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/><circle cx=\"12\" cy=\"15.5\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>",
+ "camara": "<g class=\"f\"><path d=\"M4.5 8h2.8l1.6-2.4a1.5 1.5 0 0 1 1.2-.6h3.8a1.5 1.5 0 0 1 1.2.6L16.7 8h2.8A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-9A1.5 1.5 0 0 1 4.5 8z\"/></g><path d=\"M4.5 8h2.8l1.6-2.4a1.5 1.5 0 0 1 1.2-.6h3.8a1.5 1.5 0 0 1 1.2.6L16.7 8h2.8A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-9A1.5 1.5 0 0 1 4.5 8z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.3\"/>",
+ "camisa": "<g class=\"f\"><path d=\"M8.5 4 4 6.3l1.8 3.8 2-.9V20h8.4V9.2l2 .9L20 6.3 15.5 4a3.5 3.5 0 0 1-7 0z\"/></g><path d=\"M8.5 4 4 6.3l1.8 3.8 2-.9V20h8.4V9.2l2 .9L20 6.3 15.5 4a3.5 3.5 0 0 1-7 0z\"/>",
+ "movil": "<g class=\"f\"><rect x=\"6.5\" y=\"3\" width=\"11\" height=\"18\" rx=\"2.5\"/></g><rect x=\"6.5\" y=\"3\" width=\"11\" height=\"18\" rx=\"2.5\"/><path d=\"M11 17.5h2\"/>",
+ "tarjeta": "<g class=\"f\"><rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"2.5\"/></g><rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M3 10h18M7 14.5h3\"/>",
+ "cripto": "<g class=\"f\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/></g><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.5 8v8M9.5 8.3h3.3a1.8 1.8 0 0 1 0 3.7H9.5h3.8a1.9 1.9 0 0 1 0 3.8H9.5\"/>",
+ "gorro": "<g class=\"f\"><path d=\"M2.5 9.5 12 5l9.5 4.5L12 14z\"/></g><path d=\"M2.5 9.5 12 5l9.5 4.5L12 14z\"/><path d=\"M6.5 11.5v4.3c3 2 8 2 11 0v-4.3M21.5 9.5V14\"/>",
+ "alerta": "<g class=\"f\"><path d=\"M10.7 4.8a1.5 1.5 0 0 1 2.6 0l7.5 13a1.5 1.5 0 0 1-1.3 2.2H4.5a1.5 1.5 0 0 1-1.3-2.2z\"/></g><path d=\"M10.7 4.8a1.5 1.5 0 0 1 2.6 0l7.5 13a1.5 1.5 0 0 1-1.3 2.2H4.5a1.5 1.5 0 0 1-1.3-2.2z\"/><path d=\"M12 10v3.5\"/><circle cx=\"12\" cy=\"16.6\" r=\".95\" fill=\"currentColor\" stroke=\"none\"/>",
+ "porciento": "<path d=\"M18.5 5.5l-13 13\"/><g class=\"f\"><circle cx=\"7.5\" cy=\"7.5\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"2.5\"/></g><circle cx=\"7.5\" cy=\"7.5\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"2.5\"/>",
+ "transfer": "<path d=\"M16.5 3.5 20 7l-3.5 3.5M20 7H8.5M7.5 13.5 4 17l3.5 3.5M4 17h11.5\"/>",
+ "brillo": "<g class=\"f\"><path d=\"M11 4.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4L5 10.5l4.4-1.6z\"/></g><path d=\"M11 4.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4L5 10.5l4.4-1.6z\"/><path d=\"M18 15.5v4M16 17.5h4\"/>",
+ "pan": "<g class=\"f\"><path d=\"M4 12.5C4 8.4 7.6 6 12 6s8 2.4 8 6.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17z\"/></g><path d=\"M4 12.5C4 8.4 7.6 6 12 6s8 2.4 8 6.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17z\"/><path d=\"M9 9.5l-1 2.5M13 9l-1 2.5M17 9.5l-1 2.5\"/>",
+ "taza": "<g class=\"f\"><path d=\"M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z\"/></g><path d=\"M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z\"/><path d=\"M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5\"/>",
+ "escanear": "<path d=\"M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15M8 12h8\"/>",
+ "codigo": "<path d=\"M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15M8 12h8\"/>"
+};
+
 export function Icono({ n, t = 20, g = 2, c = 'currentColor', estilo }) {
+  const nuevo = ICONOS_NUEVOS[n];
+  if (nuevo) return html`<svg width=${t} height=${t} viewBox="0 0 24 24" fill="none" stroke=${c} stroke-width=${Math.max(1.5, g - .3)} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style=${estilo} dangerouslySetInnerHTML=${{ __html: nuevo }}></svg>`;
   return html`<svg width=${t} height=${t} viewBox="0 0 24 24" fill="none" stroke=${c} stroke-width=${g} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style=${estilo}><path d=${ICONOS[n] || ''}></path></svg>`;
 }
 
@@ -93,12 +135,13 @@ export function LogoOrbe({ t = 42, orbita = false }) {
   const [vuelta, setVuelta] = useState(0);
   const girar = () => setVuelta(v => v + 1);
   return html`<svg width=${t} height=${t} viewBox="0 0 92 92" class=${'logo-orbe' + (orbita ? ' orbita' : '')} role="img" aria-label="Orbe Negocios" onClick=${girar} onMouseEnter=${girar}>
-    <rect width="92" height="92" rx="26" fill="#16142a"></rect>
+    <rect width="92" height="92" rx="26" fill="#19172f"></rect>
     <g key=${vuelta} class=${'lo-g' + (vuelta ? ' gira' : '')}>
       <g class="lo-orbita">
         <circle class="lo-c lo-c1" cx="35" cy="39.7" r="23" pathLength="100"></circle>
         <circle class="lo-c lo-c2" cx="57" cy="39.7" r="23" pathLength="100"></circle>
         <circle class="lo-c lo-c3" cx="46" cy="58.7" r="23" pathLength="100"></circle>
+        <g class="lo-x"><path class="xb" d="M45.08 23.95L44.46 23.57L43.82 23.21L43.16 22.87L42.49 22.57L41.82 22.29L41.13 22.03L40.43 21.81L39.72 21.61L39.01 21.43L38.29 21.29L39.07 20.53L39.87 19.81L40.71 19.11L41.58 18.46L42.47 17.84L43.39 17.25L44.33 16.71L45.29 16.20L46.28 15.74L47.28 15.32L48.02 15.71L48.75 16.12L49.47 16.55L50.17 17.00L50.86 17.48L51.54 17.98L52.20 18.50L52.84 19.03L53.46 19.59L54.07 20.17L53.10 20.34L52.14 20.56L51.19 20.82L50.26 21.14L49.34 21.50L48.44 21.90L47.56 22.35L46.71 22.84L45.88 23.38Z"></path><path class="xc x1" d="M34.15 16.72A23 23 0 0 1 54.77 27.94"></path><path class="xb" d="M45.08 55.45L44.46 55.83L43.82 56.19L43.16 56.53L42.49 56.83L41.82 57.11L41.13 57.37L40.43 57.59L39.72 57.79L39.01 57.97L38.29 58.11L39.07 58.87L39.87 59.59L40.71 60.29L41.58 60.94L42.47 61.56L43.39 62.15L44.33 62.69L45.29 63.20L46.28 63.66L47.28 64.08L48.02 63.69L48.75 63.28L49.47 62.85L50.17 62.40L50.86 61.92L51.54 61.42L52.20 60.90L52.84 60.37L53.46 59.81L54.07 59.23L53.10 59.06L52.14 58.84L51.19 58.58L50.26 58.26L49.34 57.90L48.44 57.50L47.56 57.05L46.71 56.56L45.88 56.02Z"></path><path class="xc x1" d="M54.77 51.46A23 23 0 0 1 34.15 62.68"></path><path class="xb" d="M65.60 56.30L66.25 55.95L66.88 55.58L67.50 55.17L68.10 54.75L68.68 54.30L69.25 53.83L69.79 53.34L70.32 52.83L70.83 52.29L71.31 51.74L71.58 52.79L71.80 53.86L71.98 54.93L72.11 56.01L72.20 57.10L72.25 58.19L72.24 59.28L72.20 60.36L72.11 61.45L71.97 62.53L71.26 62.98L70.54 63.41L69.80 63.81L69.05 64.19L68.30 64.55L67.53 64.89L66.75 65.20L65.96 65.49L65.16 65.75L64.36 65.99L64.70 65.06L64.99 64.12L65.24 63.17L65.44 62.20L65.59 61.23L65.69 60.24L65.74 59.26L65.75 58.27L65.70 57.29Z"></path><path class="xc x2" d="M77.33 50.46A23 23 0 0 1 57.29 62.70"></path><path class="xb" d="M38.32 40.51L38.30 39.77L38.31 39.03L38.35 38.30L38.42 37.57L38.52 36.84L38.65 36.12L38.80 35.40L38.99 34.68L39.20 33.98L39.44 33.28L38.39 33.58L37.35 33.92L36.33 34.30L35.33 34.72L34.34 35.18L33.38 35.68L32.43 36.23L31.51 36.81L30.62 37.43L29.75 38.09L29.71 38.93L29.70 39.76L29.71 40.60L29.76 41.44L29.82 42.28L29.91 43.11L30.03 43.95L30.18 44.77L30.34 45.60L30.54 46.41L31.17 45.66L31.84 44.93L32.55 44.24L33.29 43.59L34.06 42.97L34.86 42.39L35.69 41.86L36.54 41.36L37.42 40.91Z"></path><path class="xc x2" d="M36.91 50.90A23 23 0 0 1 37.55 27.43"></path><path class="xb" d="M27.32 57.89L27.30 58.63L27.31 59.37L27.35 60.10L27.42 60.83L27.52 61.56L27.65 62.28L27.80 63.00L27.99 63.72L28.20 64.42L28.44 65.12L27.39 64.82L26.35 64.48L25.33 64.10L24.33 63.68L23.34 63.22L22.38 62.72L21.43 62.17L20.51 61.59L19.62 60.97L18.75 60.31L18.71 59.47L18.70 58.64L18.71 57.80L18.76 56.96L18.82 56.12L18.91 55.29L19.03 54.45L19.18 53.63L19.34 52.80L19.54 51.99L20.17 52.74L20.84 53.47L21.55 54.16L22.29 54.81L23.06 55.43L23.86 56.01L24.69 56.54L25.54 57.04L26.42 57.49Z"></path><path class="xc x3" d="M26.55 70.97A23 23 0 0 1 25.91 47.50"></path><path class="xb" d="M54.60 42.10L55.25 42.45L55.88 42.82L56.50 43.23L57.10 43.65L57.68 44.10L58.25 44.57L58.79 45.06L59.32 45.57L59.83 46.11L60.31 46.66L60.58 45.61L60.80 44.54L60.98 43.47L61.11 42.39L61.20 41.30L61.25 40.21L61.24 39.12L61.20 38.04L61.11 36.95L60.97 35.87L60.26 35.42L59.54 34.99L58.80 34.59L58.05 34.21L57.30 33.85L56.53 33.51L55.75 33.20L54.96 32.91L54.16 32.65L53.36 32.41L53.70 33.34L53.99 34.28L54.24 35.23L54.44 36.20L54.59 37.17L54.69 38.16L54.74 39.14L54.75 40.13L54.70 41.11Z"></path><path class="xc x3" d="M46.29 35.70A23 23 0 0 1 66.33 47.94"></path></g>
       </g>
     </g>
   </svg>`;
@@ -114,7 +157,7 @@ let ponerAviso = () => {};
 export const avisar = (t, tipo, accion) => ponerAviso(t, tipo, accion);
 // Aviso con botón “Deshacer” (dura más para que dé tiempo de tocarlo).
 export const avisarDeshacer = (t, deshacer) => deshacer ? ponerAviso(t, 'ok', { n: 'Deshacer', fn: deshacer }) : ponerAviso(t);
-const ICONO_AVISO = { ok: ['check', '#3ddc9f'], error: ['alerta', '#ff7a8f'], info: ['info', '#f5b544'] };
+const ICONO_AVISO = { ok: ['check', '#2fd3a0'], error: ['alerta', '#ff7a90'], info: ['info', '#f2a93b'] };
 export function Avisos() {
   const [a, setA] = useState(null);
   useEffect(() => {
