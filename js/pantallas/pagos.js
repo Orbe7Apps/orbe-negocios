@@ -142,10 +142,15 @@ export function usePagos(totalDe, metodos, inicial, ajuste, mo) {
   // calido: para marcar “Fiado” en ámbar.
   // Se llama como función (no como componente) para que los campos no pierdan lo escrito al redibujar.
   // desliza (celular): las formas van en rejilla, todas a la vista.
-  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes } = {}) {
-    const pagado = Math.min(total, suma);
+  // montos (celular): cada forma muestra debajo lo que se paga con ella (Bs, $ o €); montoDe(forma) da un texto propio (p. ej. “Queda debiendo”).
+  // Solo se muestra: usa las mismas cuentas que la línea “Con … : Bs …”.
+  const f2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
+  const montoForma = x => { const v = total * (ajuste ? ajuste(x) : 1); return conEuro && esEuro(x) ? '€ ' + f2(D.aEur(v)) : D.dual && (nombreTasaDe(x) || enOtra(P, x)) ? otra(aOtra(v, x)) : D.m(v); };
+  const conMonto = (lista, montoDe) => lista.map(x => { const t = (montoDe && montoDe(x)) || (total > 0 ? montoForma(x) : ''); return { v: x, n: html`<span class="simb"><${Icono} n=${simbolo(x)} t=${15} g=${2.2} /></span><span class="fp-txt"><b>${x}</b>${t && html`<small class="num">${t}</small>`}</span>` }; });
+  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes, montos, montoDe } = {}) {
+    const pagado = Math.min(total, suma), tarjetas = desliza && montos;
     return html`<div class="pila" style="gap:12px">
-      ${!varias && html`<div class="campo"><span>${titulo}</span><${Chips} opciones=${conSimbolo(metodos)} valor=${m} onCambio=${setM} rejilla=${desliza} calido=${calido} antes=${antes} /></div>`}
+      ${!varias && html`<div class=${'campo' + (tarjetas ? ' formas-tarjeta' : '')}><span>${titulo}</span><${Chips} opciones=${tarjetas ? conMonto(metodos, montoDe) : conSimbolo(metodos)} valor=${m} onCambio=${setM} rejilla=${desliza} calido=${calido} antes=${antes} /></div>`}
       ${!varias && equivalente && conEuro && esEuro(m) && total > 0 && html`<span class="sub num entra">Con ${m}: € ${new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aEur(total * (ajuste ? ajuste(m) : 1)))} · tasa euro</span>`}
       ${!varias && equivalente && D.dual && total > 0 && nombreTasaDe(m) && html`<span class="sub num entra">Con ${m}: ${otra(aOtra(total * (ajuste ? ajuste(m) : 1), m))} · ${nombreTasaDe(m)}</span>`}
       ${!varias && pideRef(m) && html`<label class="campo entra"><span>Referencia (opcional)</span><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Últimos números" value=${ref} onInput=${e => setRef(e.target.value.replace(/[^\dA-Za-z]/g, ''))} /></label>`}
