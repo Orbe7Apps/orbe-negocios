@@ -1458,3 +1458,4 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .cab-hoy .sub { font-size: 13px; }
 .cab-hoy .boton-ayuda { width: 40px; height: 40px; border-width: 1px; color: var(--ink); font-size: 16px; }
 .vend.centro { align-items: center; text-align: center; }
+.kpi-hoy { align-items: center; text-align: center; }
