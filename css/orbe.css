@@ -1542,3 +1542,10 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .pc .productos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .pc .prod.tarj { min-height: 156px; }
 
+
+/* Fase 5 (rediseño): Más en el celular, filas más compactas y grupos en minúscula como la maqueta. */
+.grupo-menu { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; margin: 8px 6px -2px; }
+.menu-lista .opcion-menu { min-height: 54px; padding: 8px 0; gap: 12px; }
+.menu-lista .opcion-menu > .ic { width: 32px !important; height: 32px !important; border-radius: 11px !important; }
+.menu-lista .opcion-menu b { font-size: 14.5px; font-weight: 600; }
+.menu-lista .opcion-menu .sub { font-size: 12px; }
