@@ -3,7 +3,8 @@ import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { citaActiva, resumen, serieDias, inicioDia, deudores, porPagar, bajoMinimo, bajoCosto, bajoMeta, margenMeta, cajaAbierta, cierreDeHoy, leer, diaClave, vigentes, ordenAbierta, ordenAtrasada, numeroOrden } from '../datos.js';
 import { esElectronico } from '../paises.js';
-import { Barras, Linea, Reparto, Monto, Anillo, color } from '../graficos.js';
+import { Barras, Linea, Reparto, Monto, color } from '../graficos.js';
+import { Anillos, COLORES_ANILLOS, ajustesMeta, metaDeHoy, diaSemana, DIAS_SEMANA } from '../meta.js';
 import { Icono, LogoOrbe, iniciales, hora, fechaCorta, Bandera, MarcaNegocio, avisar, avisarDeshacer } from '../ui.js';
 import { nombreTasa } from '../paises.js';
 import { FilaVenta } from './hojas.js';
@@ -32,9 +33,6 @@ export function Hoy() {
   const hoy0 = inicioDia(Date.now());
   const r = resumen(hoy0, hoy0 + DIA, suc), ayer = resumen(hoy0 - DIA, Date.now() - DIA, suc);
   const semana = serieDias(7, suc), mes = serieDias(30, suc);
-  const meta = semana.slice(0, 6).reduce((a, d) => a + d.total, 0) / 6 || 1;
-  // Sin ventas en los días anteriores no hay promedio con qué comparar: el anillo no se muestra.
-  const conHist = semana.slice(0, 6).some(d => d.total > 0);
   const vs = ayer.total ? Math.round((r.total / ayer.total - 1) * 100) : 0;
   const deben = deudores().filter(c => c.deuda > 0), debenTot = deben.reduce((a, c) => a + c.deuda, 0);
   const pp = porPagar(), ppTot = pp.reduce((a, g) => a + g.v, 0);
@@ -117,29 +115,51 @@ export function Hoy() {
     <div class="tarjeta-tit">Últimas ventas<span class="sub">${r.n} hoy</span></div>
     <div class="lista">${recientes.slice(0, nVentas).map((v, k) => html`<${FilaVenta} key=${v.id} v=${v} i=${k} fecha />`)}</div>
     ${!recientes.length && html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
-    ${r.n > 0 && html`<button type="button" class="ver-mas toca" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
+    ${r.n > 0 && html`<button type="button" class="ver-mas toca" data-guia="ver-hoy" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
     ${(puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-dias" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver días anteriores</button>`}
   </div>`;
-  // Tarjeta oscura: lo vendido, la tasa, la barra del día y tres cifras que se tocan.
-  // Con tasa propia, primero la de tus precios; la BCV del día queda al lado como dato.
+  // Tarjeta morada “Vendido hoy” (rediseño 2026): lo vendido, cómo va contra un día normal y los anillos de la meta.
   const nf2 = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const tasaTxt = !D.dual ? '' : D.seg ? D.seg.n[0].toUpperCase() + D.seg.n.slice(1) + ' ' + nf2.format(D.seg.v) + ' · ' + nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + nf2.format(D.tasa) : nombreTasa(P, S.tasa).replace('Dólar ', '') + ' ' + nf2.format(D.tasa);
-  const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', null] : ['Venta promedio', D.m(r.ticket), '', null], T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes')] : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda')] : ['Venta promedio', D.m(r.ticket), '', null], puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos')] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null]];
-  const Hero = (conBarras, alto) => html`<section class="hero entra" data-tour="resumen">
-    <div class="fila" style="align-items:flex-start;gap:12px">
-      <span class="crece" style="display:flex;flex-direction:column;gap:3px;min-width:0">
-        <span class="sub">${T.vender === 'Cobrar' ? 'Cobrado hoy' : 'Vendido hoy'} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
-        <${Monto} v=${r.total} f=${D.m} clase="grande num" />
-        ${D.dual && html`<span class="sub num">${D.s(r.total)}</span>`}
-        <span class="fila" style="gap:6px;flex-wrap:wrap;margin-top:4px">
-          ${D.dual && html`<button type="button" class="hero-tasa toca" onClick=${() => abrir('tasa')} aria-label="Ver y cambiar las tasas"><${Icono} n="sube" t=${13} />${tasaTxt}</button>`}
-          ${ayer.total > 0 && html`<span class="hero-vs" style=${{ background: vs >= 0 ? 'rgba(61,220,159,.2)' : 'rgba(255,107,139,.2)', color: vs >= 0 ? '#7ff0c3' : '#ffb0bd' }}>${vs >= 0 ? '+' : ''}${vs} % vs ayer</span>`}
-        </span>
-      </span>
-      ${conHist && html`<span class="hero-anillo"><${Anillo} p=${r.total / meta} tam=${tel ? 72 : 64} c="#3ddc9f">${Math.round(r.total / meta * 100)}%</${Anillo}><span class="sub" style="font-size:11px">de tu promedio</span></span>`}
-    </div>
-    ${conBarras && html`<${Barras} datos=${horas} alto=${alto} resaltar=${ahoraH - 7} hueco=${4} colorBase="rgba(255,255,255,.26)" colorRes="#3ddc9f" />`}
-    ${tel && html`<div class="hero-kpis">${kpis.map(k => html`<button type="button" class="toca" disabled=${!k[3]} onClick=${k[3] || undefined}><span class="sub" style="font-size:11px">${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 8 ? ' largo' : '')}>${k[1]}</b></button>`)}</div>`}
+  const conAnillos = !ajustesMeta(S).apagada, metaV = conAnillos ? metaDeHoy(S, suc) : 0;
+  const pMeta = metaV > 0 ? Math.round(r.total / metaV * 100) : null;
+  const pGan = r.total ? Math.round(r.ganancia / r.total * 100) : 0, pCob = r.total ? Math.round((r.total - r.fiado) / r.total * 100) : 0;
+  // Contra un día normal: el mismo día de la semana de las 4 semanas anteriores, hasta esta misma hora.
+  const hoyDS = diaSemana(Date.now()), hastaAhora = Date.now() - hoy0;
+  const previos = serieDias(29, suc).slice(0, -1).filter(d => diaSemana(d.t) === hoyDS && d.total > 0).map(d => resumen(d.t, d.t + hastaAhora, suc).total);
+  const normal = previos.length ? previos.reduce((a, x) => a + x, 0) / previos.length : 0;
+  const comp = normal > 0 ? { q: Math.round((r.total / normal - 1) * 100), txt: 'un ' + DIAS_SEMANA[hoyDS] + ' normal' } : ayer.total > 0 ? { q: vs, txt: 'ayer a esta hora' } : null;
+  const compTxt = comp && (comp.q === 0 ? 'Igual que ' + comp.txt : Math.abs(comp.q) + ' % ' + (comp.q > 0 ? 'más' : 'menos') + ' que ' + comp.txt);
+  const ley = [['Meta', pMeta == null ? '—' : pMeta + ' %', 0], verGan && ['Ganancia', pGan + ' %', 1], ['Cobrado', pCob + ' %', 2]].filter(Boolean);
+  const Vendido = html`<section class=${'vend entra' + (conAnillos ? ' con-meta' : '')} data-tour="resumen">
+    ${conAnillos && html`<button type="button" class="vend-anis toca" aria-label="Ver o cambiar la meta del día" onClick=${() => abrir('meta')}><${Anillos} v=${[pMeta, verGan ? pGan : null, pCob]} t=${tel ? 80 : 76} /></button>`}
+    <span class="vend-eti">${T.vender === 'Cobrar' ? 'Cobrado hoy' : 'Vendido hoy'} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
+    <${Monto} v=${r.total} f=${D.m} clase="vend-big num" />
+    ${D.dual && html`<span class="vend-bs num">${D.s(r.total)}</span>`}
+    ${r.n ? compTxt && html`<span class="vend-comp">${comp.q >= 0 && html`<${Icono} n="sube" t=${13} g=${2.6} />`}${compTxt}</span>` : html`<span class="vend-comp">Cuando vendas, aquí lo comparas con un ${DIAS_SEMANA[hoyDS]} normal</span>`}
+    ${conAnillos && html`<div class="vend-ley">${ley.map(x => html`<span><i style=${{ background: COLORES_ANILLOS[x[2]] }}></i>${x[0]}<b class="num">${x[1]}</b></span>`)}</div>`}
+  </section>`;
+  // Las tasas, centradas y sin lápiz: con tocarlas se cambian. Con tasa propia, primero la de tus precios; la BCV queda como dato.
+  const preT = P.id === 'VE' ? 'Bs ' : P.s + ' ', nomT = nombreTasa(P, S.tasa).replace('Dólar ', '').replace(/^Tasa /, '');
+  const Tasas = D.dual && html`<div class="tasas-hoy entra" style="--i:1">
+    ${D.seg ? html`<button type="button" class="tchip pri hero-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><small>Tus precios</small><b class="num">${preT}${nf2.format(D.seg.v)}</b></button>
+      <button type="button" class="tchip toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><small>${nomT} · solo dato</small><b class="num">${preT}${nf2.format(D.tasa)}</b></button>`
+    : html`<button type="button" class="tchip pri hero-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><small>Tus precios · ${nomT}</small><b class="num">${preT}${nf2.format(D.tasa)}</b></button>`}
+  </div>`;
+  // Tres cifras que se tocan (según los permisos y funciones del negocio).
+  const pctGan = r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : 'sin ventas todavía';
+  const promK = ['Promedio', D.m(r.ticket), '', () => abrir('ventasDia'), 'por venta · ' + r.n + (r.n === 1 ? ' venta' : ' ventas')];
+  const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', () => abrir('ventasDia'), pctGan] : promK,
+    T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes'), deben.length + (deben.length === 1 ? ' cliente' : ' clientes')]
+      : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda'), 'en la agenda'] : verGan ? promK : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes'],
+    puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos'), pp[0] ? D.m(pp[0].v) + ' · ' + venceTxt(pp[0].vence).toLowerCase() : 'nada pendiente'] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes']];
+  const Fichas = html`<div class="kpis-hoy">${kpis.map((k, i) => html`<button type="button" class="kpi-hoy toca entra" style=${{ '--i': 2 + i }} disabled=${!k[3]} onClick=${k[3] || undefined}><span class="kpi-eti">${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 9 ? ' largo' : '')}>${k[1]}</b><small>${k[4]}</small></button>`)}</div>`;
+  // Ventas por hora (hoy) o de los últimos 7 días.
+  const [per, setPer] = useState('hoy');
+  const dias7 = semana.map((d, i) => ({ l: i === 6 ? 'Hoy' : new Date(d.t).toLocaleDateString('es', { weekday: 'narrow' }).toUpperCase(), v: d.total, tip: fechaCorta(d.t) + ' · ' + D.m(d.total) }));
+  const Grafico = html`<section class="tarjeta entra" style="--i:5">
+    <div class="tarjeta-tit">${per === 'hoy' ? 'Ventas por hora' : 'Últimos 7 días'}<span class="segmento chico">${[['hoy', 'Hoy'], ['sem', '7 días']].map(x => html`<button type="button" class=${per === x[0] ? 'on' : ''} onClick=${() => setPer(x[0])}>${x[1]}</button>`)}</span></div>
+    ${per === 'hoy' ? (r.n ? html`<${Barras} datos=${horas} alto=${110} resaltar=${ahoraH - 7} hueco=${5} colorBase="var(--accent)" colorRes="var(--primary)" />` : html`<p class="vacio">Las ventas de hoy salen aquí hora por hora.</p>`)
+      : html`<${Barras} key="sem" datos=${dias7} alto=${110} resaltar=${6} hueco=${8} colorBase="var(--accent)" colorRes="var(--primary)" />`}
   </section>`;
 
   if (tel) return html`
@@ -152,7 +172,10 @@ export function Hoy() {
       ${!enLinea && html`<span class="pildora" style=${{ background: 'var(--amber-soft)', color: 'var(--amber-text)' }}><span class="punto"></span>Sin internet</span>`}
     </header>
     ${E && html`<div class="chips desliza">${[''].concat(S.negocio.sucursales).map(x => html`<button type="button" class=${'chip chico toca' + (suc === x ? ' on' : '')} onClick=${() => setSuc(x)}>${x || 'Todas'}</button>`)}</div>`}
-    ${Hero(true, 64)}
+    ${Vendido}
+    ${Tasas}
+    ${Fichas}
+    ${Grafico}
     ${FraseHoy}
     <${AvisoPlan} />
     ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
@@ -166,8 +189,8 @@ export function Hoy() {
   return html`
     ${FraseHoy}
     <div class="panel-cifras">
-      ${Hero(true, 48)}
-      ${kpis.map((k, i) => html`<button type="button" class="tarjeta cifra entra toca" style=${{ '--i': i + 1, border: 0, textAlign: 'left', color: 'var(--ink)', cursor: k[3] ? 'pointer' : 'default' }} onClick=${k[3] || undefined}><span class="sub">${k[0]}${i === 0 ? ' de hoy' : ''}</span><b class=${'v num ' + ({ 'v-verde': 'in', 'v-ambar': 'amber', 'v-rojo': 'out' }[k[2]] || '')}>${k[1]}</b><span class="sub faint">${i === 0 ? (r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : 'sin ventas todavía') : i === 1 ? deben.length + (deben.length === 1 ? ' cliente' : ' clientes') : puede('gastos') ? pp.length + (pp.length === 1 ? ' cuenta' : ' cuentas') + (pp[0] ? ' · ' + venceTxt(pp[0].vence).toLowerCase() : '') : 'anotado a clientes'}</span></button>`)}
+      ${Vendido}
+      ${kpis.map((k, i) => html`<button type="button" class="tarjeta cifra entra toca" style=${{ '--i': i + 1, border: 0, textAlign: 'left', color: 'var(--ink)', cursor: k[3] ? 'pointer' : 'default' }} onClick=${k[3] || undefined}><span class="sub">${k[0]}${i === 0 && verGan ? ' de hoy' : ''}</span><b class=${'v num ' + ({ 'v-verde': 'in', 'v-ambar': 'amber', 'v-rojo': 'out' }[k[2]] || '')}>${k[1]}</b><span class="sub faint">${k[4]}</span></button>`)}
     </div>
     <${AvisoPlan} />
     ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}

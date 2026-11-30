@@ -1,4 +1,5 @@
 // Más (teléfono): un menú por temas (dinero, tu negocio, ventas y cobro, la app). En la computadora es la pantalla de Ajustes.
+import { AjusteMeta, resumenMeta } from '../meta.js';
 import { html, useState, useEffect } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { cambiarAjustes, cambiarNegocio, exportar, resumen, gastosEntre, salir, porPagar, cierreDeHoy, cajaAbierta } from '../datos.js';
@@ -90,6 +91,7 @@ function useTemas() {
         <${Interruptor} on=${!!n.euro} onCambio=${v => cambiarNegocio(Object.assign({ euro: v }, v && !n.pays.includes('Efectivo €') ? { pays: n.pays.concat(['Efectivo €']) } : {}), (v ? 'Empezó' : 'Dejó') + ' a aceptar euros')} titulo="Aceptar euros" sub=${'Cobra en € con la tasa del euro' + (P.id === 'VE' ? ' del BCV' : '') + ' y ve tus reportes en €'} />
         ${P.id === 'VE' && html`<${Interruptor} on=${!!n.igtf} onCambio=${v => cambiarNegocio({ igtf: v }, (v ? 'Activó' : 'Desactivó') + ' el IGTF')} titulo="Cobrar IGTF 3 %" sub="En pagos en divisas: efectivo $, Zelle, USDT, Binance" />`}
         ${P.id !== 'VE' && html`<${Interruptor} on=${!!n.fiadoUsd} onCambio=${v => cambiarNegocio({ fiadoUsd: v }, (v ? 'Activó' : 'Desactivó') + ' el fiado en dólares')} titulo="Fiado en dólares" sub="Lo que te deben no pierde valor si sube el dólar" />`}` : null}` },
+    aj && { k: 'meta', g: 'Ventas y cobro', i: 'grafico', c: 't-vio', n: 'Meta del día', r: resumenMeta(S, D), cuerpo: () => html`<${AjusteMeta} />` },
     aj && { k: 'impuesto', g: 'Ventas y cobro', i: 'porciento', c: 't-azu', n: 'Impuesto', r: n.taxOn ? P.tax[0] + ' ' + (n.taxGen != null ? n.taxGen : P.tax[1]) + ' % ' + (n.taxIncl ? 'en el precio' : 'aparte') : 'No cobras impuesto', cuerpo: () => html`
       <${Interruptor} on=${!!n.taxOn} onCambio=${v => cambiarNegocio({ taxOn: v })} titulo=${'Cobrar ' + P.tax[0] + ' ' + (n.taxGen != null ? n.taxGen : P.tax[1]) + ' %'} sub=${P.tax[1] ? 'Sale en el recibo' : 'En tu país varía según la zona: escribe la tuya'} />
       ${n.taxOn && html`<div class="segmento" style="width:100%;margin-top:8px">${[[true, 'En el precio'], [false, 'Aparte']].map(o => html`<button type="button" style="flex:1" class=${n.taxIncl === o[0] ? 'on' : ''} onClick=${() => cambiarNegocio({ taxIncl: o[0] })}>${o[1]}</button>`)}</div>

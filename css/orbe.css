@@ -1398,3 +1398,55 @@ html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 @media (prefers-reduced-motion: reduce) { .lo-x, .sp-x { animation: none; } }
 /* ---------- Íconos con relleno suave (rediseño 2026) ---------- */
 svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
+
+/* ---------- Hoy (rediseño 2026): tarjeta morada “Vendido hoy”, tasas, fichas y gráfico ---------- */
+.vend { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 18px; border-radius: 23px; color: #fff; overflow: hidden;
+  background: linear-gradient(140deg, #6857f5 0%, #7d6bff 60%, #9488ff 100%); box-shadow: 0 10px 26px -12px rgba(104, 87, 245, .65); }
+:root[data-theme=dark] .vend { box-shadow: 0 12px 30px -12px rgba(140, 127, 255, .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .vend { box-shadow: 0 12px 30px -12px rgba(140, 127, 255, .55); } }
+.vend-eti { font-size: 13px; color: rgba(255, 255, 255, .82); }
+.vend-big { font-size: 38px; font-weight: 750; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; }
+.vend.con-meta .vend-big, .vend.con-meta .vend-eti { padding-right: 92px; }
+.vend-bs { font-size: 13.5px; color: rgba(255, 255, 255, .82); }
+.vend-comp { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; }
+.vend-anis { position: absolute; right: 14px; top: 14px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.vend-ley { align-self: stretch; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: 14px; }
+.vend-ley span { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .85); white-space: nowrap; }
+.vend-ley i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.vend-ley b { color: #fff; font-weight: 700; margin-left: 1px; }
+.anis circle[pathLength] { animation: anilloLleno 1.1s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d); }
+@keyframes anilloLleno { from { stroke-dasharray: .5 100; } }
+@media (prefers-reduced-motion: reduce) { .anis circle[pathLength] { animation: none; } }
+.tasas-hoy { display: flex; justify-content: center; gap: 8px; }
+.tchip { flex: 1; max-width: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 8px 12px; border-radius: 19px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+.tchip small { font-size: 12px; color: var(--muted); }
+.tchip b { font-size: 15px; }
+.tchip.pri { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
+.tchip.pri small { color: var(--accent-text); font-weight: 600; }
+.kpis-hoy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpi-hoy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 12px; border-radius: 21px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.kpi-hoy:disabled { cursor: default; opacity: 1; }
+.kpi-eti { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kpi-hoy b { font-size: 17px; letter-spacing: -.01em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kpi-hoy b.largo { font-size: 15px; }
+.kpi-hoy small { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.kpi-hoy .v-verde { color: var(--in-text); } .kpi-hoy .v-ambar { color: var(--amber-text); } .kpi-hoy .v-rojo { color: var(--out-text); }
+.segmento.chico { padding: 3px; }
+.segmento.chico button { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
+.tarjeta-tit .segmento { margin-left: auto; }
+/* Hoja “Meta del día” */
+.mley { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 21px; color: #fff; background: linear-gradient(140deg, #6857f5 0%, #7d6bff 60%, #9488ff 100%); }
+.mley-l { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mley-l div { display: grid; grid-template-columns: 8px auto; column-gap: 7px; align-items: center; }
+.mley-l i { width: 8px; height: 8px; border-radius: 50%; }
+.mley-l b { font-size: 14px; }
+.mley-l span { grid-column: 2; font-size: 12px; color: rgba(255, 255, 255, .82); }
+.meta-dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.meta-dias .campo { gap: 4px; }
+.meta-dias .campo.hoy > span { color: var(--accent-text); font-weight: 700; }
+/* Computadora: la tarjeta morada dentro del panel */
+.panel-cifras .vend { padding: 16px 18px; }
+.panel-cifras .vend-big { font-size: 32px; }
+.panel-cifras .vend-ley { justify-content: start; gap: 16px; margin-top: auto; padding-top: 12px; }

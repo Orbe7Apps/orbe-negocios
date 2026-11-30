@@ -58,7 +58,7 @@ const PC = process.env.PC === '1';
   await p.evaluate(() => { location.hash = 'hoy'; }); await p.waitForTimeout(900);
   const ht = await p.locator('.hero-tasa').first().innerText().catch(() => '');
   await foto('hoy');
-  if (!/^Tasa propia 500,00/.test(ht.trim())) mal('Hoy: la tasa no dice primero la propia (' + ht + ')');
+  if (!/^Tus precios\s+Bs 500,00/.test(ht.trim())) mal('Hoy: la tasa no dice primero la propia (' + ht + ')');
   // Ayuda de la tasa.
   await p.evaluate(() => window.__abrir('tasa', {})); await p.waitForTimeout(800);
   await p.locator('.hoja .boton-ayuda').first().click(); await p.waitForTimeout(700);
