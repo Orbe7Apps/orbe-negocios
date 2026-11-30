@@ -142,6 +142,54 @@ export function Hoy() {
     ${tel && html`<div class="hero-kpis">${kpis.map(k => html`<button type="button" class="toca" disabled=${!k[3]} onClick=${k[3] || undefined}><span class="sub" style="font-size:11px">${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 8 ? ' largo' : '')}>${k[1]}</b></button>`)}</div>`}
   </section>`;
 
+  if (tel && hoyNuevo()) {
+    // Prototipo “minimalismo funcional” (30 nov 2026, en revisión): misma información y mismos cálculos,
+    // ordenada de más a menos importante. Lo vendido arriba en la franja morada; tres cifras; un aviso; los movimientos.
+    const nRec = Math.min(recientes.length, 4);
+    const primeroAv = porHacer[0], resto = porHacer.slice(1);
+    const AvisoFila = (p, k, grande) => html`<div key=${p.txt} class=${'item entra' + (grande ? ' hn-reco' : '')} style=${{ '--i': k, gap: '6px' }}>
+      <button type="button" class="toca crece hn-aviso" style=${{ cursor: p.go ? 'pointer' : 'default' }} onClick=${p.go || undefined}>
+        <span class="hn-ic"><${Icono} n=${p.i} t=${17} g=${2.2} /></span>
+        <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>${p.txt}</b><span class="sub">${p.sub}</span></span>
+        ${p.go && html`<${Icono} n="sig" t=${16} c="currentColor" />`}
+      </button>
+      <button type="button" class="icono-btn chico toca hn-x" aria-label=${'Quitar “' + p.txt + '” por hoy'} title="Quitar por hoy" onClick=${() => quitar(p)}><${Icono} n="cerrar" t=${14} g=${2.4} /></button>
+    </div>`;
+    const kAccion = k => k[3] || undefined;
+    return html`
+    <section class="hn-banda entra" data-tour="resumen">
+      <div class="hn-top">
+        <button type="button" class="cab-negocio toca crece" aria-label=${puede('ajustes') ? 'Editar los datos y el logo del negocio' : S.negocio.nombre} onClick=${editarNegocio}>
+          <${MarcaNegocio} n=${S.negocio} lapiz=${puede('ajustes')} />
+          <span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta">${S.negocio.nombre}</b><span class="hn-sub corta">${new Date().toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })} · ${E ? (suc || 'Todos los locales') : T.n}</span></span>
+        </button>
+        <${BotonAyuda} k="hoy" />
+      </div>
+      ${!enLinea && html`<span class="hn-pill"><span class="punto"></span>Sin internet · todo se guarda y sube solo</span>`}
+      <span class="hn-eti">${T.vender === 'Cobrar' ? 'Cobrado hoy' : 'Vendido hoy'}</span>
+      <${Monto} v=${r.total} f=${D.m} clase="hn-monto num" />
+      <span class="hn-sub num">${D.dual ? D.s(r.total) + ' · ' : ''}${r.n} ${r.n === 1 ? 'venta' : 'ventas'}${ayer.total > 0 ? html` · <b class=${vs >= 0 ? 'hn-sube' : 'hn-baja'}>${vs >= 0 ? '+' : ''}${vs} % vs ayer</b>` : ''}</span>
+      ${D.dual && html`<button type="button" class="hero-tasa hn-tasa toca" onClick=${() => abrir('tasa')} aria-label="Ver y cambiar las tasas"><${Icono} n="sube" t=${13} />${tasaTxt}</button>`}
+    </section>
+    <div class="hn-cifras entra" style="--i:1">${kpis.map(k => html`<button type="button" class="toca" disabled=${!k[3]} onClick=${kAccion(k)}><span>${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 9 ? ' largo' : '')}>${k[1]}</b></button>`)}</div>
+    ${E && html`<div class="chips desliza">${[''].concat(S.negocio.sucursales).map(x => html`<button type="button" class=${'chip chico toca' + (suc === x ? ' on' : '')} onClick=${() => setSuc(x)}>${x || 'Todas'}</button>`)}</div>`}
+    <${AvisoPlan} />
+    ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
+    <${RecordatoriosHoy} />
+    <${PrimerosPasos} />
+    ${T.mod('agenda') && html`<${CitasHoy} max=${3} />`}
+    <div class="hn-bloque" data-tour="pendientes">
+      ${primeroAv ? AvisoFila(primeroAv, 0, true) : html`<p class="hn-nada">${r.n ? 'Todo está al día.' : 'Nada pendiente por ahora.'}</p>`}
+      ${verTodo && html`<div class="lista hn-lista">${resto.map((p, k) => AvisoFila(p, k + 1))}</div>`}
+      ${resto.length > 0 && html`<button type="button" class="ver-mas toca" onClick=${() => setVerTodo(!verTodo)}>${verTodo ? 'Ver menos' : resto.length === 1 ? 'Ver 1 pendiente más' : 'Ver ' + resto.length + ' pendientes más'}</button>`}
+    </div>
+    <div class="hn-bloque">
+      <div class="hn-tit"><b>Últimos movimientos</b>${r.n > 0 && html`<button type="button" class="hn-btn toca" onClick=${() => abrir('ventasDia')}>Ver todo<${Icono} n="sig" t=${14} /></button>`}</div>
+      ${nRec ? html`<div class="lista hn-mov">${recientes.slice(0, nRec).map((v, k) => html`<${FilaVenta} key=${v.id} v=${v} i=${k} fecha />`)}</div>` : html`<p class="hn-nada">Todavía no hay ventas hoy. La primera sale aquí al cobrar.</p>`}
+      ${(puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-dias" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver días anteriores</button>`}
+    </div>`;
+  }
+
   if (tel) return html`
     <header class="cab entra">
       <button type="button" class="cab-negocio toca crece" aria-label=${puede('ajustes') ? 'Editar los datos y el logo del negocio' : S.negocio.nombre} onClick=${editarNegocio}>
@@ -193,6 +241,16 @@ export function Hoy() {
     </div>`}
     ${(() => { const celdas = [T.mod('agenda') && html`<${CitasHoy} max=${5} />`, puede('ordenes') && T.mod('ordenes') && html`<${OrdenesHoy} pc />`, Recientes].filter(Boolean);
       return html`<div class=${celdas.length > 2 ? 'tres estira' : 'mitades'}>${celdas.map((x, i) => html`<div class="entra" style=${{ '--i': 6 + i }}>${x}</div>`)}</div>`; })()}`;
+}
+
+// Prototipo de Hoy nuevo: solo con ?hoy=nuevo (se recuerda en este aparato) mientras el dueño lo revisa. ?hoy=viejo lo apaga.
+export function hoyNuevo() {
+  try {
+    const q = location.search;
+    if (/[?&]hoy=nuevo/.test(q)) localStorage.setItem('orbe-hoy-nuevo', '1');
+    if (/[?&]hoy=viejo/.test(q)) localStorage.removeItem('orbe-hoy-nuevo');
+    return localStorage.getItem('orbe-hoy-nuevo') === '1';
+  } catch (e) { return false; }
 }
 
 export function venceTxt(t) {
