@@ -44,7 +44,7 @@ function Impresora() {
 // en la computadora, la lista de temas a la izquierda y el tema elegido a la derecha.
 function useTemas() {
   const app = useApp();
-  const { S, P, T, D, abrir, tel, puede, yo, rol, ir } = app;
+  const { S, P, T, D, abrir, tel, puede, yo, rol, ir, ver } = app;
   const N = useNube();
   const n = S.negocio, aj = puede('ajustes');
   const todasPays = P.pays.concat(n.euro && !P.eur ? ['Efectivo €', 'Transferencia en €'] : []);
@@ -55,13 +55,20 @@ function useTemas() {
   const gastosMes = gastosEntre(mes0, Date.now() + 1).reduce((a, g) => a + g.v, 0);
   const pp = porPagar(), ppTot = pp.reduce((a, g) => a + g.v, 0), cz = cierreDeHoy(), imp = ajustesImpresora();
   const nombreMes = new Date().toLocaleDateString('es', { month: 'long' });
+  // Rediseño: en el celular, Más empieza con las secciones que no están en la barra de abajo (solo atajos).
+  const sec = (k, i, c, nom, r) => tel && ver && ver(k) && { k: 'ir-' + k, g: 'Operaciones', i, c, n: nom, r, ir: () => ir(k), solo: true };
   const temas = [
-    { k: 'perfil', g: '', i: 'personas', c: 't-vio', n: 'Tu perfil', r: [yo.n, rol ? rol.n : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') + ' · ' + (yo.pin ? 'con PIN' : 'sin PIN'), cuerpo: () => html`
+    sec('clientes', 'personas', 't-amb', 'Clientes', 'Quién te compra y quién te debe'),
+    sec('ordenes', 'orden', 't-azu', 'Órdenes', 'Trabajos por entregar'),
+    sec('cotizaciones', 'doc', 't-azu', 'Cotizaciones', 'Presupuestos para tus clientes'),
+    sec('cuotas', 'calendario', 't-ver', 'Cuotas y apartados', 'Planes de pago y lo apartado'),
+    sec('agenda', 'reloj', 't-ver', 'Agenda y reservas', 'Tus citas del día'),
+    { k: 'perfil', g: 'Tu cuenta', i: 'personas', c: 't-vio', n: 'Tu perfil', r: [yo.n, rol ? rol.n : ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') + ' · ' + (yo.pin ? 'con PIN' : 'sin PIN'), cuerpo: () => html`
       <div class="fila" style="gap:12px;padding:4px 0 12px"><span class=${'logo redondo ' + TONOS[S.perfiles.indexOf(yo) % 5]} style="width:48px;height:48px;font-size:16px">${iniciales(yo.n)}</span>
         <span class="crece" style="display:flex;flex-direction:column"><b style="font-size:16px">${yo.n}</b><span class="sub">${rol ? rol.n : ''} · ${yo.pin ? 'con PIN' : 'sin PIN'}</span></span></div>
       ${Botones(html`<button type="button" class="btn2 chico toca" onClick=${() => abrir('perfil', { pid: yo.id })}><${Icono} n="lapiz" t=${14} />Editar perfil</button>`, html`<button type="button" class="btn2 chico toca" onClick=${() => abrir('pin', { pid: yo.id })}><${Icono} n="candado" t=${14} />${yo.pin ? 'Cambiar PIN' : 'Poner PIN'}</button>`, html`<button type="button" class="btn2 chico acento toca" onClick=${() => salir()}>Cambiar de perfil</button>`, N.sesion && html`<button type="button" class="btn2 chico rojo toca" onClick=${() => pedirCerrarSesion(abrir)}><${Icono} n="salir" t=${14} />Cerrar sesión</button>`)}` },
-    { k: 'cuenta', g: '', i: 'wifi', c: 't-ver', n: 'Cuenta y nube', r: N.sesion && n.nubeId ? (N.aparato ? N.nombreAparato : N.usuario ? 'Usuario ' + N.usuario : 'Falta crear el usuario') + ' · ' + (N.estado === 'al día' ? 'todo guardado' : N.estado) : 'Solo en este aparato · crea tu cuenta', cuerpo: () => html`<${CuentaTema} />` },
-    aj && { k: 'suscripcion', g: '', i: 'tarjeta', c: 't-vio', n: 'Mi suscripción', r: (ep => ep ? ep.txt + (ep.dias ? ' · ' + ep.dias + (ep.dias === 1 ? ' día' : ' días') : '') : 'Plan, pagos y precios')(estadoPlan(N.plan)), cuerpo: () => html`<${Suscripcion} />` },
+    { k: 'cuenta', g: 'Tu cuenta', i: 'wifi', c: 't-ver', n: 'Cuenta y nube', r: N.sesion && n.nubeId ? (N.aparato ? N.nombreAparato : N.usuario ? 'Usuario ' + N.usuario : 'Falta crear el usuario') + ' · ' + (N.estado === 'al día' ? 'todo guardado' : N.estado) : 'Solo en este aparato · crea tu cuenta', cuerpo: () => html`<${CuentaTema} />` },
+    aj && { k: 'suscripcion', g: 'Tu cuenta', i: 'tarjeta', c: 't-vio', n: 'Mi suscripción', r: (ep => ep ? ep.txt + (ep.dias ? ' · ' + ep.dias + (ep.dias === 1 ? ' día' : ' días') : '') : 'Plan, pagos y precios')(estadoPlan(N.plan)), cuerpo: () => html`<${Suscripcion} />` },
     puede('gastos') && { k: 'gastos', g: 'Dinero', i: 'dinero', c: 't-ros', n: 'Gastos y por pagar', r: pp.length ? D.m(ppTot) + ' por pagar · ' + pp.length + (pp.length === 1 ? ' cuenta' : ' cuentas') : 'Gastado este mes: ' + D.m(gastosMes), ir: () => ir('gastos'), solo: true },
     puede('vender') && T.mod('caja') && { k: 'caja', g: 'Dinero', i: 'billete', c: 't-ver', n: 'Caja y turnos', r: cajaAbierta() ? 'Caja abierta · retiros y turnos' : 'Abrir caja, retiros y turnos', ir: () => abrir('caja'), solo: true },
     puede('cierre') && { k: 'cierre', g: 'Dinero', i: 'candado', c: 't-vio', n: 'Cierre del día', r: cz ? 'Cerrado a las ' + new Date(cz.t).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }) : 'Cuenta la caja al cerrar', ir: () => abrir('cierre'), solo: true },
@@ -125,7 +132,9 @@ function useTemas() {
   // Un color por zona (el de borrar se queda rojo: avisa que es peligroso).
   return temas.map(t => t.k === 'borrar' ? t : Object.assign({}, t, { c: COLOR_ZONA[t.g] || t.c }));
 }
-const GRUPOS = ['', 'Dinero', 'Tu negocio', 'Ventas y cobro', 'La app'];
+const GRUPOS = ['Operaciones', 'Dinero', 'Tu negocio', 'Ventas y cobro', 'Tu cuenta', 'La app'];
+// En la computadora, la cuenta va primero (es el tema que se abre al entrar).
+const GRUPOS_PC = ['Tu cuenta', 'Dinero', 'Tu negocio', 'Ventas y cobro', 'La app'];
 const COLOR_ZONA = { '': 't-vio', Dinero: 't-ver', 'Tu negocio': 't-azu', 'Ventas y cobro': 't-amb', 'La app': 't-gris' };
 const TOUR = { perfil: 'perfil', copias: 'copias', funciones: 'funciones', reservas: 'reservas', recordatorios: 'recordatorios-ajustes', ayuda: 'ayuda', suscripcion: 'suscripcion' };
 // Palabras con que la gente busca cada ajuste (además del nombre y la línea de abajo).
@@ -151,7 +160,7 @@ function Ajustes() {
   const t = temas.find(x => x.k === k) || temas[0] || todos.find(x => x.k === k) || todos[0];
   return html`<div class="fila" style="gap:12px;align-items:center;margin-bottom:12px">${Buscador(q, setQ, '380px')}</div>
   <div class="ajustes-dos">
-    <nav class="ajustes-temas" aria-label="Temas de ajustes">${!temas.length ? html`<p class="sub" style="padding:8px 6px">No encontré “${q}”. Prueba con otra palabra.</p>` : null}${GRUPOS.map(g => { const de = temas.filter(x => x.g === g); return de.length ? html`<div key=${g || 'yo'}>${g && html`<small>${g}</small>`}${de.map(x => html`<button type="button" class=${'toca' + (x.k === t.k ? ' on' : '')} data-tema=${x.k} data-tour=${TOUR[x.k]} aria-current=${x.k === t.k ? 'true' : 'false'} onClick=${() => setK(x.k)}><span class=${'ic ' + x.c}><${Icono} n=${x.i} t=${15} g=${2.2} /></span>${x.n}</button>`)}</div>` : null; })}</nav>
+    <nav class="ajustes-temas" aria-label="Temas de ajustes">${!temas.length ? html`<p class="sub" style="padding:8px 6px">No encontré “${q}”. Prueba con otra palabra.</p>` : null}${GRUPOS_PC.map(g => { const de = temas.filter(x => x.g === g); return de.length ? html`<div key=${g || 'yo'}>${g && html`<small>${g}</small>`}${de.map(x => html`<button type="button" class=${'toca' + (x.k === t.k ? ' on' : '')} data-tema=${x.k} data-tour=${TOUR[x.k]} aria-current=${x.k === t.k ? 'true' : 'false'} onClick=${() => setK(x.k)}><span class=${'ic ' + x.c}><${Icono} n=${x.i} t=${15} g=${2.2} /></span>${x.n}</button>`)}</div>` : null; })}</nav>
     <section class="tarjeta ajustes-tema entra" key=${t.k}><div class="fila" style="gap:12px;margin-bottom:6px"><span class=${'ic ' + t.c}><${Icono} n=${t.i} t=${18} g=${2.2} /></span><span class="crece" style="display:flex;flex-direction:column"><b style="font-size:19px">${t.n}</b><span class="sub">${t.r}</span></span></div>${t.cuerpo()}</section>
   </div>`;
 }
