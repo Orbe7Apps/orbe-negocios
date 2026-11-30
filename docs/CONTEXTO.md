@@ -115,6 +115,8 @@ Parámetros útiles: `?vista=telefono` / `?vista=pc` fuerzan la distribución; `
 
 ## 6. Decisiones de negocio vigentes
 
+- **Rediseño 2026 (aprobado en maqueta el 30 nov 2026):** se construye por fases, cada una en su PR con su propio sí. Fase 1 (v139): paleta nueva (violeta #6857f5, fondo #f7f6fc, texto #19172f, gris #77748f, verde #12a982, coral #ef496c, azul #3986d8, ámbar #e69a20), modo oscuro con más contraste, esquinas más redondas, íconos con línea fina y relleno suave (`ICONOS_NUEVOS` en `js/ui.js`) y el logo entrelazado (anillos #8c7fff, #2fd3a0, #f2a93b sobre #19172f). Siguen: 2 Hoy (anillos + meta del día), 3 Pedido y Cobrar, 4 Inventario, 5 Más y Ajustes, 6 resto de pantallas, 7 escritorio.
+
 - **Planes:** Negocio US$25/mes o 250/año (1 sede, 4 perfiles). Empresa US$35/mes o 350/año (varias sedes, 10 perfiles). Los límites hoy los controla la app; falta que el servidor también los controle.
 - **Un solo negocio por cuenta** (índice único en Supabase). La cuenta admin no ve negocios ajenos al iniciar sesión.
 - **El panel de administración exige verificación en dos pasos** (app de autenticación): la primera vez se configura con un QR.

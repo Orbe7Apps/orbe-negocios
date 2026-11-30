@@ -6,7 +6,7 @@ import { useApp } from '../ctx.js';
 import { ordenAtrasada, cuentaPlan } from '../datos.js';
 import { Icono, useAtras } from '../ui.js';
 
-const COLORES = { cita: '#12a37a', inventario: '#e8961a', servicio: '#3d9be9', venta: '#6a5cf2', orden: '#2f7fd1', gasto: '#e8436a', escanear: '#12a37a', cliente: '#c98512', caja: '#8f84ff' };
+const COLORES = { cita: '#12a982', inventario: '#e69a20', servicio: '#3986d8', venta: '#6857f5', orden: '#3986d8', gasto: '#ef496c', escanear: '#12a37a', cliente: '#c98512', caja: '#8f84ff' };
 
 export function BotonOrbe({ seccion, tabs = [] }) {
   const { S, T, ir, abrir, puede, ver } = useApp();
