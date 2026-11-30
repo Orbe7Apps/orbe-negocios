@@ -22,7 +22,7 @@ export function Clientes() {
   // Celular: la tarjeta solo dice el total; la lista de abajo ya va del que más debe al que menos (sin repetirlos).
   const vencidoTel = deben.filter(viejo).reduce((a, c) => a + c.deuda, 0);
 
-  const Resumen = html`<section class="tarjeta entra" data-tour="deben" style="background:var(--amber-soft);box-shadow:none">
+  const Resumen = html`<section class=${'tarjeta entra' + (tel ? ' resumen-deben' : '')} data-tour="deben" style=${tel ? null : 'background:var(--amber-soft);box-shadow:none'}>
     <div class="fila" style="align-items:flex-start">
       <span class="crece" style="display:flex;flex-direction:column;gap:2px"><span class="sub">Te deben</span><${Monto} v=${tot} f=${D.m} clase="titulo amber" />${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}</span>
       <span class="pildora t-amb" style="flex-shrink:0">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
@@ -43,6 +43,18 @@ export function Clientes() {
     </div>`}
   </div>`;
 
+  // Celular (rediseño): una sola tarjeta con todos; lo que debe a la derecha y Recordar / Anotar abono debajo.
+  const FilaTel = (c, i) => html`<div class="cli2" key=${c.id}>
+    <button type="button" class="cli2-btn toca" data-guia="cliente" onClick=${() => abrir('cliente', { cid: c.id })}>
+      <span class="ic cli2-av">${iniciales(c.n)}</span>
+      <span class="crece cli2-txt"><b>${c.n}</b><span class="sub" style=${{ color: viejo(c) && c.deuda > 0 ? 'var(--out-text)' : '' }}>${c.deuda > 0 ? 'Debe desde ' + hace(c.desde) + (viejo(c) ? ' · vencido' : '') : c.compras ? c.compras + (c.compras === 1 ? ' compra' : ' compras') + ' · última ' + hace(c.ultima) : (c.tel || 'Sin compras todavía')}</span></span>
+      ${fiado && c.deuda > 0 ? html`<b class=${'num cli2-debe' + (viejo(c) ? ' out' : '')}>${D.m(c.deuda)}</b>` : html`<${Icono} n="sig" t=${16} c="var(--faint)" />`}
+    </button>
+    ${c.deuda > 0 && html`<div class="fila cli2-acc">
+      <button type="button" class="btn2 chico verde toca" data-guia="recordar" onClick=${() => abrir('recordar', { cid: c.id })}><${Icono} n="movil" t=${14} />Recordar</button>
+      ${pc && html`<button type="button" class="btn2 chico toca" data-guia="abono" onClick=${() => abrir('abono', { cid: c.id })}>Anotar abono</button>`}
+    </div>`}
+  </div>`;
   // La frase de arriba: quién debe y desde cuándo, o cuántos clientes compran.
   const masViejo = deben.filter(c => c.desde).sort((a, b) => a.desde - b.desde)[0];
   const diasDe = c => Math.max(1, Math.floor((Date.now() - c.desde) / 86400000));
@@ -54,10 +66,10 @@ export function Clientes() {
   if (!todos.length) return html`${tel ? html`<div class="fila entra"><h1 class="titulo crece">Clientes</h1><${BotonAyuda} /></div>` : null}${Ninguno}`;
   if (tel) return html`
     <div class="fila entra"><h1 class="titulo crece">Clientes</h1><${BotonAyuda} />${pc && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
-    ${FraseClientes}
+    ${!fiado && FraseClientes}
     ${fiado && Resumen}
-    ${opciones.length > 1 && html`<${Chips} opciones=${opciones} valor=${filtro} onCambio=${setFiltro} chico />`}
-    ${lista.length ? lista.map(Fila) : html`<p class="vacio">${filtro === 'Deben' ? 'Nadie te debe. Así da gusto.' : 'Todavía no tienes clientes.'}</p>`}`;
+    ${opciones.length > 1 && html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />`}
+    ${lista.length ? html`<section class="tarjeta cli-lista entra">${lista.map(FilaTel)}</section>` : html`<p class="vacio">${filtro === 'Deben' ? 'Nadie te debe. Así da gusto.' : 'Todavía no tienes clientes.'}</p>`}`;
 
   const vencido = deben.filter(viejo).reduce((a, c) => a + c.deuda, 0);
   const mes0 = new Date(); mes0.setDate(1); mes0.setHours(0, 0, 0, 0);
