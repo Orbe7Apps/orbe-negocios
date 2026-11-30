@@ -324,34 +324,36 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; min-width
 .permiso-btn[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* ---------- pantalla de carga ---------- */
-.splash { position: fixed; inset: 0; z-index: 300; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; transition: opacity .45s ease, transform .5s var(--spring); }
-.splash.sale { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.splash { position: fixed; inset: 0; z-index: 300; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; transition: opacity .5s cubic-bezier(.4, 0, .2, 1), transform .6s cubic-bezier(.22, 1, .36, 1); }
+.splash.sale { opacity: 0; transform: scale(1.02); pointer-events: none; }
 .sp-logo { width: 128px; height: 128px; margin-bottom: 20px; overflow: visible; }
-.sp-gira { transform-origin: 46px 46px; animation: spGira 12s linear 1.5s infinite; }
+.sp-gira { transform-origin: 46px 46px; animation: spArranca 3s cubic-bezier(.333, 0, .667, .333) 1.3s, spSigue 12s linear 4.3s infinite; }
+@keyframes spArranca { to { transform: rotate(45deg); } }
+@keyframes spSigue { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
 @keyframes spGira { to { transform: rotate(360deg); } }
-.sp-c { fill: none; stroke-width: 5.6; stroke-linecap: round; stroke-dasharray: 100 100; animation: spDibuja 1s var(--spring) backwards; }
-.sp-c1 { stroke: #8c7fff; }
-.sp-c2 { stroke: #2fd3a0; animation-delay: .15s; }
-.sp-c3 { stroke: #f2a93b; animation-delay: .3s; }
-@keyframes spDibuja { from { stroke-dasharray: 0 100; opacity: .2; } }
+.sp-c { fill: none; stroke-width: 5.6; stroke-linecap: round; stroke-dasharray: 100 100; animation: spDibuja 1.1s cubic-bezier(.22, 1, .36, 1) backwards; }
+.sp-c1 { stroke: #7b68ff; }
+.sp-c2 { stroke: #16e3a3; animation-delay: .12s; }
+.sp-c3 { stroke: #ffa114; animation-delay: .24s; }
+@keyframes spDibuja { from { stroke-dasharray: 0 100; opacity: 0; } 30% { opacity: 1; } }
 .sp-nombre { font-size: 34px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; animation: spSube .6s var(--spring) .7s backwards; }
 .sp-frase { color: var(--muted); font-size: 15px; animation: spSube .6s var(--spring) .85s backwards; }
 .sp-negocio { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; padding: 6px 14px; animation: spSube .5s var(--spring) 1s backwards; }
 @keyframes spSube { from { opacity: 0; transform: translateY(12px); } }
 .sp-barra { width: 104px; height: 3px; border-radius: 99px; background: var(--fill); overflow: hidden; margin-top: 26px; animation: spSube .4s ease 1s backwards; }
-.sp-barra i { display: block; width: 40%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8f84ff, #3ddc9f, #f0a020); animation: spCarga 1.2s cubic-bezier(.45, 0, .2, 1) 1s infinite; }
+.sp-barra i { display: block; width: 40%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7b68ff, #16e3a3, #ffa114); animation: spCarga 1.2s cubic-bezier(.45, 0, .2, 1) 1s infinite; }
 @keyframes spCarga { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 .sp-error { max-width: 300px; color: var(--muted); font-size: 14px; line-height: 1.45; margin: 18px 0 0; }
 .splash.con-error .sp-barra { display: none; }
 .splash.sigue .sp-c, .splash.sigue .sp-nombre, .splash.sigue .sp-frase, .splash.sigue .sp-negocio, .splash.sigue .sp-barra { animation: none; }
-@media (prefers-reduced-motion: reduce) { .sp-gira, .sp-c, .sp-nombre, .sp-frase, .sp-negocio, .sp-barra, .sp-barra i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-gira, .sp-c, .sp-x, .sp-nombre, .sp-frase, .sp-negocio, .sp-barra, .sp-barra i { animation: none; } }
 
 /* ---------- logo animado ---------- */
 .logo-orbe { flex: none; cursor: pointer; overflow: hidden; border-radius: 28%; }
-.lo-c { fill: none; stroke-width: 5.6; stroke-linecap: round; stroke-dasharray: 100 100; animation: loDibuja .95s var(--spring) backwards; }
-.lo-c1 { stroke: #8c7fff; }
-.lo-c2 { stroke: #2fd3a0; animation-delay: .1s; }
-.lo-c3 { stroke: #f2a93b; animation-delay: .2s; }
+.lo-c { fill: none; stroke-width: 5.6; stroke-linecap: round; stroke-dasharray: 100 100; animation: loDibuja 1.05s cubic-bezier(.22, 1, .36, 1) backwards; }
+.lo-c1 { stroke: #7b68ff; }
+.lo-c2 { stroke: #16e3a3; animation-delay: .1s; }
+.lo-c3 { stroke: #ffa114; animation-delay: .2s; }
 @keyframes loDibuja { from { stroke-dasharray: 0 100; } }
 /* Logo girando (orbita): el centro de los tres círculos está en el centro del cuadro y gira sobre él.
    Logo quieto: se sube 3,2 para que quede con el mismo margen arriba y abajo; si se toca, gira sobre su centro. */
@@ -360,8 +362,9 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; min-width
 .logo-orbe:not(.orbita) .lo-g { transform-origin: 46px 42.8px; }
 .lo-g.gira { animation: loGira 1.15s var(--spring); }
 @keyframes loGira { from { transform: rotate(-360deg) scale(.85); } }
-.logo-orbe.orbita .lo-orbita { transform: scale(.9); animation: loOrbita 14s linear 1.2s infinite; }
-@keyframes loOrbita { from { transform: rotate(0deg) scale(.9); } to { transform: rotate(360deg) scale(.9); } }
+.logo-orbe.orbita .lo-orbita { transform: scale(.9); animation: loArranca 3s cubic-bezier(.333, 0, .667, .333) 1.1s, loOrbita 14s linear 4.1s infinite; }
+@keyframes loArranca { from { transform: rotate(0deg) scale(.9); } to { transform: rotate(38.6deg) scale(.9); } }
+@keyframes loOrbita { from { transform: rotate(38.6deg) scale(.9); } to { transform: rotate(398.6deg) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .lo-c, .lo-g.gira, .logo-orbe.orbita .lo-orbita { animation: none; } }
 
 /* ---------- computadora: aprovechar todo el ancho ---------- */
@@ -1384,12 +1387,14 @@ html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 .chip-tus-precios .ctp-txt small { font-size: 11.5px; font-weight: 600; color: var(--accent-text, var(--accent)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Logo entrelazado (rediseño 2026): en cada cruce un anillo pasa por encima ---------- */
-.lo-x, .sp-x { animation: fadeIn .35s ease .85s backwards; }
-.lo-x path, .sp-x path { fill: none; }
-.lo-x .xb { stroke: #19172f; stroke-width: 8.8; }
-.sp-x .xb { stroke: var(--bg); stroke-width: 8.8; }
-.lo-x .xc, .sp-x .xc { stroke-width: 5.6; }
-.lo-x .x1, .sp-x .x1 { stroke: #8c7fff; } .lo-x .x2, .sp-x .x2 { stroke: #2fd3a0; } .lo-x .x3, .sp-x .x3 { stroke: #f2a93b; }
+.lo-x { animation: fadeIn .6s ease .7s backwards; }
+.sp-x { animation: fadeIn .6s ease .85s backwards; }
+.splash.sigue .sp-x { animation: none; }
+.lo-x .xc, .sp-x .xc { fill: none; stroke-width: 5.6; }
+/* El hueco borra solo el anillo de abajo (no muerde los otros): queda un corte limpio */
+.lo-x .xb { fill: #19172f; stroke: none; }
+.sp-x .xb { fill: var(--bg); stroke: none; }
+.lo-x .x1, .sp-x .x1 { stroke: #7b68ff; } .lo-x .x2, .sp-x .x2 { stroke: #16e3a3; } .lo-x .x3, .sp-x .x3 { stroke: #ffa114; }
 @media (prefers-reduced-motion: reduce) { .lo-x, .sp-x { animation: none; } }
 /* ---------- Íconos con relleno suave (rediseño 2026) ---------- */
 svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
