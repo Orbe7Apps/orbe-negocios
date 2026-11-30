@@ -19,9 +19,9 @@ const PASOS = {
     return [
       { sel: '.frase-viva', titulo: 'Cómo vas hoy', texto: 'Esta frase resume tu día. Cambia sola cuando vendes, cobras o algo necesita tu atención.' },
       { sel: '[data-tour=resumen]', titulo: T.vender === 'Cobrar' ? 'Lo cobrado hoy' : 'Lo vendido hoy', texto: (r.n ? 'Llevas ' + D.m(r.total) + ' en ' + r.n + (r.n === 1 ? ' venta' : ' ventas') + '.' : 'Aquí verás lo de hoy en cuanto vendas.') + ' Toca las cifras para ver el detalle.' },
-      D.dual && { sel: '.hero-tasa', titulo: 'La tasa del día', texto: 'Todo lo que ves en Bs sale de esta tasa. Se actualiza sola; si hace falta, tócala para cambiarla.' },
-      { sel: '[data-tour=pendientes]', titulo: 'Para hacer hoy', texto: 'Lo urgente va de primero. Toca un aviso y te lleva directo a resolverlo.' },
-      { sel: '[data-tour=boton-orbe]', titulo: 'El botón Orbe', texto: 'Desde cualquier pantalla: ' + ['una venta', puede('gastos') && 'un gasto', 'un cliente'].filter(Boolean).join(', ') + ' y más, con un toque.' },
+      D.dual && { sel: '.hero-tasa', titulo: D.seg ? 'Tu tasa' : 'La tasa del día', texto: D.seg ? 'Todos tus precios en Bs salen con tu ' + D.seg.n + '. Al lado va la BCV del día, solo como dato. Tócala para cambiarlas.' : 'Todo lo que ves en Bs sale de esta tasa. Se actualiza sola; si hace falta, tócala para cambiarla.' },
+      { sel: '[data-tour=pendientes]', titulo: 'Para hacer hoy', texto: 'Lo urgente va de primero. Toca un aviso y te lleva directo a resolverlo. Con la ✕ lo quitas por hoy.' },
+      x.tel && { sel: '[data-tour=boton-orbe]', titulo: 'El botón “+”', texto: 'Desde cualquier pantalla: ' + ['una venta', puede('gastos') && 'un gasto', 'un cliente'].filter(Boolean).join(', ') + ' y más, con un toque.' },
       { fin: true, titulo: '¡Listo!', texto: puede('vender') ? 'Empieza el día aquí. Cuando llegue un cliente, ve a ' + (x.tel ? 'Vender' : 'Caja') + '.' : 'Empieza el día aquí. Lo que necesites está abajo.' }
     ];
   },
@@ -36,7 +36,7 @@ const PASOS = {
       { sel: '.frase-viva', titulo: 'Así vas hoy', texto: 'Esta frase cambia con cada venta y te dice cuánto llevas.' },
       { sel: () => document.querySelector('.productos .prod[data-directo]:not(.agotado)') ? '.productos .prod[data-directo]:not(.agotado)' : '.productos .prod:not(.agotado)', titulo: 'Toca lo que se lleva', texto: 'Un toque suma uno. Si lleva dos, toca otra vez. Lo que se vende por kilo o metro te pregunta cuánto.', toca: true },
       { sel: '[data-tour=cobrar]', titulo: 'Ahora, cobrar', texto: 'El botón te dice el total. Tócalo.', toca: true },
-      { sel: '[data-guia=formas]', titulo: '¿Cómo te pagó?', texto: 'Toca la forma de pago.' + (D.dual ? ' Debajo ves el monto en Bs con la tasa de esa forma.' : '') + ' Con efectivo, te calcula el vuelto.' + (fiar ? ' Con fiado, te pregunta a quién.' : ''), toca: true },
+      { sel: '[data-guia=formas]', titulo: '¿Cómo te pagó?', texto: 'Toca la forma de pago.' + (D.dual ? ' Arriba ves el total en Bs' + (D.seg ? ' con tu ' + D.seg.n : '') + '.' : '') + ' Con efectivo, te calcula el vuelto.' + (fiar ? ' Con fiado, te pregunta a quién.' : ''), toca: true },
       { sel: '[data-guia=cobrar-listo]', titulo: 'Cobra', texto: 'Toca el botón. “Dividir pago” y “Cliente” están justo arriba, por si hacen falta.', toca: true },
       { sel: '[data-guia=recibo]', titulo: 'El recibo', texto: 'Si lo pide, mándaselo por WhatsApp o imprímelo. Si no, cierra con la ✕.' },
       { fin: true, titulo: '¡Ya sabes vender!', texto: 'La venta se sumó a Hoy' + (T.inv ? ' y bajó del inventario.' : '.') }
@@ -45,7 +45,7 @@ const PASOS = {
   clientes: x => {
     const { T, puede } = x, fiado = T.mod('fiado');
     if (!hay('[data-guia=cliente]')) return [
-      hay('[data-guia=nuevo-cliente]') && { sel: '[data-guia=nuevo-cliente]', titulo: 'Tu primer cliente', texto: 'Toca aquí y anota su nombre y teléfono. También puedes crearlo al cobrar.' },
+      hay('[data-guia=nuevo-cliente]') && { sel: '[data-guia=nuevo-cliente]', titulo: 'Tu primer cliente', texto: 'Toca aquí y anota su nombre, su cédula o RIF y su teléfono. También puedes crearlo al cobrar.' },
       { fin: true, titulo: 'Así de simple', texto: 'Con su teléfono le mandas el recibo' + (fiado ? ' y le recuerdas lo que debe' : '') + ' por WhatsApp.' }
     ];
     return [
@@ -54,7 +54,7 @@ const PASOS = {
       { sel: '[data-guia=cliente]', titulo: 'Cada cliente', texto: 'Tócalo para ver lo que te ha comprado' + (fiado ? ', lo que debe' : '') + ' y su teléfono.' },
       hay('[data-guia=recordar]') && { sel: '[data-guia=recordar]', titulo: 'Recordarle', texto: 'Se abre WhatsApp con el mensaje ya armado: cuánto debe y desde cuándo. Solo lo envías.' },
       hay('[data-guia=abono]') && { sel: '[data-guia=abono]', titulo: 'Cuando te pague', texto: 'Toca aquí, escribe cuánto te dio y cómo. Entra a la caja de hoy y baja su deuda.' },
-      puede('clientes') && hay('[data-guia=nuevo-cliente]') && { sel: '[data-guia=nuevo-cliente]', titulo: 'Un cliente nuevo', texto: 'Nombre y teléfono' + (x.D.dual ? ', y la cédula si te la pide para la factura' : '') + '. También lo puedes crear al cobrar.' },
+      puede('clientes') && hay('[data-guia=nuevo-cliente]') && { sel: '[data-guia=nuevo-cliente]', titulo: 'Un cliente nuevo', texto: 'Nombre, cédula o RIF y teléfono. También lo puedes crear al cobrar.' },
       { fin: true, titulo: '¡Listo!', texto: fiado ? 'Revisa aquí una vez por semana quién te debe. Orbe te avisa en Hoy cuando alguien se atrasa.' : 'Cada venta con cliente queda en su historial.' }
     ];
   },
@@ -79,17 +79,17 @@ const PASOS = {
     return [
       { sel: '.frase-viva', titulo: T.inv ? 'Cómo está tu inventario' : 'Tus servicios', texto: T.inv ? 'Esta frase te dice qué se está acabando. Si nada, cuánto tienes en estantes.' : 'Esta frase te dice cuántos servicios ofreces y cuál te piden más.' },
       T.inv && hay('[data-guia=pestanas]') && { sel: '[data-guia=pestanas]', titulo: 'Por reponer', texto: 'Toca “Por reponer” para ver solo lo que se está acabando, y anótalo en tu lista de compras.' },
-      { sel: '[data-guia=producto]', titulo: 'Cada ' + cosa, texto: T.inv ? (x.tel ? 'La barra muestra cuánto te queda: verde bien, amarillo poco, rojo agotado.' : 'En la tabla ves cuánto tienes, el mínimo y el estado. “Reponer” suma lo que llegó.') + ' Tócalo para cambiar precio o existencia.' : 'Con su precio y lo que dura. Tócalo para cambiarlo.' },
+      { sel: '[data-guia=producto]', titulo: 'Cada ' + cosa, texto: T.inv ? (x.tel ? 'La barra muestra cuánto te queda: verde bien, amarillo poco, rojo agotado. “Llegó” suma la mercancía que te llegó.' : 'En la tabla ves cuánto tienes, el mínimo y el estado. “Reponer” suma lo que llegó.') + ' Tócalo para cambiar precio o existencia.' : 'Con su precio y lo que dura. Tócalo para cambiarlo.' },
       T.inv && hay('.resumen-inv') && { sel: '.resumen-inv', titulo: 'Tu dinero en estantes', texto: 'Lo que tienes a precio de costo y cuánto ganas en promedio en cada venta.' },
       T.inv && herr.length && hay('[data-tour=escanear]') && { sel: '[data-tour=escanear]', titulo: 'Herramientas', texto: 'Aquí puedes ' + herr.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.' },
       puede('productos') && hay('[data-guia=agregar]') && { sel: '[data-guia=agregar]', titulo: 'Agregar', texto: 'Toca aquí para un ' + cosa + ' nuevo. Primero eliges qué es y después llenas lo esencial.' },
       { fin: true, titulo: '¡Listo!', texto: T.inv ? 'Cada venta baja la existencia sola. Orbe te avisa en Hoy cuando algo se acaba.' : 'Lo que agregues aquí aparece en Vender como un botón.' }
     ];
   },
-  gastos: () => [
+  gastos: x => [
     { sel: '.frase-viva', titulo: 'Tus gastos', texto: 'Esta frase te dice lo que vence pronto y cuánto llevas gastado este mes.' },
     { sel: '[data-guia=por-pagar]', titulo: 'Lo que debes pagar', texto: 'Alquiler, luz, proveedores… con su fecha. Orbe te avisa en Hoy cuando se acerca. Al pagarlo, toca “Pagado”.' },
-    { sel: '[data-guia=nuevo-gasto]', titulo: 'Anotar un gasto', texto: 'Toca “+ Gasto”: cuánto, en qué y cómo lo pagaste. Si fue en efectivo, sale de la caja. También desde el botón Orbe.' },
+    { sel: '[data-guia=nuevo-gasto]', titulo: 'Anotar un gasto', texto: 'Toca “+ Gasto”: cuánto, en qué y cómo lo pagaste. Si fue en efectivo, sale de la caja.' + (x.tel ? ' También desde el botón “+” de abajo.' : '') },
     hay('[data-guia=gastos-mes]') && !hay('[data-guia=gastos-mes] .vacio') && { sel: '[data-guia=gastos-mes]', titulo: 'En qué se va el dinero', texto: 'Tus gastos del mes por tipo, el más grande primero.' },
     { fin: true, titulo: '¡Listo!', texto: 'Anota cada gasto el día que pasa: así tu ganancia es la real.' }
   ],
@@ -137,7 +137,7 @@ const PASOS = {
   equipo: x => [
     { sel: '.frase-viva', titulo: 'Tu equipo', texto: 'Esta frase te dice quién va vendiendo más y si a alguien le falta el PIN.' },
     { sel: '[data-guia=personas]', titulo: 'Cada persona', texto: 'Tócala para cambiar su rol o su PIN. Con PIN, cada venta dice quién la hizo.' },
-    { sel: x.tel ? '[data-guia=roles]' : '[data-tour=equipo]', titulo: 'Qué puede hacer cada rol', texto: 'Toca un permiso para darlo o quitarlo. El dueño siempre puede todo.' },
+    { sel: x.tel ? '[data-guia=roles]' : '[data-tour=equipo]', titulo: 'Qué puede hacer cada rol', texto: 'Toca un permiso para darlo o quitarlo. Los de funciones apagadas salen en gris. El dueño siempre puede todo.' },
     { sel: '[data-guia=nuevo-perfil]', titulo: 'Agregar a alguien', texto: 'Su nombre, su rol y su PIN.' },
     { fin: true, titulo: '¡Listo!', texto: 'Dar un permiso delicado, como anular ventas, pide confirmación y queda en el registro.' }
   ],
