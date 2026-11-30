@@ -7,6 +7,7 @@ import { html, useState, useEffect, useRef } from './lib/preact-htm.js';
 import { useApp } from './ctx.js';
 import { GuiaVivo, usePortal } from './guia.js';
 import { empezarGuia } from './guias.js';
+import { Volver } from './ayuda.js';
 import { Icono, avisar } from './ui.js';
 import { listaProductos, guardarPerfil, leer, inicioDia } from './datos.js';
 const hayVentasHoy = () => { const d = inicioDia(Date.now()); return leer().ventas.some(v => v.t >= d); };
@@ -316,21 +317,22 @@ export function Tutoriales() {
   useEffect(() => { try { localStorage.setItem('orbe-tuts-vistos-' + x.yo.id, JSON.stringify(lista.map(t => t.id))); } catch (e) { /* sin espacio */ } }, [lista.length]);
   const esNuevo = t => visto.current && !visto.current.includes(t.id) && !h[t.id];
   const Fila = t => html`<button type="button" key=${t.id} class="opcion-menu toca" data-tut=${t.id} onClick=${() => empezarTutorial(t.id)}>
-    <span class="ic" style=${{ width: '36px', height: '36px', borderRadius: '11px', background: 'color-mix(in srgb, ' + COLOR[t.g] + ' 15%, transparent)', color: COLOR[t.g] }}><${Icono} n=${t.i} t=${17} g=${2.2} /></span>
+    <span class="ic" style=${x.tel ? { width: '36px', height: '36px', borderRadius: '11px', background: 'var(--fill)', color: 'var(--muted)' } : { width: '36px', height: '36px', borderRadius: '11px', background: 'color-mix(in srgb, ' + COLOR[t.g] + ' 15%, transparent)', color: COLOR[t.g] }}><${Icono} n=${t.i} t=${17} g=${2.2} /></span>
     <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>${t.t}${esNuevo(t) ? html` <span class="tut-nuevo">Nuevo</span>` : null}</b><span class="sub">${t.d}</span></span>
-    ${h[t.id] ? html`<span class="tut-hecho" aria-label="Hecho"><${Icono} n="check" t=${14} g=${2.6} /></span>` : html`<${Icono} n="sig" t=${16} c="var(--faint)" />`}</button>`;
+    ${h[t.id] ? html`<span class="tut-hecho" aria-label="Hecho"><${Icono} n="check" t=${14} g=${2.6} /></span>` : x.tel ? html`<span class="tut-empezar">Empezar</span>` : html`<${Icono} n="sig" t=${16} c="var(--faint)" />`}</button>`;
   return html`
-    ${x.tel && html`<div class="fila entra"><h1 class="titulo crece">Tutoriales</h1></div>`}
-    <section class="tarjeta fila entra tut-progreso" style="--i:1">
+    ${x.tel && html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Tutoriales</h1></div>`}
+    ${x.tel ? html`<section class="tut-prog2 entra" style="--i:1"><b>${n === lista.length ? '¡Los hiciste todos!' : n + ' de ' + lista.length + ' hechos'}</b><span class="tut-barra"><i style=${{ width: Math.max(4, Math.round(n / lista.length * 100)) + '%' }}></i></span>
+      <span class="sub">${sugerido && n < lista.length ? 'Te sugiero: “' + sugerido.t + '”. ' : ''}Práctica: no mueve dinero de verdad. Solo ves los de tus permisos.</span></section>` : html`<section class="tarjeta fila entra tut-progreso" style="--i:1">
       <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fill)" stroke-width="6" /><circle class="tut-anillo" cx="28" cy="28" r="22" fill="none" stroke="var(--in)" stroke-width="6" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C * (1 - n / lista.length)} transform="rotate(-90 28 28)" /><text x="28" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${n}/${lista.length}</text></svg>
       <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:16px">${n === lista.length ? '¡Los hiciste todos!' : n ? 'Llevas ' + n + ' de ' + lista.length : 'Aprende tocando'}</b>
         <span class="sub" style="line-height:1.4">${sugerido ? 'Te sugiero: “' + sugerido.t + '”. ' : 'Puedes repetir cualquiera. '}Cada uno se hace en tus pantallas, paso a paso.</span></span>
-    </section>
+    </section>`}
     ${rec && html`<button type="button" class="tut-estrella toca entra" style="--i:2" data-tut="recorrido" onClick=${() => empezarTutorial('recorrido')}>
       <span class="ic"><${Icono} n="sig" t=${18} g=${2.4} c="#fff" /></span>
       <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>Recorrido por la app</b><span>2 min · lo principal, tocando</span></span>
       ${h.recorrido ? html`<span class="tut-hecho claro"><${Icono} n="check" t=${14} g=${2.6} /></span>` : null}</button>`}
-    <div data-guia="tut-lista" class="pila" style="gap:14px">${grupos.map(g => { const de = lista.filter(t => t.g === g && t.id !== 'recorrido'); return de.length ? html`<div key=${g} class="pila entra" style="gap:6px"><span class="titulo-funciones">${g}</span><section class="tarjeta menu-lista">${de.map(Fila)}</section></div>` : null; })}</div>
+    <div data-guia="tut-lista" class="pila" style="gap:14px">${grupos.map(g => { const de = lista.filter(t => t.g === g && t.id !== 'recorrido'); return de.length ? html`<div key=${g} class="pila entra" style="gap:6px"><span class=${x.tel ? 'tasa-grupo' : 'titulo-funciones'}>${g}</span><section class="tarjeta menu-lista">${de.map(Fila)}</section></div>` : null; })}</div>
     <p class="sub" style="text-align:center;line-height:1.45;padding:2px 12px 8px">Ves los tutoriales de lo que tu perfil puede hacer${x.yo.rol !== 'dueno' ? '. Si te dan más permisos, aparecen más' : ''}.</p>`;
 }
 

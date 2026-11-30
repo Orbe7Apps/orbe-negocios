@@ -175,8 +175,7 @@ export function Mas() {
   if (!tel) return html`<${Ajustes} />`;
   const t = k && temas.find(x => x.k === k && !x.solo);
   if (t) return html`
-    <button type="button" class="volver toca entra" onClick=${() => setK('')}><${Icono} n="atras" t=${18} />Más</button>
-    <div class="fila entra" style="gap:12px"><span class=${'ic ' + t.c}><${Icono} n=${t.i} t=${18} g=${2.2} /></span><h1 class="titulo crece">${t.n}</h1></div>
+    <div class="fila entra cab-tel" style="gap:10px"><button type="button" class="volver volver-tel toca" aria-label="Volver a Más" onClick=${() => setK('')}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece">${t.n}</h1></div>
     <section class="tarjeta entra" style="--i:1">${t.cuerpo()}</section>`;
   return html`
     <div class="fila entra"><h1 class="titulo crece">Más</h1><${BotonAyuda} k="mas" /></div>

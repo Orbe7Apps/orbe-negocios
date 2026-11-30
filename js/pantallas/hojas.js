@@ -967,15 +967,14 @@ function Negocio({ d, cerrar }) {
   };
   return html`<${Hoja} titulo=${n.escala === 'empresa' ? 'Datos de la empresa' : 'Datos del negocio'} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
-      <div class="logo-grande">
-        <label class="toca" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${72} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
-        <span class="crece" style="display:flex;flex-direction:column;gap:8px;min-width:0">
-          <span class="sub" style="line-height:1.4">${f.logo ? 'Sale arriba en la app y en tus recibos.' : 'Sale arriba en la app y en tus recibos.'}</span>
-          <span class="chips"><label class="btn2 chico acento toca" style="cursor:pointer"><${Icono} n="subir" t=${14} />${f.logo ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>${f.logo && html`<button type="button" class="btn2 chico toca" onClick=${() => pon({ logo: '' })}>Quitar</button>`}</span>
-        </span>
+      <div class="logo-grande fila" style="gap:14px">
+        <label class="toca" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${64} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
+        <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">Logo del negocio</b><span class="sub" style="line-height:1.4">Sale en Hoy, recibos y PDF</span>
+          ${f.logo && html`<button type="button" class="enlace-tasa toca" style="align-self:flex-start;font-size:13px;color:var(--out-text, var(--out))" onClick=${() => pon({ logo: '' })}>Quitar</button>`}</span>
+        <label class="btn2 chico suave-acc toca" style="cursor:pointer;flex:none"><${Icono} n="camara" t=${15} />${f.logo ? 'Cambiar' : 'Subir'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
       </div>
       <label class="campo"><span>Nombre</span><input type="text" value=${f.nombre} autocomplete="organization" onInput=${e => pon({ nombre: e.target.value })} /></label>
-      <div class="rejilla-2" style="gap:10px">
+      <div class="rejilla-2 una-tel" style="gap:10px">
         <label class="campo"><span>Teléfono (opcional)</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-000-0000" autocomplete="tel" onInput=${e => pon({ tel: e.target.value })} /></label>
         <label class="campo"><span>Correo del dueño (para avisos)</span><input type="email" inputmode="email" value=${f.correo} placeholder="tu@correo.com" autocomplete="email" onInput=${e => pon({ correo: e.target.value })} /></label>
         <label class="campo"><span>Dirección (opcional)</span><input type="text" value=${f.dir} placeholder="Av. Bolívar 12" autocomplete="street-address" onInput=${e => pon({ dir: e.target.value })} /></label>

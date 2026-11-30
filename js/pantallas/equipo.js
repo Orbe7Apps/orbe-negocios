@@ -2,7 +2,7 @@
 // Solo lo ven las cuentas principales (permiso “equipo”). El dueño siempre puede todo.
 import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { BotonAyuda } from '../ayuda.js';
+import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { cambiarPermiso, resumen, inicioDia } from '../datos.js';
 import { useNube, limitePerfiles, perfilesActivos } from '../nube.js';
@@ -42,7 +42,7 @@ export function Equipo() {
   const FraseEquipo = html`<${Frase}>${activos.length <= 1 ? 'Por ahora trabajas sin equipo. Agrega a quien te ayuda y elige qué puede hacer.'
     : html`Son <b>${activos.length} personas</b>.${lider && puede('ganancias') ? html` Hoy va vendiendo más <b>${lider.n.split(' ')[0]}</b>: <b class="v num">${D.m(r.porPersona[lider.id])}</b>.` : ''}${sinPin.length ? html` <b class="a">${sinPin.length === 1 ? sinPin[0].n.split(' ')[0] + ' no tiene PIN' : sinPin.length + ' no tienen PIN'}</b>: pónselo para saber quién hizo cada venta.` : ''}`}</${Frase}>`;
   const Personas = html`<section class="tarjeta entra" data-guia="personas" style="padding-bottom:6px">
-    <div class="tarjeta-tit">${(n => n + ' de ' + limitePerfiles(S.negocio, N.plan) + ' perfiles')(perfilesActivos(S))}<button type="button" class="btn2 chico lleno toca" data-guia="nuevo-perfil" onClick=${() => abrir('perfil', {})}>+ Perfil</button></div>
+    ${!tel && html`<div class="tarjeta-tit">${(n => n + ' de ' + limitePerfiles(S.negocio, N.plan) + ' perfiles')(perfilesActivos(S))}<button type="button" class="btn2 chico lleno toca" data-guia="nuevo-perfil" onClick=${() => abrir('perfil', {})}>+ Perfil</button></div>`}
     <div class="lista">${S.perfiles.map((p, i) => p.borrado ? null : (() => { const rr = rolDe(S, p), puedo = p.id === yo.id || puedeEditarRol(yo, p.rol); return html`
       <button type="button" key=${p.id} class="item toca entra" style=${{ '--i': i, color: 'var(--ink)', opacity: p.inactivo ? 0.5 : 1, cursor: puedo ? 'pointer' : 'default' }} onClick=${() => puedo ? abrir('perfil', { pid: p.id }) : avisar('Solo el dueño puede cambiar este perfil')}>
         <span class=${'logo redondo ' + TONOS[i % 5]} style="width:40px;height:40px;font-size:14px">${iniciales(p.n)}</span>
@@ -81,6 +81,6 @@ export function Equipo() {
     ${puedeBorrar(rolActual) && html`<button type="button" class="btn2 chico rojo toca" style="display:flex;margin:10px auto 0" onClick=${() => abrir('rolBorrar', { rid: rolActual.id })}>Borrar el rol ${rolActual.n}</button>`}
   </section>` : null;
 
-  if (tel) return html`<div class="fila entra"><h1 class="titulo crece">Equipo</h1><${BotonAyuda} /></div>${FraseEquipo}${Personas}${Ventas}${PorRol}`;
+  if (tel) return html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Equipo</h1><button type="button" class="btn-cab toca" data-guia="nuevo-perfil" onClick=${() => abrir('perfil', {})}><${Icono} n="mas1" t=${16} g=${2.4} />Perfil</button><${BotonAyuda} /></div>${FraseEquipo}<span class="sub" style="margin:0 4px -4px">${(n => n + ' de ' + limitePerfiles(S.negocio, N.plan) + ' perfiles de tu plan')(perfilesActivos(S))}</span>${Personas}${Ventas}${PorRol}`;
   return html`${FraseEquipo}<div class="dos-uno" style="align-items:start">${Matriz}<div class="pila">${Personas}${Ventas}</div></div>`;
 }

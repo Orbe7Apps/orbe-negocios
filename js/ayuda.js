@@ -138,6 +138,15 @@ export const GUIAS = [
 ];
 
 // Botón “?” que abre la ayuda de esta pantalla (o de la que se pase en k).
+// Flecha para volver a “Más” en el celular, en las pantallas que no están en la barra de abajo.
+export function Volver() {
+  const app = useApp();
+  if (!app || !app.tel) return null;
+  const cuarta = app.ver('agenda') && (['citas', 'indep'].includes(app.T.id) || !app.T.inv) ? 'agenda' : 'inventario';
+  if (['hoy', 'vender', 'mas', cuarta, cuarta === 'inventario' ? 'servicios' : ''].includes(app.sec)) return null;
+  return html`<button type="button" class="volver-tel toca" aria-label="Volver a Más" onClick=${() => app.ir('mas')}><${Icono} n="atras" t=${20} /></button>`;
+}
+
 export function BotonAyuda({ k, chico }) {
   const app = useApp();
   const clave = k || (app && app.sec);

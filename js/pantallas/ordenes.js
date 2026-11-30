@@ -2,7 +2,7 @@
 // se cobran con anticipo y saldo, y se mandan en PDF por WhatsApp o se imprimen.
 import { html, useState, useEffect, useRef } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { BotonAyuda } from '../ayuda.js';
+import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { Escena } from './empezar.js';
 import { ESTADOS_ORDEN, numeroOrden, anticipoDe, ordenAbierta, ordenAtrasada, nuevaOrden, editarOrden, estadoOrden, notaOrden, avisadoOrden, anticipoOrden, entregarOrden, cancelarOrden, listaProductos, listaClientes, nuevoCliente, vender } from '../datos.js';
@@ -38,6 +38,15 @@ function TarjetaOrden({ o, i, compacta, arrastrable, tablero }) {
   const { S, D, abrir } = useApp();
   const { total, saldo } = useOrden();
   const e = estadoDe(o.estado), tarde = ordenAtrasada(o), ant = anticipoDe(o.id), resp = (S.perfiles.find(p => p.id === o.resp) || {}).n;
+  // Celular: como en la maqueta (número, estado y total arriba; abono y lo que debe; avance en tramos).
+  if (!tablero && !compacta) { const paso = o.estado === 'cancelada' ? 0 : ESTADOS_ORDEN.findIndex(x => x.k === o.estado) + 1;
+    return html`<button type="button" class=${'orden-tarjeta o2 toca entra' + (tarde ? ' tarde' : '') + (o.estado === 'entregada' || o.estado === 'cancelada' ? ' cerrada' : '')} style=${{ '--i': i || 0 }} onClick=${() => abrir('orden', { oid: o.id })}>
+      <span class="fila" style="gap:6px"><b class="num o2-num">${numeroOrden(o)}</b>${tarde && html`<span class="pildora t-ros chica">${atrasoTxt(o)}</span>`}<span class=${'pildora chica ' + e.tono}>${o.estado === 'lista' && o.avisado ? 'Lista · avisado' : o.estado === 'cancelada' ? 'Cancelada' : e.n}</span><span class="crece"></span><b class="num o2-tot">${D.m(total(o))}</b></span>
+      <b class="orden-que">${o.que}</b>
+      <span class="sub corta">${nombreCli(S, o)} · entrega ${cuando(o.entrega)}${resp ? ' · ' + resp.split(' ')[0] : ''}</span>
+      ${o.estado !== 'cancelada' && html`<span class="fila sub num" style="gap:6px"><span class="crece">${ant > 0 ? 'Abonó ' + D.m(ant) : 'Sin anticipo'}</span>${o.estado === 'entregada' ? html`<span class="pildora t-ver chica">Cobrada</span>` : saldo(o) > 0 ? html`<b class="o2-debe">Debe ${D.m(saldo(o))}</b>` : html`<b class="in">Pagada</b>`}</span>`}
+      ${o.estado !== 'cancelada' && html`<span class="o2-pasos">${ESTADOS_ORDEN.map((x, j) => html`<i key=${x.k} class=${j < paso ? 'on' : ''} style=${j < paso ? { background: e.c } : null}></i>`)}</span>`}
+    </button>`; }
   return html`<button type="button" class=${'orden-tarjeta toca entra' + (tarde ? ' tarde' : '') + (o.estado === 'entregada' || o.estado === 'cancelada' ? ' cerrada' : '')} style=${{ '--i': i || 0 }}
     draggable=${arrastrable ? 'true' : 'false'} onDragStart=${ev => { ev.dataTransfer.setData('text/plain', o.id); ev.dataTransfer.effectAllowed = 'move'; }}
     onClick=${() => abrir('orden', { oid: o.id })}>
@@ -77,7 +86,7 @@ export function Ordenes() {
   const filtrada = orden(buscadas.filter(o => filtro === 'abiertas' ? ordenAbierta(o) : filtro === 'atrasadas' ? ordenAtrasada(o, ahora) : o.estado === filtro));
   const Cifras = html`<div class="rejilla-2" style="gap:10px">
     <div class="tarjeta cifra entra"><span class="sub">Abiertas</span><span class="v num" style="font-size:22px">${abiertas.length}</span><span class=${'sub' + (atrasadas.length ? ' out' : ' faint')}>${atrasadas.length ? atrasadas.length + (atrasadas.length === 1 ? ' atrasada' : ' atrasadas') : 'ninguna atrasada'}</span></div>
-    <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Por cobrar</span><span class="v num" style="font-size:22px">${D.m(porCobrar)}</span><span class="sub faint">${anticipos > 0 ? 'anticipos ' + D.m(anticipos) : 'sin anticipos'}</span></div>
+    <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Por cobrar</span><span class=${'v num' + (porCobrar > 0 ? ' amber' : '')} style="font-size:22px">${D.m(porCobrar)}</span><span class="sub faint">${anticipos > 0 ? 'anticipos ' + D.m(anticipos) : 'sin anticipos'}</span></div>
   </div>`;
   const Buscador = html`<label class="buscador entra" style=${{ width: '100%', background: 'var(--surface)', maxWidth: tel ? 'none' : '380px' }}><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Buscar por cliente, número o equipo" aria-label="Buscar órdenes" /></label>`;
   const Vacio = html`<div class="tarjeta pila entra" style="align-items:center;text-align:center;padding:26px 18px">
@@ -94,7 +103,7 @@ export function Ordenes() {
     : abiertas.length ? html`Tienes <b>${abiertas.length} ${abiertas.length === 1 ? 'orden abierta' : 'órdenes abiertas'}</b>${listas.length ? html`; <b class="v">${listas.length} ${listas.length === 1 ? 'está lista' : 'están listas'}</b> para entregar` : ''}.${porCobrar > 0 ? html` Falta cobrar <b class="num">${D.m(porCobrar)}</b>.` : ''}`
     : 'No hay órdenes abiertas. Todo entregado.'}</${Frase}>`;
   if (tel) return html`
-    <div class="fila entra"><h1 class="titulo crece">Órdenes</h1><${BotonAyuda} />${pp && html`<button type="button" class="btn2 chico lleno toca" data-tour="nueva-orden" onClick=${nueva}>+ Nueva orden</button>`}</div>
+    <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Órdenes</h1>${pp && html`<button type="button" class="btn-cab toca" data-tour="nueva-orden" onClick=${nueva}><${Icono} n="mas1" t=${16} g=${2.4} />Orden</button>`}<${BotonAyuda} /></div>
     ${S.ordenes.length > 0 && html`${FraseOrdenes}${Cifras}${Buscador}
     <div data-guia="filtros"><${Chips} opciones=${opciones} valor=${filtro} onCambio=${setFiltro} desliza chico /></div>`}
     <div class="pila" data-tour="ordenes">${filtrada.length ? filtrada.map((o, i) => html`<${TarjetaOrden} key=${o.id} o=${o} i=${i} />`) : Vacio}</div>`;

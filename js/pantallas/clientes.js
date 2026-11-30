@@ -1,7 +1,7 @@
 // Clientes: quién te debe, recordatorios por WhatsApp, abonos e historial.
 import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { BotonAyuda } from '../ayuda.js';
+import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { deudores } from '../datos.js';
 import { BarrasH, Monto, color } from '../graficos.js';
@@ -63,9 +63,9 @@ export function Clientes() {
     ? html`${deben.length === 1 ? '1 cliente te debe' : deben.length + ' clientes te deben'} <b class="a num">${D.m(tot)}</b>.${masViejo && viejo(masViejo) ? html` <b>${masViejo.n.split(' ')[0]}</b> ya lleva <b class="r">${diasDe(masViejo)} días</b>.` : ' Nadie lleva más de 15 días.'}`
     : html`Tienes <b>${todos.length} ${todos.length === 1 ? 'cliente' : 'clientes'}</b>${mesCompran ? html`; ${mesCompran} ${mesCompran === 1 ? 'compró' : 'compraron'} este mes` : ''}.${fiado ? ' Nadie te debe.' : ''}`}</${Frase}>`;
   const Ninguno = html`<${Vacio} i="personas" e="clientes" t="Todavía no tienes clientes" s=${'Anótalos aquí o al cobrar, con su teléfono para mandarles el recibo' + (fiado ? ', recordarles lo que deben' : '') + ' y avisarles por WhatsApp.'}>${pc && html`<button type="button" class="btn2 lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</${Vacio}>`;
-  if (!todos.length) return html`${tel ? html`<div class="fila entra"><h1 class="titulo crece">Clientes</h1><${BotonAyuda} /></div>` : null}${Ninguno}`;
+  if (!todos.length) return html`${tel ? html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Clientes</h1><${BotonAyuda} /></div>` : null}${Ninguno}`;
   if (tel) return html`
-    <div class="fila entra"><h1 class="titulo crece">Clientes</h1><${BotonAyuda} />${pc && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
+    <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Clientes</h1><${BotonAyuda} />${pc && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
     ${!fiado && FraseClientes}
     ${fiado && Resumen}
     ${opciones.length > 1 && html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />`}
