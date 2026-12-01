@@ -1,7 +1,7 @@
 // Gastos del mes y cuentas por pagar. En el teléfono vive dentro de “Más”.
 import { html } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { BotonAyuda } from '../ayuda.js';
+import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { porPagar, gastosEntre, pagarGasto, inicioDia } from '../datos.js';
 import { Reparto, Monto, color } from '../graficos.js';
@@ -26,8 +26,12 @@ export function BloqueGastos({ compacto }) {
   const pagar = g => { pagarGasto(g.id); avisar('Pagado: ' + g.n); };
 
   const PorPagar = html`<section class="tarjeta entra" data-guia="por-pagar" style="padding-bottom:6px">
-    <div class="tarjeta-tit">Por pagar<b class="num amber" style="font-size:14px">${D.m(pp.reduce((a, g) => a + g.v, 0))}</b></div>
-    <div class="lista">${pp.length ? pp.map((g, i) => { const d = Math.round((inicioDia(g.vence) - inicioDia(Date.now())) / 86400000); return html`<div class="item entra" key=${g.id} style=${{ '--i': i }}>
+    <div class="tarjeta-tit">Por pagar${!tel && html`<b class="num amber" style="font-size:14px">${D.m(pp.reduce((a, g) => a + g.v, 0))}</b>`}</div>
+    <div class="lista">${pp.length ? pp.map((g, i) => { const d = Math.round((inicioDia(g.vence) - inicioDia(Date.now())) / 86400000); if (tel) return html`<div class="item pp2 entra" key=${g.id} style=${{ '--i': i }}>
+      <span class="pp2-ic"><${Icono} n="reloj" t=${16} /></span>
+      <button type="button" class="crece toca pp2-txt" aria-label=${'Editar ' + g.n} onClick=${() => abrir('gasto', { gid: g.id })}><b>${g.n}</b><span class=${'pp2-vence' + (d <= 1 ? ' pronto' : '')}>${venceTxt(g.vence)}</span></button>
+      <span class="pp2-der"><b class="num">${D.m(g.v)}</b><button type="button" class="pp2-pagar toca" aria-label=${'Marcar pagado: ' + g.n} onClick=${() => pagar(g)}>Pagar</button></span>
+    </div>`; return html`<div class="item entra" key=${g.id} style=${{ '--i': i }}>
       <button type="button" class="crece toca" style="display:flex;flex-direction:column;gap:2px;border:0;background:none;padding:0;text-align:left;color:var(--ink);min-width:0" aria-label=${'Editar ' + g.n} onClick=${() => abrir('gasto', { gid: g.id })}><b style="font-size:14px;font-weight:600">${g.n}</b><span class="sub" style=${{ color: d <= 1 ? 'var(--out)' : 'var(--amber)' }}>${venceTxt(g.vence)}</span></button>
       <b class="num" style="font-size:14px">${D.m(g.v)}</b>
       <button type="button" class="btn2 chico verde toca" onClick=${() => pagar(g)}>Pagado</button>
@@ -40,9 +44,9 @@ export function BloqueGastos({ compacto }) {
   </section>`;
 
   const Recientes = html`<section class="tarjeta entra" style="--i:2;padding-bottom:6px">
-    <div class="tarjeta-tit">Gastos recientes<button type="button" class="btn2 chico rojo toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}>+ Gasto</button></div>
+    <div class="tarjeta-tit">Gastos recientes${!tel && html`<button type="button" class="btn2 chico rojo toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}>+ Gasto</button>`}</div>
     <div class="lista">${!recientes.length ? html`<p class="vacio" style="padding:12px 0">Todavía no anotas gastos.</p>` : null}${recientes.slice(0, compacto ? 4 : 12).map((g, i) => html`<button type="button" class="item toca entra" key=${g.id} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${() => abrir('gasto', { gid: g.id })}>
-      <span class="simb-c" style=${{ '--c': COLOR_CAT[g.cat] || 'var(--c4)', width: '32px', height: '32px' }}><${Icono} n=${simbolo(g.cat)} t=${16} /></span>
+      <span class=${tel ? 'pp2-ic' : 'simb-c'} style=${tel ? null : { '--c': COLOR_CAT[g.cat] || 'var(--c4)', width: '32px', height: '32px' }}><${Icono} n=${simbolo(g.cat)} t=${16} /></span>
       <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="corta" style="font-size:14px">${g.n}</span><span class="sub faint corta">${fechaCorta(g.t)} · ${g.cat} · ${g.m}</span></span>
       <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><b class="num out" style="font-size:14px">−${D.m(g.v)}</b>${g.otra ? html`<span class="sub faint num">${bsDe(g)}</span>` : null}</span>
     </button>`)}</div>
@@ -61,7 +65,7 @@ export function Gastos() {
   // La frase: lo que vence pronto primero; luego cuánto va del mes.
   const prox = pp[0], dProx = prox ? Math.round((inicioDia(prox.vence) - inicioDia(Date.now())) / 86400000) : 99;
   const FraseGastos = html`<${Frase}>${prox && dProx <= 3 ? html`<b class=${dProx <= 1 ? 'r' : 'a'}>${prox.n}</b> ${venceTxt(prox.vence).toLowerCase()}: <b class="num">${D.m(prox.v)}</b>. ` : ''}${gm.length ? html`Este mes llevas <b class="r num">${D.m(tot)}</b> en ${gm.length} ${gm.length === 1 ? 'gasto' : 'gastos'}.` : 'Este mes todavía no anotas gastos.'}${!pp.length ? ' No debes nada a nadie.' : ''}</${Frase}>`;
-  if (tel) return html`<div class="fila entra"><h1 class="titulo crece">Gastos</h1><${BotonAyuda} /></div>
+  if (tel) return html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Gastos</h1><button type="button" class="btn-cab toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}><${Icono} n="mas1" t=${16} g=${2.4} />Gasto</button><${BotonAyuda} /></div>
     ${FraseGastos}
     <div class="rejilla-2">${cifras.slice(0, 2).map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} v=${k[1]} f=${D.m} clase=${'v num ' + (i ? 'amber' : 'out')} /><span class="sub faint">${k[2]}</span></div>`)}</div>
     ${b.PorPagar}${b.Recientes}${b.Mes}`;

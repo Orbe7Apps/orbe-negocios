@@ -967,15 +967,14 @@ function Negocio({ d, cerrar }) {
   };
   return html`<${Hoja} titulo=${n.escala === 'empresa' ? 'Datos de la empresa' : 'Datos del negocio'} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
-      <div class="logo-grande">
-        <label class="toca" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${72} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
-        <span class="crece" style="display:flex;flex-direction:column;gap:8px;min-width:0">
-          <span class="sub" style="line-height:1.4">${f.logo ? 'Sale arriba en la app y en tus recibos.' : 'Sale arriba en la app y en tus recibos.'}</span>
-          <span class="chips"><label class="btn2 chico acento toca" style="cursor:pointer"><${Icono} n="subir" t=${14} />${f.logo ? 'Cambiar logo' : 'Subir logo'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>${f.logo && html`<button type="button" class="btn2 chico toca" onClick=${() => pon({ logo: '' })}>Quitar</button>`}</span>
-        </span>
+      <div class="logo-grande fila" style="gap:14px">
+        <label class="toca" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${64} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
+        <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">Logo del negocio</b><span class="sub" style="line-height:1.4">Sale en Hoy, recibos y PDF</span>
+          ${f.logo && html`<button type="button" class="enlace-tasa toca" style="align-self:flex-start;font-size:13px;color:var(--out-text, var(--out))" onClick=${() => pon({ logo: '' })}>Quitar</button>`}</span>
+        <label class="btn2 chico suave-acc toca" style="cursor:pointer;flex:none"><${Icono} n="camara" t=${15} />${f.logo ? 'Cambiar' : 'Subir'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
       </div>
       <label class="campo"><span>Nombre</span><input type="text" value=${f.nombre} autocomplete="organization" onInput=${e => pon({ nombre: e.target.value })} /></label>
-      <div class="rejilla-2" style="gap:10px">
+      <div class="rejilla-2 una-tel" style="gap:10px">
         <label class="campo"><span>Teléfono (opcional)</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-000-0000" autocomplete="tel" onInput=${e => pon({ tel: e.target.value })} /></label>
         <label class="campo"><span>Correo del dueño (para avisos)</span><input type="email" inputmode="email" value=${f.correo} placeholder="tu@correo.com" autocomplete="email" onInput=${e => pon({ correo: e.target.value })} /></label>
         <label class="campo"><span>Dirección (opcional)</span><input type="text" value=${f.dir} placeholder="Av. Bolívar 12" autocomplete="street-address" onInput=${e => pon({ dir: e.target.value })} /></label>
@@ -1070,15 +1069,18 @@ function Tasa({ d, cerrar }) {
     <div class="pago-monto crece" style="min-height:48px"><span class="pago-moneda" style="display:grid;place-items:center">${mon.trim()}</span><input class="num" type="text" inputmode="decimal" autocomplete="off" placeholder=${valorDe(k) ? nf.format(valorDe(k)) : 'Escribe la tasa'} value=${k === 'principal' ? valor : k === 'euro' ? euro : otras[k]} aria-label=${'Tasa ' + nomTasa(k)} onInput=${e => { ponDe(k, e.target.value); if (k === 'principal' && conFuente) setModo('manual'); }} /></div>
     ${auto && html`<button type="button" class=${'btn2 chico toca' + (leyendo === k ? ' apagado' : '')} style="min-height:48px" aria-label=${'Leer de internet la tasa ' + nomTasa(k)} onClick=${() => { if (k === 'principal') setModo('auto'); leerYa(k); }}><${Icono} n="refrescar" t=${14} />${leyendo === k ? 'Leyendo…' : 'Leer'}</button>`}
   </div>`;
-  const Tarjeta = k => { const v = valorDe(k), q = quienes(k).filter(m => k !== 'principal' || enOtra.includes(m)), est = estadoDe(k);
-    // “Tus precios”: en la tarjeta de la tasa con que salen todos los Bs (la propia si la hay; la BCV queda solo como dato).
-    const k2 = segunda(), enPrecios = k === 'principal' ? !k2 : k === k2;
-    const para = [enPrecios ? 'Tus precios' : k === 'principal' && k2 && !q.length ? 'Solo como dato' : ''].concat(q.length ? [lista(q)] : k === 'euro' && S.negocio.euro ? ['Cobrar en euros'] : []).filter(Boolean).join(' y ');
-    return html`<button type="button" key=${k} class=${'tasa-uso-t toca' + (aMano === k ? ' on' : '')} disabled=${!editar} aria-label=${nomTasa(k) + ': ' + (v ? mon + nf.format(v) : 'sin tasa') + (editar ? '. Tocar para escribirla a mano' : '')} onClick=${() => setAMano(aMano === k ? '' : k)}>
-      <span class="n">${nomTasa(k)}${editar && html` <${Icono} n="lapiz" t=${11} />`}</span>
+  // Tarjeta de una tasa: la de tus precios va grande y morada; las demás, blancas y más chicas.
+  const Tarjeta = (k, grande) => { const v = valorDe(k), q = quienes(k).filter(m => k !== 'principal' || enOtra.includes(m)), est = estadoDe(k);
+    const k2 = segunda(), soloDato = k === 'principal' && k2;
+    const nom = grande ? 'Tus precios' : soloDato ? nomTasa(k) + ' · solo como dato' : nomTasa(k);
+    const det = grande ? [k2 ? 'Tasa ' + nomTasa(k).toLowerCase() : nomTasa(k), q.length ? 'la usan ' + lista(q) : ''].filter(Boolean).join(' · ')
+      : [est[0], soloDato ? 'no se usa en tus precios' : q.length ? 'la usan ' + lista(q) : k === 'euro' && S.negocio.euro ? 'cobrar en euros' : ''].filter(Boolean).join(' · ');
+    return html`<button type="button" key=${k} class=${'tasa-uso-t toca' + (grande ? ' grande' : '') + (aMano === k ? ' on' : '')} disabled=${!editar} aria-label=${nomTasa(k) + ': ' + (v ? mon + nf.format(v) : 'sin tasa') + (editar ? '. Tocar para escribirla a mano' : '')} onClick=${() => setAMano(aMano === k ? '' : k)}>
+      <span class="crece pila" style="gap:2px;min-width:0"><span class="n">${nom}</span>
       <b class="num">${v ? mon + nf.format(v) : '—'}</b>
-      ${est[0] && html`<span class=${'e ' + est[1]}>${est[1] === 'ok' ? '● ' : ''}${est[0]}${k === 'principal' && Math.abs(cambio) >= 0.05 ? ' · ' + (cambio > 0 ? '▲ ' : '▼ ') + Math.abs(cambio).toFixed(1).replace('.', ',') + ' %' : ''}</span>`}
-      ${para && html`<span class="para">${para}</span>`}
+      ${grande && est[1] === 'av' && html`<span class="e av">${est[0]}${k === 'principal' && Math.abs(cambio) >= 0.05 ? ' · ' + (cambio > 0 ? '▲ ' : '▼ ') + Math.abs(cambio).toFixed(1).replace('.', ',') + ' %' : ''}</span>`}
+      ${det && html`<span class="para">${det}</span>`}</span>
+      ${editar && html`<${Icono} n="lapiz" t=${grande ? 20 : 16} c=${grande ? 'var(--accent-text)' : 'var(--muted)'} />`}
     </button>`; };
   // Fichas de cada forma: BCV $ / BCV € / Otra (y, con Otra, cuál y su número).
   const elegir = (m, k) => {
@@ -1089,9 +1091,9 @@ function Tasa({ d, cerrar }) {
   const Forma = m => { const k = deForma(m), esOtra = k !== 'principal' && k !== 'euro', v = valorDe(k);
     if (!editar) return html`<div class="fila tasa-forma" key=${m} style="gap:10px;min-height:40px"><span class="simb"><${Icono} n=${simbolo(m)} t=${13} g=${2.2} /></span><b class="crece" style="font-size:15px">${m}</b><span class="sub num">${nomTasa(k)} · ${v ? mon + nf.format(v) : '—'}</span></div>`;
     return html`<div class="pila tasa-forma" key=${m} style="gap:8px">
-      <div class="fila" style="gap:10px"><span class="simb"><${Icono} n=${simbolo(m)} t=${13} g=${2.2} /></span><b class="crece" style="font-size:15px">${m}</b><span class="sub num">${v ? (ve ? '$1 = ' : '1 US$ = ') + mon + nf.format(v) : ''}</span></div>
-      <div class="fichas-tasa">${[['principal', ve ? 'BCV $' : 'Principal']].concat(conEuroTasa ? [['euro', ve ? 'BCV €' : 'Euro']] : [], extras.length ? [['otra', 'Otra']] : []).map(([o, n]) => { const on = o === 'otra' ? esOtra : k === o;
-        return html`<button type="button" key=${o} class=${'chip toca' + (on ? ' on' : '')} aria-pressed=${on ? 'true' : 'false'} aria-label=${n + ' para ' + m} onClick=${() => elegir(m, o === 'otra' ? (esOtra ? k : extras[0].k) : o)}>${n}</button>`; })}</div>
+      <div class="fila" style="gap:10px"><span class="crece pila" style="gap:1px;min-width:0"><b style="font-size:15px">${m}</b><span class="sub num" style="font-size:12px">${v ? (ve ? '$1 = ' : '1 US$ = ') + mon + nf.format(v) : ''}</span></span>
+      <div class="fichas-tasa segmento">${[['principal', ve ? 'BCV $' : 'Principal']].concat(conEuroTasa ? [['euro', ve ? 'BCV €' : 'Euro']] : [], extras.length ? [['otra', 'Otra']] : []).map(([o, n]) => { const on = o === 'otra' ? esOtra : k === o;
+        return html`<button type="button" key=${o} class=${'toca' + (on ? ' on' : '')} aria-pressed=${on ? 'true' : 'false'} aria-label=${n + ' para ' + m} onClick=${() => elegir(m, o === 'otra' ? (esOtra ? k : extras[0].k) : o)}>${n}</button>`; })}</div></div>
       ${esOtra && html`<div class="tasa-otra entra">
         <${Chips} opciones=${extras.map(x => ({ v: x.k, n: nomTasa(x.k) }))} valor=${k} onCambio=${v2 => elegir(m, v2)} chico />
         ${CampoTasa(k, (extras.find(x => x.k === k) || {}).auto)}
@@ -1101,26 +1103,28 @@ function Tasa({ d, cerrar }) {
   // Segunda tasa: la que más usan las formas en Bs, si no es la BCV.
   function segunda() { const c = {}; enOtra.forEach(m => { const k = deForma(m); if (k !== 'principal') c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; }
   const k2 = segunda();
-  return html`<${Hoja} titulo=${'Tasas'} onCerrar=${() => { cerrar(); if (d.volver) setTimeout(() => abrir('cobrar', d.volver), 0); }} contenido=${c => ({
+  const kP = k2 || 'principal', vP = valorDe(kP);
+  // “Usar una tasa propia”: atajo para que todas las formas en Bs cobren con la propia (lo mismo que elegir Otra → Propia en cada una).
+  const conPropia = !!extras.find(x => x.k === 'propia') && enOtra.length > 0;
+  const usarPropia = on => {
+    const n = Object.assign({}, porPago); enOtra.forEach(m => { n[m] = on ? 'propia' : undefined; }); setPorPago(n);
+    setAMano(on ? 'propia' : '');
+  };
+  return html`<${Hoja} titulo=${'Tasas de hoy'} onCerrar=${() => { cerrar(); if (d.volver) setTimeout(() => abrir('cobrar', d.volver), 0); }} contenido=${c => ({
     cuerpo: html`
+      ${enOtra.length > 0 && html`<p class="sub" style="margin:0;line-height:1.45">Tus precios en ${ve ? 'bolívares' : P.cur} salen con una sola tasa.${vP ? html` <span class="num">$10 = ${mon + nf.format(10 * vP)}</span>.` : ''}</p>`}
       <div class="tasa-uso" data-guia="tasas-uso">
-        <span class="sub">${enUso.length === 1 ? 'Hoy cobras con esta tasa' : 'Hoy cobras con estas ' + enUso.length + ' tasas'}</span>
-        <div class="tasa-uso-lista">${enUso.map(Tarjeta)}</div>
-        ${editar && aMano && enUso.includes(aMano) && html`<div class="pila" style="gap:6px">${CampoTasa(aMano, false)}
+        ${Tarjeta(kP, true)}
+        ${enUso.filter(k => k !== kP).map(k => Tarjeta(k))}
+        ${editar && aMano && (enUso.includes(aMano) || aMano === kP) && html`<div class="pila" style="gap:6px">${CampoTasa(aMano, false)}
           ${aMano === 'principal' && conFuente && modo === 'manual' && html`<button type="button" class="btn2 chico toca entra" style="align-self:center" onClick=${() => { setModo('auto'); leerYa('principal'); }}>Volver a la tasa automática</button>`}</div>`}
-        ${editar && conFuente && html`<button type="button" class=${'btn2 lleno toca' + (leyendo ? ' apagado' : '')} onClick=${() => { setModo('auto'); leerTodas(); }}><${Icono} n="refrescar" t=${15} />${leyendo === 'todas' ? 'Leyendo…' : 'Actualizar de internet'}</button>`}
       </div>
       ${!editar && html`<div class="tarjeta fila" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="candado" t=${16} c="var(--muted)" /><span class="sub" style="line-height:1.45">Puedes verlas. Cambiarlas lo hacen las cuentas habilitadas.</span></div>`}
+      ${editar && conPropia && html`<div data-guia="tasas-ver"><${Interruptor} on=${!!k2} onCambio=${usarPropia} titulo="Usar una tasa propia" sub=${'Todos los ' + (ve ? 'Bs' : P.cur) + ' salen solo con ella'} /></div>`}
       ${P.id === 'AR' && editar && html`<div class="campo"><span>¿Qué dólar muestras?</span><${Chips} opciones=${FUENTES_AR} valor=${fuente} onCambio=${v => { setFuente(v); setModo('auto'); leerYa('principal', v); }} chico /></div>`}
-      ${enOtra.length > 0 && html`<span class="titulo-funciones" style="padding-top:4px">${editar ? '¿Con qué tasa cobras en ' + (ve ? 'bolívares' : P.cur) + '?' : 'Con qué tasa se cobra'}</span>
+      ${enOtra.length > 0 && html`<span class="tasa-grupo">${editar ? 'Cada forma en ' + (ve ? 'bolívares' : P.cur) : 'Con qué tasa se cobra'}</span>
         <div class="pila" style="gap:14px" data-guia="tasas-formas">${enOtra.map(Forma)}</div>
-        ${editar && todasBCV && html`<span class="sub faint">Lo normal: todo con ${ve ? 'BCV $' : 'la principal'}. Cambia solo la que cobres distinto.</span>`}
-      ${k2 && html`<div class="pila entra" style="gap:8px" data-guia="tasas-ver">
-        <span class="titulo-funciones" style="padding-top:4px">Tus precios en ${ve ? 'bolívares' : P.cur}</span>
-        <div class="tarjeta pila" style="gap:4px;box-shadow:none;background:var(--fill2)"><span class="sub" style="line-height:1.45">Todos tus precios en ${ve ? 'Bs' : P.cur} salen con la ${k2 === 'euro' ? 'tasa BCV del euro' : 'tasa ' + (k2 === 'usdt' ? 'USDT' : nomTasa(k2).toLowerCase())}: en ventas, recibos y PDF. ${ve ? 'La BCV' : 'La oficial'} del día queda solo como dato.</span>
-          <span class="num" style="font-weight:600">$10 = ${mon + nf.format(10 * (valorDe(k2) || 0))}</span>
-        </div>
-      </div>`}`}
+        ${editar && todasBCV && html`<span class="sub faint">Lo normal: todo con ${ve ? 'BCV $' : 'la principal'}. Cambia solo la que cobres distinto.</span>`}`}
       ${editar && enDolar.length > 0 && html`<details class="avanzado"><summary>Formas en ${ve ? 'dólares' : 'otra moneda'}</summary>
         <div class="pila" style="gap:14px;padding-top:10px"><span class="sub">${lista(enDolar)} no se pasan a ${ve ? 'bolívares' : P.cur}: casi nunca necesitan tasa.</span>${enDolar.map(Forma)}</div></details>`}
       ${hist.length > 2 && html`<details class="avanzado">
@@ -1128,7 +1132,7 @@ function Tasa({ d, cerrar }) {
         <div style="padding-top:10px"><div class="fila" style="margin-bottom:6px"><span class="sub crece">Últimos ${hist.length} días</span><span class="sub num">${mes > 0 ? '+' : ''}${mes.toFixed(1).replace('.', ',')} % en el mes</span></div>
           <${Linea} datos=${hist.map(h => ({ l: h.dia.slice(8) + '/' + h.dia.slice(5, 7), v: h.v, tip: mon + nf.format(h.v) }))} alto=${100} id="tasa" ajustar /></div>
       </details>`}`,
-    pie: editar ? html`<button type="button" class="btn toca" onClick=${() => guardar(c)}>Guardar</button>` : html`<button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c()}>Listo</button>`
+    pie: editar ? html`<div class="fila" style="gap:8px">${conFuente && html`<button type="button" class=${'btn2 tasa-act toca' + (leyendo ? ' apagado' : '')} onClick=${() => { setModo('auto'); leerTodas(); }}><${Icono} n="refrescar" t=${16} />${leyendo === 'todas' ? 'Leyendo…' : 'Actualizar de internet'}</button>`}<button type="button" class="btn toca crece" onClick=${() => guardar(c)}>Guardar</button></div>` : html`<button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c()}>Listo</button>`
   })} />`;
 }
 

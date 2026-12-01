@@ -462,6 +462,9 @@ html.en-recorrido .barra-sup { background: var(--bg); }
 .punto-aviso { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); border: 2px solid var(--surface); }
 .chip-tasa { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; cursor: pointer; white-space: nowrap; }
 .chip-tasa:hover { border-color: var(--accent); }
+.chip-tasa.pc2 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 44px; padding: 3px 14px; border-color: var(--accent); background: var(--accent-soft); line-height: 1.2; }
+.chip-tasa.pc2 small { font-size: 11.5px; font-weight: 600; color: var(--accent-text); }
+.chip-tasa.pc2 b { font-size: 15px; }
 .tasas-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .tasa-tarjeta { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 18px; background: var(--fill2); }
 .tasa-tarjeta b { font-size: 18px; letter-spacing: -0.01em; }
@@ -835,9 +838,9 @@ html.en-recorrido .nav-tel { background: var(--oscuro); }
 .dia-chip b { font-size: 19px; }
 .dia-chip i { position: static; margin-top: 2px; height: 15px; padding: 0 5px; min-width: 16px; height: 16px; border-radius: 8px; font-size: 10px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
 .dia-chip i.con { background: var(--accent-soft); color: var(--accent-text); }
-.dia-chip.on { background: var(--oscuro, #15132a); color: #fff; }
+.dia-chip.on { background: var(--primary); color: #fff; }
 .dia-chip.on small { color: rgba(255,255,255,.7); }
-.dia-chip.on i.con { background: #3ddc9f; color: #0b0a14; }
+.dia-chip.on i.con { background: #fff; color: var(--accent-text); }
 .campo .dia-chip { box-shadow: none; background: var(--fill2); min-height: 58px; }
 .campo .dia-chip.on { background: var(--accent); color: #fff; }
 .cita-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; border: 0; border-radius: 21px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; font: inherit; border-left: 4px solid var(--c); }
@@ -1275,24 +1278,23 @@ details.avanzado[open] summary::after { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .rueda > div, .cal-dia, .ficha-opc { transition: none; } }
 
 /* ---------- hoja de tasas: las que se usan hoy y la de cada forma ---------- */
-.tasa-uso { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: var(--oscuro); color: #fff; }
-.tasa-uso > .sub { color: rgba(255,255,255,.72); }
-.tasa-uso-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; }
-.tasa-uso-t { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: 18px; border: 1.5px solid transparent; background: rgba(255,255,255,.08); color: #fff; text-align: left; font: inherit; animation: fadeUp .4s var(--spring) both; transition: border-color .25s ease; }
+.tasa-uso { display: flex; flex-direction: column; gap: 10px; }
+.tasa-uso-t { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; font: inherit; animation: fadeUp .4s var(--spring) both; transition: border-color .25s ease, box-shadow .25s ease; }
 .tasa-uso-t:disabled { opacity: 1; }
-.tasa-uso-t.on { border-color: var(--accent); }
-.tasa-uso-t .n { font-size: 12px; color: rgba(255,255,255,.72); display: inline-flex; align-items: center; gap: 5px; }
-.tasa-uso-t b { font-size: 22px; letter-spacing: -0.02em; }
-.tasa-uso-t .e { font-size: 11.5px; font-weight: 600; }
-.tasa-uso-t .e.ok { color: #3ddc9f; }
-.tasa-uso-t .e.av { color: #f5c26b; }
-.tasa-uso-t .para { font-size: 11.5px; color: rgba(255,255,255,.66); line-height: 1.35; }
-.tasa-uso .pago-monto { background: rgba(255,255,255,.1); border-color: transparent; }
-.tasa-uso .pago-monto input { color: #fff; }
-.tasa-uso .btn2:not(.lleno) { background: rgba(255,255,255,.12); color: #fff; }
-.fichas-tasa { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
-.fichas-tasa .chip { justify-content: center; min-height: 44px; border-radius: 24px; color: var(--ink); }
-.fichas-tasa .chip.on { color: var(--accent-text); }
+.tasa-uso-t.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tasa-uso-t .n { font-size: 13px; color: var(--muted); }
+.tasa-uso-t b { font-size: 20px; letter-spacing: -0.02em; }
+.tasa-uso-t .e { font-size: 12px; font-weight: 600; }
+.tasa-uso-t .e.ok { color: var(--in-text); }
+.tasa-uso-t .e.av { color: var(--amber-text); }
+.tasa-uso-t .para { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.tasa-uso-t.grande { padding: 16px 18px; border: 1.5px solid var(--accent); background: var(--accent-soft); }
+.tasa-uso-t.grande .n { color: var(--accent-text); font-weight: 600; }
+.tasa-uso-t.grande b { font-size: 30px; }
+.tasa-grupo { font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 6px; }
+.tasa-act { flex: none; min-height: 52px; border-radius: 26px; padding: 0 16px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.fichas-tasa.segmento { flex: none; }
+.fichas-tasa.segmento button { min-height: 36px; padding: 0 11px; font-size: 13px; font-weight: 600; }
 .tasa-otra { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: var(--fill2); }
 .tasa-forma .simb { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
 
@@ -1575,3 +1577,45 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .prox-pc b { font-size: 12.5px; }
 .prox-pc small { color: var(--muted); font-size: 11px; }
 .panel-cifras > .cifra { justify-content: flex-start; }
+
+/* ---------- Rediseño fase 8: cabecera de las pantallas de Más, frase como dato destacado, Gastos y Órdenes ---------- */
+.cab-tel { gap: 8px; }
+.volver-tel, .volver.volver-tel { flex: none; padding: 0; gap: 0; align-self: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); display: grid; place-items: center; box-shadow: 0 1px 2px rgba(26,23,51,.05); }
+.btn-cab { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--primary); color: #fff; font: inherit; font-size: 14px; font-weight: 650; }
+@media (max-width: 899px) {
+  .frase-viva { padding: 14px 16px 14px 58px; color: var(--ink); background: var(--accent-soft); box-shadow: none; }
+  .frase-viva b { color: var(--accent-text); }
+  .frase-viva b.r { color: var(--out); }
+  .frase-viva b.v { color: var(--in-text, var(--in)); }
+  .frase-viva b.a { color: var(--amber-text, var(--amber)); }
+  .frase-viva::before { left: 14px; top: 14px; transform: none; width: 30px; height: 30px; border-radius: 10px; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z'/%3E%3C/svg%3E") center / 17px no-repeat; box-shadow: none; }
+}
+.pp2 { gap: 12px; align-items: center; }
+.pp2-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--muted); }
+.pp2-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); min-width: 0; font: inherit; }
+.pp2-txt b { font-size: 14px; font-weight: 600; }
+.pp2-vence { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--muted); }
+.pp2-vence.pronto { background: var(--amber-soft); color: var(--amber-text); }
+.pp2-der { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pp2-der b { font-size: 15px; }
+.pp2-pagar { min-height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--accent-soft); color: var(--accent-text); font: inherit; font-size: 13px; font-weight: 650; }
+.pildora.chica { font-size: 11px; padding: 2px 8px; }
+.orden-tarjeta.o2 { gap: 6px; }
+.o2-num { font-size: 14px; color: var(--ink); }
+.o2-tot { font-size: 16px; }
+.o2-debe { color: var(--amber-text, var(--amber)); }
+.o2-pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+.o2-pasos i { height: 4px; border-radius: 2px; background: var(--fill); }
+.rep-acc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.rep-acc .chips { flex-wrap: nowrap; }
+.tel .rejilla-2 .cifra .v.in { color: var(--in-text, var(--in)); }
+.tel .rejilla-2 .cifra .v.out { color: var(--out); }
+.tut-empezar { flex: none; font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+.tut-prog2 { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--accent-soft); }
+.tut-prog2 b { font-size: 15px; }
+.tut-prog2 .sub { line-height: 1.45; }
+.tut-barra { height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; }
+.tut-barra i { display: block; height: 100%; border-radius: 3px; background: var(--primary); transition: width .5s var(--spring); }
+.btn2.suave-acc { background: var(--accent-soft); color: var(--accent-text); font-weight: 650; }
+.cierre-efectivo { background: var(--surface); border: 1px solid var(--line); }
+.tel .una-tel { grid-template-columns: minmax(0, 1fr); }

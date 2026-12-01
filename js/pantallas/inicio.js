@@ -62,15 +62,15 @@ export function Inicio({ tel }) {
   if (paso === 'entrar') return marco(html`<div style="flex:1;padding:calc(20px + var(--sa-top)) 22px 28px;overflow-y:auto"><${EntrarInicio} volver=${() => setPaso(-1)} crear=${() => setPaso('pais')} /></div>`, true);
   if (paso === 'cuenta') return marco(html`<div style="flex:1;padding:calc(20px + var(--sa-top)) 22px 28px;overflow-y:auto"><${CrearCuentaInicio} volver=${() => setPaso(-1)} entrar=${() => setPaso('entrar')} listo=${() => setPaso('pais')} /></div>`, true);
   if (paso === -1) return marco(html`<div class="entra" style="flex:1;display:flex;flex-direction:column;gap:16px;padding:calc(72px + var(--sa-top)) 26px calc(28px + var(--sa-bottom))">
-    <span class="entra"><${LogoOrbe} t=${88} orbita /></span>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px"><h1 style="font-size:34px">Orbe Negocios</h1><span style="font-size:18px;color:var(--muted)">Tú vendes. Orbe hace lo repetitivo.</span></div>
+    <span class="entra" style="align-self:center"><${LogoOrbe} t=${88} orbita /></span>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;text-align:center;align-items:center"><h1 style="font-size:32px">Orbe Negocios</h1><span style="font-size:17px;color:var(--muted)">Tú vendes. Orbe hace lo repetitivo.</span></div>
     <div class="pila" style="margin-top:14px;gap:14px">
       ${[['carrito', 'Vende y cobra con las formas de pago de tu país', 't-vio'], ['grafico', 'Mira cuánto vendes y cuánto ganas de verdad', 't-ver'], ['wifi', 'Funciona sin internet, en el teléfono y en la computadora', 't-amb']].map((x, k) => html`
         <div class="fila entra" style=${{ '--i': 4 + k * 3 }}><span class=${'ic ' + x[2]}><${Icono} n=${x[0]} t=${19} /></span><span style="font-size:15px;line-height:1.35">${x[1]}</span></div>`)}
     </div>
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
       <button type="button" class="btn toca" onClick=${() => setPaso(demo || N.sesion ? 'pais' : 'cuenta')}>Empezar</button>
-      <button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => setPaso('entrar')}>Ya tengo cuenta</button>
+      <button type="button" class="btn2 suave-acc toca" style="min-height:50px;border-radius:25px" onClick=${() => setPaso('entrar')}>Ya tengo cuenta</button>
       <span class="sub" style="text-align:center">3 días gratis, sin tarjeta. Nunca se borra nada.</span>
       <span class="sub faint" style="text-align:center;font-size:12px"><a href="terminos.html" target="_blank" rel="noopener" style="color:inherit">Términos de uso</a> · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></span>
     </div>

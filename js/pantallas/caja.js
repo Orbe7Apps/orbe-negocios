@@ -38,7 +38,8 @@ export function Caja({ d, cerrar }) {
       <div data-guia="caja-estado" class=${'tarjeta fila ' + (abierta ? '' : 'entra')} style=${{ boxShadow: 'none', gap: '12px', background: abierta ? 'var(--in-soft)' : 'var(--amber-soft)' }}>
         <span class=${'ic ' + (abierta ? 't-ver' : 't-amb')}><${Icono} n=${abierta ? 'check' : 'candado'} t=${18} g=${2.4} /></span>
         <span class="crece" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:14px">${abierta ? 'Caja abierta' : 'Caja sin fondo'}</b>
-          <span class="sub">${tu.anterior ? 'Turno desde las ' + hora(tu.desde) + ' · antes cerró ' + quien(tu.anterior.por) : abierta ? 'Desde las ' + hora(inicioVisible(hoy0)) : 'Anota con cuánto efectivo empiezas el día'}</span></span>
+          <span class="sub">${tu.anterior ? 'Turno desde las ' + hora(tu.desde) + ' · antes cerró ' + quien(tu.anterior.por) : abierta ? 'Desde las ' + hora(inicioVisible(hoy0)) : 'Anota con cuánto efectivo empiezas el día'}</span>
+          ${abierta && html`<b class="num" style="font-size:28px;letter-spacing:-0.02em;margin-top:4px">${D.m(esperado)}</b><span class="sub">Efectivo que debería haber${efect.length > 1 ? ', en todas las monedas' : ''}</span>`}</span>
         ${!abierta && pc && html`<button type="button" class="btn2 chico lleno toca" onClick=${() => c(() => abrir('movCaja', { tipo: 'fondo' }))}>Abrir caja</button>`}
       </div>
       <div class="cierre-seccion" data-guia="caja-efectivo"><span class="cierre-tit"><${Icono} n="billete" t=${15} />Efectivo que debe haber ahora</span>
@@ -48,8 +49,8 @@ export function Caja({ d, cerrar }) {
       </div>
       ${ajustesImpresora().modo === 'bluetooth' && html`<button type="button" class="btn2 toca" onClick=${() => abrirCajon().then(() => avisar('Cajón abierto')).catch(() => avisar('No se pudo abrir el cajón: revisa la impresora'))}><${Icono} n="candado" t=${15} />Abrir el cajón</button>`}
       ${pc && html`<div class="rejilla-2" style="gap:10px" data-guia="caja-mov">
-        <button type="button" class="btn2 rojo toca" style="min-height:50px" onClick=${() => c(() => abrir('movCaja', { tipo: 'retiro' }))}><${Icono} n="menos1" t=${15} g=${2.6} />Retirar efectivo</button>
-        <button type="button" class="btn2 verde toca" style="min-height:50px" onClick=${() => c(() => abrir('movCaja', { tipo: 'ingreso' }))}><${Icono} n="mas1" t=${15} g=${2.6} />Agregar efectivo</button>
+        <button type="button" class="btn2 suave-acc toca" style="min-height:50px" aria-label="Retirar efectivo" onClick=${() => c(() => abrir('movCaja', { tipo: 'retiro' }))}><${Icono} n="menos1" t=${15} g=${2.6} />Retiro</button>
+        <button type="button" class="btn2 suave-acc toca" style="min-height:50px" aria-label="Agregar efectivo" onClick=${() => c(() => abrir('movCaja', { tipo: 'ingreso' }))}><${Icono} n="mas1" t=${15} g=${2.6} />Ingreso</button>
       </div>`}
       ${(movs.length > 0 || turnos.length > 0) && html`<div class="cierre-seccion"><span class="cierre-tit"><${Icono} n="reloj" t=${15} />Hoy</span>
         <div class="cierre-digital">

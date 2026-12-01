@@ -210,8 +210,8 @@ function App() {
       <aside class="lateral" aria-label="Menú">
         <div class="fila" style="gap:10px;padding:0 6px"><${LogoOrbe} t=${30} /><b style="font-size:16px;letter-spacing:-0.02em">Orbe Negocios</b></div>
         <button type="button" class="tarjeta fila cab-negocio toca" style="padding:12px;gap:10px" title=${pd('ajustes') ? 'Editar los datos y el logo' : ''} onClick=${() => pd('ajustes') ? abrir('negocio') : avisar('Solo quien puede cambiar los ajustes edita los datos del negocio')}>
-          <${MarcaNegocio} n=${S.negocio} lapiz=${pd('ajustes')} />
-          <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b class="corta" style="font-size:14px">${S.negocio.nombre}</b><span class="sub corta fila" style="gap:5px"><${Bandera} id=${P.id} t=${14} />${(S.negocio.escala === 'empresa' ? 'Empresa' : T.n) + (E ? ' · ' + S.negocio.sucursales.length + ' locales' : '')}</span></span>
+          <${MarcaNegocio} n=${S.negocio} />
+          <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b class="corta" style="font-size:14px">${S.negocio.nombre}</b><span class="sub corta">${(S.negocio.escala === 'empresa' ? 'Empresa' : T.n) + (E ? ' · ' + S.negocio.sucursales.length + ' locales' : '')}</span></span>
         </button>
         <nav style="display:flex;flex-direction:column;gap:10px">
           ${grupos.map(g => html`<div class="grupo"><small>${g[0]}</small>
