@@ -47,9 +47,10 @@ export function FilaVenta({ v, i, fecha, quien }) {
   const { D, E, abrir } = useApp();
   const titulo = v.dev ? 'Devolución de #' + v.dev + ' · ' + v.items.map(it => -it.q + ' × ' + it.n).join(', ') : '#' + v.n + ' · ' + v.items.map(it => it.q + ' × ' + it.n).join(', ');
   return html`<button type="button" class="item toca entra" style=${{ '--i': i, color: 'var(--ink)', opacity: v.anulada ? 0.6 : 1 }} onClick=${() => abrir('recibo', { venta: v })}>
+    <span class=${'ic ' + (v.anulada ? 't-gris-suave' : v.dev ? 't-ros' : v.fiado ? 't-amb' : 't-ver')} style="width:34px;height:34px;border-radius:11px;flex:none"><${Icono} n=${v.anulada ? 'cerrar' : v.dev ? 'deshacer' : v.fiado ? 'libro' : 'check'} t=${17} g=${2.2} /></span>
     <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b class="corta" style="font-size:14px;font-weight:600">${titulo}</b><span class="sub faint">${fecha ? fechaCorta(v.t) + ' ' : ''}${hora(v.t)} · ${v.anulada ? 'Anulada' : v.pagos.map(p => p.m).join(' + ')}${E ? ' · ' + v.suc : ''}${quien ? ' · ' + quien : ''}</span></span>
     ${v.anulada ? html`<span class="pildora t-ros">Anulada</span>` : null}
-    <b class=${'num' + (v.anulada ? ' faint' : v.dev ? ' out' : v.fiado ? ' amber' : '')} style=${{ fontSize: '14px', textDecoration: v.anulada ? 'line-through' : 'none' }}>${D.m(v.total)}</b>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b class=${'num' + (v.anulada ? ' faint' : v.dev ? ' out' : '')} style=${{ fontSize: '14px', textDecoration: v.anulada ? 'line-through' : 'none' }}>${D.m(v.total)}</b>${!v.anulada && !v.dev && v.fiado ? html`<span class="pildora t-ros" style="font-size:11px;padding:2px 8px">Fiado</span>` : null}</span>
   </button>`;
 }
 

@@ -725,8 +725,9 @@ svg, img { -webkit-user-drag: none; }
 .hero .eti { color: var(--oscuro-suave); }
 .hero-vs { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; align-self: flex-start; }
 /* Íconos de color sólido en las listas */
-/* Íconos de las listas en gris: el color queda para el dinero. Ajustes (Más) conserva sus colores por zona. */
-.ic.t-vio, .ic.t-ver, .ic.t-amb, .ic.t-ros, .ic.t-azu { background: var(--fill); color: var(--ink); }
+/* Venta anulada: ícono gris suave. */
+.ic.t-gris-suave { background: var(--fill); color: var(--muted); }
+/* Íconos de las listas con su color suave (como la maqueta): fondo claro del tono y el ícono en ese tono. Ajustes (Más) usa el color sólido. */
 :is([data-sec=mas], .menu-lista) .ic.t-vio { background: #7b6cff; color: #fff; } :is([data-sec=mas], .menu-lista) .ic.t-ver { background: #12a37a; color: #fff; } :is([data-sec=mas], .menu-lista) .ic.t-amb { background: #e8961a; color: #fff; } :is([data-sec=mas], .menu-lista) .ic.t-ros { background: #e8436a; color: #fff; } :is([data-sec=mas], .menu-lista) .ic.t-azu { background: #3d9be9; color: #fff; }
 /* Celular: barra flotante oscura con el botón Orbe en medio */
 html.tel { --nav-alto: calc(64px + var(--barra-flota) + 8px); }
