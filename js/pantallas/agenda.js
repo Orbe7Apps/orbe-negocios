@@ -88,7 +88,7 @@ export function Agenda() {
   const esHoy = dia === inicioDia(Date.now()), ahora = Date.now();
   const proxima = esHoy ? activas.filter(c => citaActiva(c) && c.t + c.dur * 60000 > ahora).sort((a, b) => a.t - b.t)[0] : null;
   const nDia = esHoy ? 'hoy' : nombreDia(dia) === 'Mañana' ? 'mañana' : 'el ' + fechaLarga(dia).split(',')[0];
-  const FraseAgenda = !activas.length ? null : html`<${Frase}>${!activas.length ? ''
+  const FraseAgenda = !activas.length ? null : html`<${Frase} accion=${proxima ? { t: 'Ver la cita', fn: () => abrir('cita', { cid: proxima.id }) } : null}>${!activas.length ? ''
     : html`Tienes <b>${activas.length} ${activas.length === 1 ? 'cita' : 'citas'}</b> ${nDia}${estimado > 0 ? html`, unos <b class="v num">${D.m(estimado)}</b> si vienen todos` : ''}.${proxima ? html` ${proxima.t <= ahora ? 'Ahora' : 'La próxima'}: <b>${(proxima.nom || 'Cliente').split(' ')[0]}</b>${proxima.t <= ahora ? '' : ' a las ' + hora(proxima.t)}.` : esHoy ? ' Ya no quedan por atender.' : ''}`}</${Frase}>`;
   if (tel) return html`
     <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Agenda</h1><button type="button" data-guia="nueva-cita" class="btn-cab toca" aria-label="Nueva cita" onClick=${() => nueva({ pro })}><${Icono} n="mas1" t=${16} g=${2.4} />Cita</button><${BotonAyuda} /></div>

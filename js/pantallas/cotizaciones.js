@@ -114,7 +114,7 @@ export function Cotizaciones() {
   const opciones = [['pendiente', 'Esperando'], ['aceptada', 'Vendidas'], ['vencida', 'Vencidas'], ['rechazada', 'No aceptadas']].filter(o => o[0] === 'pendiente' || o[0] === filtro || cuenta(o[0]) > 0).map(o => ({ v: o[0], n: o[1] + ' ' + cuenta(o[0]) }));
   // La frase: lo que espera respuesta y lo que vence pronto.
   const pronto = pendientes.filter(c => c.vence && c.vence - Date.now() < 2 * 86400000).sort((a, b) => a.vence - b.vence)[0];
-  const FraseCot = !todas.length ? null : html`<${Frase}>${!todas.length ? 'Cotiza desde Vender, mándala por WhatsApp y, si acepta, se vuelve venta con un toque.'
+  const FraseCot = !todas.length ? null : html`<${Frase} accion=${pronto ? { t: 'Ver la cotización', fn: () => abrir('cotizacion', { cid: pronto.id }) } : null}>${!todas.length ? 'Cotiza desde Vender, mándala por WhatsApp y, si acepta, se vuelve venta con un toque.'
     : pendientes.length ? html`<b>${pendientes.length} ${pendientes.length === 1 ? 'cotización espera' : 'cotizaciones esperan'}</b> respuesta, por <b class="num">${D.m(pendientes.reduce((a, c) => a + totalDe(c), 0))}</b>.${pronto ? html` La de <b>${cliDe(S, pronto).n.split(' ')[0]}</b> vence ${fechaCorta(pronto.vence)}: recuérdale.` : ''}`
     : hechas ? html`Ninguna espera respuesta. Se vendieron <b class="v">${Math.round(aceptadas.length / hechas * 100)} %</b> de las que cotizaste.` : 'Ninguna espera respuesta.'}</${Frase}>`;
   const Nueva = html`<button type="button" class="btn2 chico lleno toca" data-guia="nueva-cot" onClick=${() => { ir('vender'); avisar('Agrega los productos y toca “Cotizar”'); }}>+ Nueva cotización</button>`;

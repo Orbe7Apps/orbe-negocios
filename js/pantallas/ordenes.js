@@ -99,7 +99,7 @@ export function Ordenes() {
   // La frase: lo atrasado primero, después lo listo para entregar y lo que falta cobrar.
   const listas = abiertas.filter(o => o.estado === 'lista');
   const vieja = orden(atrasadas)[0];
-  const FraseOrdenes = !S.ordenes.length ? null : html`<${Frase}>${!S.ordenes.length ? 'Aquí anotas lo que te dejan o te encargan, y sigues cada orden hasta entregarla.'
+  const FraseOrdenes = !S.ordenes.length ? null : html`<${Frase} accion=${vieja ? { t: 'Ver la orden', fn: () => abrir('orden', { oid: vieja.id }) } : null}>${!S.ordenes.length ? 'Aquí anotas lo que te dejan o te encargan, y sigues cada orden hasta entregarla.'
     : atrasadas.length ? html`<b class="r">${atrasadas.length === 1 ? '1 orden atrasada' : atrasadas.length + ' órdenes atrasadas'}</b>${vieja ? html`: <b>${numeroOrden(vieja)}</b>, ${vieja.que}` : ''}.${listas.length ? html` Y <b class="v">${listas.length} ${listas.length === 1 ? 'lista' : 'listas'}</b> para entregar.` : ''}`
     : abiertas.length ? html`Tienes <b>${abiertas.length} ${abiertas.length === 1 ? 'orden abierta' : 'órdenes abiertas'}</b>${listas.length ? html`; <b class="v">${listas.length} ${listas.length === 1 ? 'está lista' : 'están listas'}</b> para entregar` : ''}.${porCobrar > 0 ? html` Falta cobrar <b class="num">${D.m(porCobrar)}</b>.` : ''}`
     : 'No hay órdenes abiertas. Todo entregado.'}</${Frase}>`;

@@ -69,7 +69,7 @@ export function Inventario() {
   // La frase: lo que se está acabando primero; si no, lo que tienes en estantes.
   const agotados = bajos.filter(p => p.q === 0).length;
   const nombres = bajos.slice(0, 2).map(p => p.n).join(' y ');
-  const FraseInv = html`<${Frase}>${bajos.length
+  const FraseInv = html`<${Frase} accion=${bajos.length && filtro !== 'Por reponer' ? { t: 'Ver por reponer', fn: () => { setFiltro('Por reponer'); setGrupo(''); } } : null}>${bajos.length
     ? html`${bajos.length === 1 ? html`<b class="a">${nombres}</b> se está acabando.` : html`<b class="a">${bajos.length} productos</b> se están acabando${bajos.length === 2 ? html`: ${nombres}` : html`, como ${nombres}`}.`}${agotados ? html` <b class="r">${agotados === 1 ? '1 ya está agotado' : agotados + ' ya están agotados'}</b>.` : ''}`
     : html`Todo tiene existencia.`}${vg && conStock.length ? html` Tienes <b class="num">${D.m(valor)}</b> en estantes.` : ''}</${Frase}>`;
   // Celular: “+” al lado de cada producto para anotar lo que llegó sin abrir todo el formulario.
