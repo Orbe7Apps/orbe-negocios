@@ -17,7 +17,7 @@ const PASOS = {
   hoy: x => {
     const { D, T, puede } = x, hoy0 = inicioDia(Date.now()), r = resumen(hoy0, hoy0 + DIA, x.suc);
     return [
-      { sel: '.frase-viva', titulo: 'Cómo vas hoy', texto: 'Esta frase resume tu día. Cambia sola cuando vendes, cobras o algo necesita tu atención.' },
+      hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Cómo vas hoy', texto: 'Esta frase resume tu día. Cambia sola cuando vendes, cobras o algo necesita tu atención.' },
       { sel: '[data-tour=resumen]', titulo: T.vender === 'Cobrar' ? 'Lo cobrado hoy' : 'Lo vendido hoy', texto: (r.n ? 'Llevas ' + D.m(r.total) + ' en ' + r.n + (r.n === 1 ? ' venta' : ' ventas') + '.' : 'Aquí verás lo de hoy en cuanto vendas.') + ' Toca las cifras para ver el detalle.' },
       D.dual && { sel: '.hero-tasa', titulo: D.seg ? 'Tu tasa' : 'La tasa del día', texto: D.seg ? 'Todos tus precios en Bs salen con tu ' + D.seg.n + '. Al lado va la BCV del día, solo como dato. Tócala para cambiarlas.' : 'Todo lo que ves en Bs sale de esta tasa. Se actualiza sola; si hace falta, tócala para cambiarla.' },
       { sel: '[data-tour=pendientes]', titulo: 'Para hacer hoy', texto: 'Lo urgente va de primero. Toca un aviso y te lleva directo a resolverlo. Con la ✕ lo quitas por hoy.' },
@@ -26,14 +26,14 @@ const PASOS = {
     ];
   },
   vender: x => {
-    const { T, D, puede } = x, hay = listaProductos().length > 0, cosa = T.inv ? 'producto' : 'servicio';
-    if (!hay) return [
-      { sel: '.frase-viva', titulo: 'Para vender', texto: 'Primero agrega lo que vendes. Cada ' + cosa + ' aparece aquí como un botón.' },
+    const { T, D, puede } = x, hayP = listaProductos().length > 0, cosa = T.inv ? 'producto' : 'servicio';
+    if (!hayP) return [
+      hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Para vender', texto: 'Primero agrega lo que vendes. Cada ' + cosa + ' aparece aquí como un botón.' },
       { fin: true, titulo: 'Agrega tu primer ' + cosa, texto: 'Ve a ' + (T.inv ? 'Inventario' : 'Servicios') + ' y toca “+”. La guía de “Nuevo producto” te acompaña.' }
     ];
     const fiar = T.mod('fiado') && puede('fiado');
     return [
-      { sel: '.frase-viva', titulo: 'Así vas hoy', texto: 'Esta frase cambia con cada venta y te dice cuánto llevas.' },
+      hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Así vas hoy', texto: 'Esta frase cambia con cada venta y te dice cuánto llevas.' },
       { sel: () => document.querySelector('.productos .prod[data-directo]:not(.agotado)') ? '.productos .prod[data-directo]:not(.agotado)' : '.productos .prod:not(.agotado)', titulo: 'Toca lo que se lleva', texto: 'Un toque suma uno. Si lleva dos, toca otra vez. Lo que se vende por kilo o metro te pregunta cuánto.', toca: true },
       { sel: '[data-tour=cobrar]', titulo: 'Ahora, cobrar', texto: 'El botón te dice el total. Tócalo.', toca: true },
       { sel: '[data-guia=formas]', titulo: '¿Cómo te pagó?', texto: 'Toca la forma de pago.' + (D.dual ? ' Arriba ves el total en Bs' + (D.seg ? ' con tu ' + D.seg.n : '') + '.' : '') + ' Con efectivo, te calcula el vuelto.' + (fiar ? ' Con fiado, te pregunta a quién.' : ''), toca: true },
@@ -49,7 +49,7 @@ const PASOS = {
       { fin: true, titulo: 'Así de simple', texto: 'Con su teléfono le mandas el recibo' + (fiado ? ' y le recuerdas lo que debe' : '') + ' por WhatsApp.' }
     ];
     return [
-      { sel: '.frase-viva', titulo: 'Cómo van tus clientes', texto: fiado ? 'Esta frase te dice cuánto te deben y quién lleva más tiempo sin pagar.' : 'Esta frase te dice cuántos clientes tienes y cuántos volvieron este mes.' },
+      hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Cómo van tus clientes', texto: fiado ? 'Esta frase te dice cuánto te deben y quién lleva más tiempo sin pagar.' : 'Esta frase te dice cuántos clientes tienes y cuántos volvieron este mes.' },
       fiado && hay('[data-tour=deben]') && { sel: '[data-tour=deben]', titulo: 'Lo que te deben', texto: 'Lo que te deben en total. Abajo va cada cliente, el que más debe de primero; en rojo, los que llevan más de 15 días.' },
       { sel: '[data-guia=cliente]', titulo: 'Cada cliente', texto: 'Tócalo para ver lo que te ha comprado' + (fiado ? ', lo que debe' : '') + ' y su teléfono.' },
       hay('[data-guia=recordar]') && { sel: '[data-guia=recordar]', titulo: 'Recordarle', texto: 'Se abre WhatsApp con el mensaje ya armado: cuánto debe y desde cuándo. Solo lo envías.' },
@@ -88,14 +88,14 @@ const PASOS = {
     ];
   },
   gastos: x => [
-    { sel: '.frase-viva', titulo: 'Tus gastos', texto: 'Esta frase te dice lo que vence pronto y cuánto llevas gastado este mes.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tus gastos', texto: 'Esta frase te dice lo que vence pronto y cuánto llevas gastado este mes.' },
     { sel: '[data-guia=por-pagar]', titulo: 'Lo que debes pagar', texto: 'Alquiler, luz, proveedores… con su fecha. Orbe te avisa en Hoy cuando se acerca. Al pagarlo, toca “Pagado”.' },
     { sel: '[data-guia=nuevo-gasto]', titulo: 'Anotar un gasto', texto: 'Toca “+ Gasto”: cuánto, en qué y cómo lo pagaste. Si fue en efectivo, sale de la caja.' + (x.tel ? ' También desde el botón “+” de abajo.' : '') },
     hay('[data-guia=gastos-mes]') && !hay('[data-guia=gastos-mes] .vacio') && { sel: '[data-guia=gastos-mes]', titulo: 'En qué se va el dinero', texto: 'Tus gastos del mes por tipo, el más grande primero.' },
     { fin: true, titulo: '¡Listo!', texto: 'Anota cada gasto el día que pasa: así tu ganancia es la real.' }
   ],
   agenda: x => [
-    { sel: '.frase-viva', titulo: 'Tu día', texto: 'Esta frase te dice cuántas citas tienes y quién viene ahora.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tu día', texto: 'Esta frase te dice cuántas citas tienes y quién viene ahora.' },
     { sel: '[data-guia=dias]', titulo: 'Cambia de día', texto: 'Toca un día para ver sus citas. El número dice cuántas tiene.' },
     hay('[data-guia=pros]') && { sel: '[data-guia=pros]', titulo: 'Por persona', texto: 'Toca un nombre para ver solo sus citas. Cada uno tiene su color.' },
     hay('.cita-fila') && { sel: () => hay('.cita-fila:not(.cerrada)') ? '.cita-fila:not(.cerrada)' : '.cita-fila', titulo: 'Cada cita', texto: 'Tócala para marcar que llegó, cobrarla al terminar (con los servicios ya puestos) o recordarle por WhatsApp.' },
@@ -103,7 +103,7 @@ const PASOS = {
     { fin: true, titulo: '¡Listo!', texto: 'Las citas de hoy también salen en Hoy. Si alguien no viene, márcalo: así sabes quién falta seguido.' }
   ],
   ordenes: x => [
-    { sel: '.frase-viva', titulo: 'Cómo van tus órdenes', texto: 'Esta frase te dice lo atrasado primero, después lo que está listo y lo que falta cobrar.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Cómo van tus órdenes', texto: 'Esta frase te dice lo atrasado primero, después lo que está listo y lo que falta cobrar.' },
     hay('[data-guia=filtros]') && { sel: '[data-guia=filtros]', titulo: 'Filtra', texto: 'Toca “Atrasadas” o “Listas” para ver solo esas.' },
     x.tel ? hay('.orden-tarjeta') && { sel: '.orden-tarjeta', titulo: 'Cada orden', texto: 'La barra dice en qué va: Recibida, En proceso, Lista. Tócala para cambiar el estado, anotar un abono o avisarle por WhatsApp que está lista.' }
       : hay('[data-tour=ordenes]') && { sel: '[data-tour=ordenes]', titulo: 'Una columna por paso', texto: 'Recibida, En proceso, Lista y Entregada. Arrastra una orden de una columna a otra para cambiar su estado, o tócala para ver el detalle.' },
@@ -111,23 +111,23 @@ const PASOS = {
     { fin: true, titulo: '¡Listo!', texto: 'Cuando la entregues, cobras el saldo y queda en la caja del día.' }
   ],
   cotizaciones: () => [
-    { sel: '.frase-viva', titulo: 'Tus cotizaciones', texto: 'Esta frase te dice cuánto espera respuesta y cuál vence pronto.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tus cotizaciones', texto: 'Esta frase te dice cuánto espera respuesta y cuál vence pronto.' },
     { sel: '[data-guia=filtros]', titulo: 'Por estado', texto: 'Esperando, vendidas, vencidas o no aceptadas. Toca para cambiar.' },
     hay('[data-guia=cotizacion]') && { sel: '[data-guia=cotizacion]', titulo: 'Cada cotización', texto: 'Tócala para mandarla en PDF por WhatsApp o, si aceptó, volverla venta con un toque.' },
     { sel: '[data-guia=nueva-cot]', titulo: 'Cotizar', texto: 'Te lleva a Vender: agrega lo que quiere y toca “Cotizar” en lugar de cobrar.' },
     { fin: true, titulo: '¡Listo!', texto: 'Orbe te avisa en Hoy cuando una cotización está por vencer.' }
   ],
   cuotas: () => [
-    { sel: '.frase-viva', titulo: 'Tus cuotas', texto: 'Esta frase te dice quién está atrasado y a cuántos te toca cobrar esta semana.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tus cuotas', texto: 'Esta frase te dice quién está atrasado y a cuántos te toca cobrar esta semana.' },
     hay('[data-tour=cuotas]') && { sel: '[data-tour=cuotas]', titulo: 'Lo que falta cobrar', texto: 'Lo que te deben en total y lo que ya está atrasado.' },
     { sel: '[data-guia=filtros]', titulo: 'Filtra', texto: 'Toca “Esta semana” para ver a quién cobrar, o “Atrasados”.' },
     hay('[data-guia=plan]') && { sel: '[data-guia=plan]', titulo: 'Cada plan', texto: 'La barra muestra cuánto ha pagado. Tócalo para anotar un pago, ver su calendario o recordarle.' },
-    { fin: true, titulo: '¡Listo!', texto: 'Para crear uno, al cobrar elige “En cuotas” o “Apartado”.' }
+    { fin: true, titulo: '¡Listo!', texto: 'Para crear uno, al cobrar toca “En cuotas” o “Apartar” (en “¿No paga todo hoy?”).' }
   ],
   reportes: x => !hay('[data-guia=cifras]') ? [
     { fin: true, titulo: 'Aquí verás cómo te va', texto: 'Cuando empieces a vender: cuánto vendes cada día, lo que más se vende y tu ganancia real.' }
   ] : [
-    { sel: '.frase-viva', titulo: 'Cómo te va', texto: 'Esta frase te dice cuánto vendiste, cómo vas contra antes y cuánto te queda de verdad.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Cómo te va', texto: 'Esta frase te dice cuánto vendiste, cómo vas contra antes y cuánto te queda de verdad.' },
     { sel: '[data-guia=periodo]', titulo: 'Elige el período', texto: '7 días, 30 días o este mes. Todo lo de abajo cambia.' },
     { sel: '[data-guia=cifras]', titulo: 'Lo que importa', texto: 'Ventas, ganancia, gastos y lo que de verdad te queda. La flecha compara con el período anterior.' },
     hay('[data-guia=resultado]') && { sel: '[data-guia=resultado]', titulo: 'A dónde se va', texto: 'De lo que vendes: lo que costó, lo que gastaste y lo que te queda.' },
@@ -136,9 +136,9 @@ const PASOS = {
     { fin: true, titulo: '¡Listo!', texto: 'Míralo una vez por semana. Más abajo están tu mejor día y tu mejor hora.' }
   ],
   equipo: x => [
-    { sel: '.frase-viva', titulo: 'Tu equipo', texto: 'Esta frase te dice quién va vendiendo más y si a alguien le falta el PIN.' },
+    hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tu equipo', texto: 'Esta frase te dice quién va vendiendo más y si a alguien le falta el PIN.' },
     { sel: '[data-guia=personas]', titulo: 'Cada persona', texto: 'Tócala para cambiar su rol o su PIN. Con PIN, cada venta dice quién la hizo.' },
-    { sel: x.tel ? '[data-guia=roles]' : '[data-tour=equipo]', titulo: 'Qué puede hacer cada rol', texto: 'Toca un permiso para darlo o quitarlo. Los de funciones apagadas salen en gris. El dueño siempre puede todo.' },
+    { sel: '[data-guia=roles]', titulo: 'Qué puede hacer cada rol', texto: 'Toca un permiso para darlo o quitarlo. Los de funciones apagadas salen en gris. El dueño siempre puede todo.' },
     { sel: '[data-guia=nuevo-perfil]', titulo: 'Agregar a alguien', texto: 'Su nombre, su rol y su PIN.' },
     { fin: true, titulo: '¡Listo!', texto: 'Dar un permiso delicado, como anular ventas, pide confirmación y queda en el registro.' }
   ],
@@ -203,6 +203,9 @@ export function GuiaPantallas() {
 
 // ---------- la frase de cada pantalla ----------
 // Una sola idea, con los números del momento; lo urgente primero.
-export function Frase({ children }) {
+// En la computadora, como en la maqueta, la frase solo va en Panel y Reportes (y en las hojas que la piden con “siempre”).
+export function Frase({ children, siempre }) {
+  const { tel, sec } = useApp();
+  if (!tel && !siempre && sec !== 'hoy' && sec !== 'reportes') return null;
   return html`<p class="frase-viva entra" aria-live="polite">${children}</p>`;
 }

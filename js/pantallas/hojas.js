@@ -156,7 +156,7 @@ function Cobrar({ d, cerrar }) {
     cuerpo: html`
       <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
         ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>
-      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true,
+      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
         montoDe: v => v === fiadoN ? 'Queda debiendo' : v === 'Saldo a favor' ? 'Tiene ' + D.m(saldoCli) : v === CUOTAS_M ? 'Paga por partes' : v === APARTADO_M ? 'Lo deja apartado' : '',
         // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
         antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>
@@ -165,6 +165,10 @@ function Cobrar({ d, cerrar }) {
         ${verAtendio && html`<${Atajo} n="persona" t=${'Atendió: ' + ((pros.find(x => x.id === pro) || {}).n || '').split(' ')[0]} on=${verPro} onClick=${() => setVerPro(!verPro)} />`}
         ${!pideCli && html`<${Atajo} n="clienteMas" t="Cliente" onClick=${() => setVerCli(true)} />`}
       </div>`}
+      ${conPlanes && !fp.varias && html`<div class="pila" style="gap:8px" data-guia="no-paga-todo"><span class="tasa-grupo" style="padding-top:0;color:var(--ink)">¿No paga todo hoy?</span><div class="atajos">
+        <${Atajo} n="calendario" t="En cuotas" on=${fp.m === CUOTAS_M} onClick=${() => fp.setM(fp.m === CUOTAS_M ? S.negocio.pays[0] : CUOTAS_M)} />
+        <${Atajo} n="etiqueta" t="Apartar" on=${fp.m === APARTADO_M} onClick=${() => fp.setM(fp.m === APARTADO_M ? S.negocio.pays[0] : APARTADO_M)} />
+      </div></div>`}
       ${metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
       ${efectivo && html`<div class="campo entra"><span>¿Con cuánto te paga?</span>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opcionesPago.map(o => html`<button type="button" class=${'chip toca' + (Math.abs(o.v - dado) < 0.005 ? ' on' : '')} style="justify-content:center;padding:0 4px;color:var(--ink)" onClick=${() => setRecibe(o.v)}>${o.ver}</button>`)}</div>
@@ -183,7 +187,7 @@ function Cobrar({ d, cerrar }) {
         <button type="button" class="chip toca" style="border:1.5px dashed var(--line);background:transparent" onClick=${() => c(() => abrir('nuevoCliente', { volver: d }))}>+ Nuevo</button></div>
         ${saldoCli > 0 && !usaSaldo && html`<span class="sub in">${cliObj.n.split(' ')[0]} tiene ${D.m(saldoCli)} a favor: elige “Saldo a favor” para usarlo.</span>`}
       </div>` : null}`,
-    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${textoBoton}</button>`
+    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${fp.ok && !(fiado && parteFiada >= total - 0.001) ? html`<${Icono} n="check" t=${18} g=${2.6} />` : null}${textoBoton}</button>`
   })} />`;
 }
 

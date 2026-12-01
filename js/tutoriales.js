@@ -93,7 +93,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'Lo fiado sale en Clientes, con los días que lleva. Cuando te pague, anotas el abono ahí.')
   ]) },
   { id: 'cuotas', g: 'Vender', t: 'Vender en cuotas o apartar', d: '1 min', i: 'calendario', req: x => x.ver('vender') && x.T.mod('cuotas') && x.puede('fiado'), pasos: x => hastaCobrar(x).concat([
-    { sel: '[data-guia=formas]', titulo: 'En cuotas o Apartado', texto: 'Entre las formas de pago están “En cuotas” y “Apartado”. Eliges la inicial, cuántas cuotas o cuántos días se lo guardas.' },
+    { sel: '[data-guia=no-paga-todo], [data-guia=formas]', titulo: 'En cuotas o Apartar', texto: 'Debajo de las formas de pago, en “¿No paga todo hoy?”, toca “En cuotas” o “Apartar”. Eliges la inicial, cuántas cuotas o cuántos días se lo guardas.' },
     practicaCobrar(),
     fin('¡Listo!', 'Lo vendido en cuotas sale en Cuotas: quién está atrasado y a quién cobrarle esta semana.')
   ]) },
@@ -110,8 +110,9 @@ export const TUTORIALES = [
 
   { id: 'abono', g: 'Clientes', t: 'Cobrarle a quien te debe', d: '1 min', i: 'personas', req: x => x.ver('clientes') && x.T.mod('fiado') && x.puede('clientes'), pasos: x => llegar(x, 'clientes', 'Clientes').concat([
     { sel: '[data-tour=deben]', titulo: 'Quién te debe', texto: 'Lo que te deben en total. Abajo va cada cliente, el que más debe de primero; en rojo, los de más de 15 días.' },
-    { sel: '[data-guia=recordar]', titulo: 'Recordarle', texto: 'Se abre WhatsApp con el mensaje armado: cuánto debe y desde cuándo. Solo lo envías.' },
-    { sel: '[data-guia=abono]', titulo: 'Cuando te pague', texto: 'Tocas aquí, escribes cuánto te dio y cómo. Entra a la caja de hoy y baja su deuda.' },
+    ...(x.tel ? [{ sel: '[data-guia=recordar]', titulo: 'Recordarle', texto: 'Se abre WhatsApp con el mensaje armado: cuánto debe y desde cuándo. Solo lo envías.' },
+    { sel: '[data-guia=abono]', titulo: 'Cuando te pague', texto: 'Tocas aquí, escribes cuánto te dio y cómo. Entra a la caja de hoy y baja su deuda.' }]
+    : [{ sel: '[data-guia=cliente]', titulo: 'Recordarle o anotar su pago', texto: 'Toca el cliente. Ahí está “Recordar por WhatsApp” (el mensaje ya armado) y “Anotar abono” cuando te pague: entra a la caja de hoy y baja su deuda.' }]),
     fin('¡Listo!', 'Orbe te avisa en Hoy cuando alguien se atrasa.')
   ]) },
   { id: 'cliente', g: 'Clientes', t: 'Agregar un cliente', d: '1 min', i: 'personas', req: x => x.ver('clientes') && x.puede('clientes'), pasos: x => llegar(x, 'clientes', 'Clientes').concat([

@@ -143,32 +143,31 @@ export function Inventario() {
       ${(pp || puede('reponer')) && T.mod('compras') && html`<button type="button" class="btn2 toca inv-accion suave" data-tour="factura" onClick=${() => abrir('factura')}><${Icono} n="camara" t=${16} />Cargar factura con foto</button>`}
     </div>`}`;
 
+  // Computadora (maqueta): pestañas y herramientas en píldoras arriba; cuatro cifras; tabla con cuánto hay (y su barra),
+  // costo, precio, ganancia, estado y “+ Llegó”. Al tocar una fila se edita el producto.
+  const totAp = Object.keys(ap).reduce((a, k) => a + ap[k], 0);
+  const HerrPc = herr.length ? html`<span class="fila entra" data-tour="escanear" style="gap:8px;flex-wrap:wrap">${herr.slice().reverse().map(h => html`<button type="button" key=${h[1]} class="btn2 chico suave-acc toca" onClick=${h[2]}><${Icono} n=${h[0]} t=${15} />${h[1] === 'Factura' ? 'Factura con foto' : h[1] === 'Precios' ? 'Cambiar precios' : h[1]}${h[3] > 0 ? html` <b class="num">${h[3]}</b>` : null}</button>`)}</span>` : null;
   return html`
-    ${FraseInv}
-    <div class="cifras">
-      <div class="tarjeta cifra entra"><span class="sub">Valor en estantes</span><span class="v num">${vg ? D.m(valor) : '—'}</span><span class="sub faint">a precio de costo</span></div>
-      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Ganas en promedio</span><span class="v num in">${vg ? Math.round(margen * 100) + ' %' : '—'}</span><span class="sub faint">por cada venta</span></div>
-      <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Por reponer</span><span class="v num amber">${bajos.length}</span><span class="sub faint">debajo del mínimo</span></div>
-      <div class="tarjeta cifra entra" style="--i:3"><span class="sub">Productos</span><span class="v num">${conStock.length}</span><span class="sub faint">con existencia</span></div>
-    </div>
+    <div class="fila" style="flex-wrap:wrap;gap:10px">${Pestañas}<span style="flex:1"></span>${HerrPc}${pp && html`<button type="button" class="btn2 chico acento toca" data-guia="agregar" onClick=${nuevo}><${Icono} n="mas1" t=${15} g=${2.4} />${filtro === 'Servicios' ? 'Nuevo servicio' : 'Nuevo producto'}</button>`}</div>
+    ${filtro !== 'Servicios' && html`<div class="cifras">
+      <div class="tarjeta cifra entra"><span class="sub">En estantes, a costo</span><span class="v num">${vg ? D.m(valor) : '—'}</span><span class="sub faint">Lo que pagaste. No es dinero en caja.</span></div>
+      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Te deja al venderlo</span><span class="v num in">${vg ? Math.round(margen * 100) + ' %' : '—'}</span><span class="sub faint">${vg ? D.m(conStock.reduce((a, p) => a + p.q * (p.p - p.c), 0)) + ' si vendes todo' : 'por cada venta'}</span></div>
+      <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Por reponer</span><span class="v num amber">${bajos.length}</span><span class="sub faint">debajo de su aviso</span></div>
+      ${conPer ? html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Apartadas</span><span class="v num" style="color:var(--blue-text, var(--c2))">${totAp}</span><span class="sub faint">para encargos</span></div>`
+        : html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Productos</span><span class="v num">${conStock.length}</span><span class="sub faint">con existencia</span></div>`}
+    </div>`}
     <div class="pila">
-        <div class="fila" style="flex-wrap:wrap;gap:12px">${Pestañas}<span style="flex:1"></span>${Herramientas}${pp && html`<button type="button" class="btn2 lleno toca" data-guia="agregar" onClick=${() => filtro === 'Servicios' ? editarP({ svc: true }) : editarP({ g: grupo && grupo !== 'sin' ? grupo : '' })}>${filtro === 'Servicios' ? '+ Servicio' : '+ Producto'}</button>`}</div>
         ${Buscador(deTab)}
         ${filtro === 'Servicios' ? ListaServicios : html`<div class="tabla-caja"><table class="tabla">
-          <thead><tr><th>Producto</th><th>Grupo</th><th>Código</th><th class="der">Costo</th><th class="der">Precio</th><th class="der">Tienes</th><th class="der">Mínimo</th><th>Estado</th><th></th></tr></thead>
-          <tbody>${lista.map((p, i) => { const e = estado(p); return html`<tr key=${p.id} data-guia="producto" style=${{ animationDelay: i * 25 + 'ms' }}>
-            <td>${p.foto ? html`<span class="fila" style="gap:10px;display:inline-flex;vertical-align:middle">${FotoProd(p, 30)}<b style="font-weight:600">${p.n}</b></span>` : html`<b style="font-weight:600">${p.n}</b>`}${p.usd > 0 ? html` <span class="pildora t-ver" title="Precio atado al dólar">US$ ${p.usd}</span>` : null}${vg && p.c > 0 && p.p < p.c * 1.05 ? html` <span class="pildora t-ros">Sin ganancia</span>` : null}</td><td>${PillGrupo(p)}</td><td class="muted num">${p.cod || '—'}</td>
-            <td class="der num muted">${vg ? D.m(p.c) : '—'}</td><td class="der num">${D.m(p.p)}</td>
-            <td class="der num"><b style=${{ color: e[2] }}>${verQ(p.q)}</b></td><td class="der num muted">${p.min}</td>
-            <td><span class=${'pildora ' + e[1]}>${e[0]}</span></td>
-            <td class="der"><span class="fila" style="gap:6px;justify-content:flex-end">${puede('reponer') && html`<button type="button" class="btn2 chico verde toca" onClick=${() => abrir('reponer', { pid: p.id })}>Reponer</button>`}${pp && html`<button type="button" class="btn2 chico toca" onClick=${() => editarP({ pid: p.id })}>Editar</button>`}</span></td>
+          <thead><tr><th>Producto</th><th>Hay</th>${vg ? html`<th class="der">Costo</th>` : null}<th class="der">Precio</th>${vg ? html`<th class="der">Ganas</th>` : null}<th>Estado</th><th></th></tr></thead>
+          <tbody>${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`<tr key=${p.id} data-guia="producto" class=${pp ? 'toca' : ''} style=${{ animationDelay: i * 25 + 'ms', cursor: pp ? 'pointer' : 'default' }} onClick=${() => pp && editarP({ pid: p.id })}>
+            <td><span class="fila" style="gap:10px;display:inline-flex;vertical-align:middle">${FotoProd(p, 32, html`<span class="ic" style=${Object.assign({ width: '32px', height: '32px', borderRadius: '10px', fontSize: '11px', fontWeight: 700 }, g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p))}>${p.ab}</span>`)}<b style="font-weight:600">${p.n}</b>${PillPer(p)}${p.usd > 0 ? html`<span class="pildora t-ver" title="Precio atado al dólar">US$ ${p.usd}</span>` : null}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora t-ros">Sin ganancia</span>` : null}</span></td>
+            <td style="min-width:130px"><b class="num">${verQ(p.q, u)}</b><span class="barra-prog" style="display:block;margin-top:5px;max-width:120px"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span></td>
+            ${vg ? html`<td class="der num muted">${D.m(p.c)}</td>` : null}<td class="der num">${D.m(p.p)}</td>
+            ${vg ? html`<td class="der num in">${p.p ? Math.round((p.p - p.c) / p.p * 100) : 0} %</td>` : null}
+            <td>${p.q === 0 ? html`<span class="pildora t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora t-amb">Queda poco</span>` : null}${conPer && ap[p.id] ? html` <span class="pildora t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</td>
+            <td class="der">${pr && html`<button type="button" class="btn2 chico suave-acc toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${ev => { ev.stopPropagation(); abrir('reponer', { pid: p.id }); }}><${Icono} n="mas1" t=${14} g=${2.6} />Llegó</button>`}</td>
           </tr>`; })}</tbody>
         </table>${lista.length ? null : q.trim() ? NoHay(lista, base) : html`<p class="vacio">${grupo ? 'No hay nada en este grupo.' : 'Nada por reponer.'}</p>`}</div>`}
-    </div>
-    <div class="mitades">
-      ${vg && html`<section class="tarjeta entra" style="--i:3"><div class="tarjeta-tit">Lo que más te deja<span class="sub">ganancia, 30 días</span></div>
-        <${BarrasH} total=${top.reduce((a, t) => a + Math.max(0, t.g), 0)} datos=${top.slice().sort((a, b) => b.g - a.g).slice(0, 6).map((t, i) => ({ n: t.n, v: t.g, txt: D.m(t.g), c: color(i), sub: verQ(t.q) + ' vendidos' }))} /></section>`}
-      ${vg && html`<section class="tarjeta entra" style="--i:4"><div class="tarjeta-tit">Dónde está tu dinero<span class="sub">a costo</span></div>
-        <${BarrasH} total=${conStock.reduce((a, p) => a + p.q * p.c, 0)} datos=${conStock.slice().sort((a, b) => b.q * b.c - a.q * a.c).slice(0, 6).map((p, i) => ({ n: p.n, v: p.q * p.c, txt: D.m(p.q * p.c), c: color(i + 2), sub: p.q + ' und' }))} /></section>`}
     </div>`;
 }

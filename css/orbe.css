@@ -71,7 +71,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.02em; font-weight: 700; }
 
 /* ---------- piezas ---------- */
 .tarjeta { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); min-width: 0; }
-.tarjeta > h3, .tarjeta-tit { font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.tarjeta > h3, .tarjeta-tit { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .tarjeta-tit .sub { font-weight: 500; letter-spacing: 0; }
 .pila { display: flex; flex-direction: column; gap: 12px; }
 .fila { display: flex; align-items: center; gap: 12px; }
@@ -110,7 +110,7 @@ html.tel .boton-ayuda::after { content: ''; position: absolute; inset: -8px; }
 .inter::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .34s var(--bounce); }
 .opcion:active .inter::after { transform: scaleX(1.18); transform-origin: left; }
 .opcion:active .inter.on::after { transform: translateX(18px) scaleX(1.18); transform-origin: right; }
-.inter.on { background: var(--in); }
+.inter.on { background: var(--primary); }
 .inter.on::after { transform: translateX(18px); }
 .opcion { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; border: 0; background: none; padding: 0; text-align: left; }
 /* Dos interruptores seguidos con textos de dos líneas no quedan pegados. */
@@ -1621,3 +1621,33 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .tel .una-tel { grid-template-columns: minmax(0, 1fr); }
 /* Títulos de grupo en minúscula, como en la maqueta (celular y computadora). */
 .titulo-funciones, .ajustes-temas small, .grupo-funciones small, .cita-bloque, .orbe-tit { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+/* Reportes en la computadora, como en la maqueta */
+.rep-insight .frase-viva { position: relative; margin: 0; padding: 14px 18px 14px 58px; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--accent-soft); border-radius: 18px; }
+.rep-insight .frase-viva b { color: var(--accent-text); }
+.rep-insight .frase-viva b.r { color: var(--out); }
+.rep-insight .frase-viva b.v { color: var(--in-text, var(--in)); }
+.rep-insight .frase-viva::before { content: ""; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 10px; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z'/%3E%3C/svg%3E") center / 17px no-repeat; }
+.rep-acc-pc .btn2 { background: var(--accent-soft); color: var(--accent-text); }
+.rep-pagos { display: flex; flex-direction: column; }
+.rep-pagos .fila { min-height: 44px; gap: 10px; font-size: 14px; font-weight: 600; }
+.rep-pagos .fila b { font-size: 15px; }
+.cifras .cifra .v.in { color: var(--in-text, var(--in)); }
+.cifras .cifra .v.out { color: var(--out); }
+/* Atajos de Cobrar como pastillas (Dividir pago, Atendió, Cliente, En cuotas, Apartar), como en la maqueta */
+.atajos { display: flex; flex-wrap: wrap; gap: 8px; }
+.atajo { flex: 1 1 auto; flex-direction: row; min-height: 44px; padding: 0 14px; gap: 7px; border-radius: 21px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; }
+.atajo svg { width: 16px; height: 16px; color: currentColor; }
+.atajo.on { background: var(--primary); color: #fff; border-color: transparent; }
+.btn svg { flex: none; }
+/* Computadora como la maqueta: tres cifras arriba, sin íconos. */
+.cifras.tres-k { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cifras.tres-k .cifra .v.corta { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pct-pill { flex: none; min-width: 48px; padding: 4px 8px; border-radius: 10px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.orden-col .orden-num { color: var(--ink); }
+/* Ajustes en la computadora (maqueta): cada grupo en su tarjeta blanca, con el título afuera e íconos grandes. */
+.ajustes-dos { grid-template-columns: 300px minmax(0, 1fr); }
+.ajustes-temas { padding: 0 2px 12px; gap: 6px; background: none; box-shadow: none; border-radius: 0; }
+.ajustes-temas small { padding: 10px 6px 6px; color: var(--muted); }
+.aj-menu { display: flex; flex-direction: column; padding: 6px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+.ajustes-temas button { min-height: 50px; gap: 12px; padding: 6px 10px; color: var(--ink); font-size: 15px; font-weight: 550; }
+.ajustes-temas button .ic { width: 34px; height: 34px; border-radius: 10px; }

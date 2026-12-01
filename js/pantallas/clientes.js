@@ -9,15 +9,15 @@ import { Icono, Chips, iniciales, TONOS, hace } from '../ui.js';
 import { Vacio } from './empezar.js';
 
 export function Clientes() {
-  const { S, D, T, tel, abrir, puede } = useApp();
+  const { S, D, P, T, tel, abrir, puede } = useApp();
   const pc = puede('clientes');
   // Sin fiado (barbería, salón…) no se habla de deudas: solo la lista de clientes.
   const fiado = T.mod('fiado');
   const todos = deudores();
-  const [filtro, setFiltro] = useState(fiado && todos.some(c => c.deuda > 0) ? 'Deben' : 'Todos');
+  const [filtro, setFiltro] = useState(tel && fiado && todos.some(c => c.deuda > 0) ? 'Deben' : 'Todos');
   const deben = todos.filter(c => c.deuda > 0), tot = deben.reduce((a, c) => a + c.deuda, 0);
   const lista = filtro === 'Deben' ? deben : filtro === 'Empresas' ? todos.filter(c => c.tipo === 'empresa') : todos;
-  const opciones = (fiado ? ['Deben', 'Todos'] : ['Todos']).concat(S.negocio.escala === 'empresa' && (filtro === 'Empresas' || todos.some(c => c.tipo === 'empresa')) ? ['Empresas'] : []);
+  const opciones = (fiado ? (tel ? ['Deben', 'Todos'] : ['Todos', 'Deben']) : ['Todos']).concat(S.negocio.escala === 'empresa' && (filtro === 'Empresas' || todos.some(c => c.tipo === 'empresa')) ? ['Empresas'] : []);
   const viejo = c => c.desde && Date.now() - c.desde > 15 * 86400000;
   // Celular: la tarjeta solo dice el total; la lista de abajo ya va del que más debe al que menos (sin repetirlos).
   const vencidoTel = deben.filter(viejo).reduce((a, c) => a + c.deuda, 0);
@@ -71,30 +71,26 @@ export function Clientes() {
     ${opciones.length > 1 && html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />`}
     ${lista.length ? html`<section class="tarjeta cli-lista entra">${lista.map(FilaTel)}</section>` : html`<p class="vacio">${filtro === 'Deben' ? 'Nadie te debe. Así da gusto.' : 'Todavía no tienes clientes.'}</p>`}`;
 
+  // Computadora: como la maqueta. Arriba filtros y botón; tres cifras; tabla con cédula, compras, última y lo que debe.
   const vencido = deben.filter(viejo).reduce((a, c) => a + c.deuda, 0);
-  const mes0 = new Date(); mes0.setDate(1); mes0.setHours(0, 0, 0, 0);
-  const cobrado = S.abonos.filter(a => a.t >= mes0.getTime()).reduce((a, x) => a + x.v, 0);
-  const cifras = [['Te deben', tot, deben.length + ' clientes', 'var(--amber)', 'reloj'], ['Vencido', vencido, 'más de 15 días', 'var(--out)', 'alerta'], ['Cobrado este mes', cobrado, 'en abonos', 'var(--in)', 'check'], ['Clientes', todos.length, (n => n === 1 ? '1 compró este mes' : n + ' compraron este mes')(todos.filter(c => c.ultima > Date.now() - 30 * 86400000).length), 'var(--c1)', 'personas', 'cuenta']];
-  const cifrasV = fiado ? cifras : cifras.slice(3);
+  const mejor = todos.slice().sort((a, b) => b.compras - a.compras)[0];
+  const k3 = [
+    fiado ? ['Te deben', html`<${Monto} v=${tot} f=${D.m} clase="v amber" />`, deben.length + (deben.length === 1 ? ' cliente' : ' clientes') + ' · ' + (vencido > 0.004 ? D.m(vencido) + ' vencido' : 'nada vencido')] : ['Clientes', html`<span class="v num">${todos.length}</span>`, 'en tu lista'],
+    ['Compraron este mes', html`<span class="v num">${mesCompran}</span>`, 'de ' + todos.length + (todos.length === 1 ? ' cliente' : ' clientes')],
+    ['Mejor cliente', html`<span class="v corta">${mejor && mejor.compras ? mejor.n : '—'}</span>`, mejor && mejor.compras ? mejor.compras + (mejor.compras === 1 ? ' compra' : ' compras') : 'aún sin compras']
+  ];
   return html`
-    ${FraseClientes}
-    <div class=${fiado ? 'cifras' : 'rejilla-2'}>${cifrasV.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="fila" style="gap:8px"><span class="simb-c" style=${{ '--c': k[3] }}><${Icono} n=${k[4]} t=${14} g=${2.2} /></span><span class="sub">${k[0]}</span></span>${k[5] === 'cuenta' ? html`<span class="v num">${k[1]}</span>` : html`<${Monto} v=${k[1]} f=${D.m} clase="v" />`}<span class="sub faint">${k[2]}</span></div>`)}</div>
-    <div class=${fiado ? 'con-lado' : ''}>
-      <div class="pila">
-        <div class="fila"><${Chips} opciones=${opciones} valor=${filtro} onCambio=${setFiltro} chico /><span style="flex:1"></span>${pc && html`<button type="button" class="btn2 lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
-        <div class="tabla-caja entra"><table class="tabla">
-          <thead><tr><th>Cliente</th><th>Teléfono</th>${S.negocio.escala === 'empresa' ? html`<th>Tipo</th>` : null}${fiado ? html`<th class="der">Debe</th><th>Desde</th>` : null}<th>Compras</th><th></th></tr></thead>
-          <tbody>${lista.map((c, i) => html`<tr key=${c.id} style=${{ animationDelay: i * 25 + 'ms' }}>
-            <td><button type="button" class="fila" data-guia="cliente" style="border:0;background:none;padding:0;color:var(--ink);gap:10px" onClick=${() => abrir('cliente', { cid: c.id })}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:32px;height:32px;font-size:12px">${iniciales(c.n)}</span><b style="font-weight:600">${c.n}</b></button></td>
-            <td class="muted">${c.tel || '—'}</td>
-            ${S.negocio.escala === 'empresa' ? html`<td><span class=${'pildora ' + (c.tipo === 'empresa' ? 't-vio' : 't-azu')}>${c.tipo === 'empresa' ? 'Empresa' : 'Persona'}</span></td>` : null}
-            ${fiado ? html`<td class=${'der num ' + (c.deuda > 0 ? (viejo(c) ? 'out' : 'amber') : 'faint')}><b>${D.m(c.deuda)}</b></td>
-            <td>${c.deuda > 0 ? html`<span class=${'pildora ' + (viejo(c) ? 't-ros' : 't-amb')}>${hace(c.desde)}</span>` : html`<span class="pildora t-ver">Al día</span>`}</td>` : null}
-            <td class="muted num">${c.compras}</td>
-            <td class="der">${c.deuda > 0 && html`<span class="fila" style="gap:6px;justify-content:flex-end"><button type="button" class="btn2 chico verde toca" data-guia="recordar" onClick=${() => abrir('recordar', { cid: c.id })}>Recordar</button>${pc && html`<button type="button" class="btn2 chico toca" data-guia="abono" onClick=${() => abrir('abono', { cid: c.id })}>Abono</button>`}</span>`}</td>
-          </tr>`)}</tbody>
-        </table>${lista.length ? null : html`<p class="vacio">Nada por aquí con ese filtro.</p>`}</div>
-      </div>
-      ${fiado && Resumen}
-    </div>`;
+    <div class="fila entra" style="gap:10px;flex-wrap:wrap">${opciones.length > 1 ? html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />` : null}<span style="flex:1"></span>${pc && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
+    <div class="cifras tres-k" data-tour="deben">${k3.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span>${k[1]}<span class="sub faint">${k[2]}</span></div>`)}</div>
+    <div class="tabla-caja entra"><table class="tabla">
+      <thead><tr><th>Cliente</th><th>${P.id === 'VE' ? 'Cédula o RIF' : 'Documento'}</th>${S.negocio.escala === 'empresa' ? html`<th>Tipo</th>` : null}<th class="der">Compras</th><th>Última</th>${fiado ? html`<th class="der">Te debe</th>` : null}</tr></thead>
+      <tbody>${lista.map((c, i) => html`<tr key=${c.id} class="toca" style=${{ animationDelay: i * 25 + 'ms', cursor: 'pointer' }} onClick=${() => abrir('cliente', { cid: c.id })}>
+        <td><button type="button" class="fila" data-guia="cliente" style="border:0;background:none;padding:0;color:var(--ink);gap:10px" onClick=${e => { e.stopPropagation(); abrir('cliente', { cid: c.id }); }}><span class="logo redondo t-gris" style="width:32px;height:32px;font-size:12px">${iniciales(c.n)}</span><b style="font-weight:600">${c.n}</b></button></td>
+        <td class="num">${c.doc || html`<span class="faint">—</span>`}</td>
+        ${S.negocio.escala === 'empresa' ? html`<td><span class=${'pildora ' + (c.tipo === 'empresa' ? 't-vio' : 't-azu')}>${c.tipo === 'empresa' ? 'Empresa' : 'Persona'}</span></td>` : null}
+        <td class="der num">${c.compras}</td>
+        <td>${c.ultima ? hace(c.ultima) : html`<span class="faint">—</span>`}</td>
+        ${fiado ? html`<td class="der">${c.deuda > 0 ? html`<b class=${'num ' + (viejo(c) ? 'out' : 'amber')}>${D.m(c.deuda)}</b><div class="sub faint" style="font-size:12px">${hace(c.desde)}</div>` : html`<span class="faint">—</span>`}</td>` : null}
+      </tr>`)}</tbody>
+    </table>${lista.length ? null : html`<p class="vacio">${filtro === 'Deben' ? 'Nadie te debe. Así da gusto.' : 'Nada por aquí con ese filtro.'}</p>`}</div>`;
 }

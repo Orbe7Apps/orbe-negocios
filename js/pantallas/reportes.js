@@ -136,12 +136,15 @@ export function Reportes() {
     <div class="rejilla-2" data-guia="cifras">${Cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} key=${mon} v=${k[1]} f=${fm} clase=${'v' + (k[3] === 'var(--in)' ? ' in' : k[3] === 'var(--out)' ? ' out' : '')} /><span class="faint corta" style=${{ fontSize: '11px', color: k[4] }}>${k[2]}</span></div>`)}</div>
     ${bloques.linea}${bloques.resultado}${bloques.pagos}${bloques.productos}${bloques.semana}${bloques.comisiones}${bloques.horas}${bloques.sucursales}`;
 
+  // Computadora, como en la maqueta: filtros arriba, la frase en tarjeta morada, cifras sin íconos y “Cómo te pagaron” en lista junto a Ventas por día.
+  const ComoPagaron = html`<section class="tarjeta entra" style="--i:5;padding-bottom:6px"><div class="tarjeta-tit">Cómo te pagaron</div>
+    ${pagos.length ? html`<div class="rep-pagos">${pagos.map(x => html`<div class="fila" key=${x.n}><span class="crece corta">${x.n}</span><b class="num">${fm(x.v)}</b></div>`)}</div>` : html`<p class="vacio">Sin ventas.</p>`}</section>`;
   return html`
-    ${FraseRep}
-    <div class="fila"><span data-guia="periodo"><${Chips} opciones=${PERIODOS} valor=${per} onCambio=${setPer} chico /></span><span style="flex:1"></span>${Moneda}${Acciones}</div>
-    <div class="cifras" data-guia="cifras">${Cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="fila" style="gap:8px"><span class="simb-c" style=${{ '--c': k[3] === 'var(--ink)' ? 'var(--c1)' : k[3] }}><${Icono} n=${k[5]} t=${14} g=${2.2} /></span><span class="sub">${k[0]}</span></span><${Monto} key=${mon} v=${k[1]} f=${fm} clase="v" /><span class="sub" style=${{ color: k[4] || 'var(--faint)' }}>${k[2]}</span></div>`)}</div>
-    <div class="dos-uno">${bloques.linea}${bloques.resultado}</div>
-    <div class="tres estira">${bloques.pagos}${bloques.productos}${bloques.semana}</div>
+    <div class="fila" style="gap:8px;flex-wrap:wrap"><div class="segmento" data-guia="periodo" role="group" aria-label="Período">${PERIODOS.map(o => html`<button type="button" key=${o.v} class=${per === o.v ? 'on' : ''} aria-pressed=${per === o.v ? 'true' : 'false'} onClick=${() => setPer(o.v)}>${o.n}</button>`)}</div>${Moneda}<span style="flex:1"></span><span class="rep-acc-pc">${Acciones}</span></div>
+    <div class="rep-insight">${FraseRep}</div>
+    <div class="cifras" data-guia="cifras">${Cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} key=${mon} v=${k[1]} f=${fm} clase=${'v' + (k[3] === 'var(--in)' ? ' in' : k[3] === 'var(--out)' ? ' out' : '')} /><span class="sub" style=${{ color: k[4] || 'var(--faint)' }}>${k[2]}</span></div>`)}</div>
+    <div class="dos-uno">${bloques.linea}${ComoPagaron}</div>
+    <div class="tres estira">${bloques.resultado}${bloques.productos}${bloques.semana}</div>
     ${bloques.comisiones && html`<div class="mitades">${bloques.comisiones}${bloques.horas}</div>`}${!bloques.comisiones && bloques.horas}
     ${bloques.sucursales}`;
 }

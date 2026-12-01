@@ -2,7 +2,7 @@
 import { html, render, useState, useEffect } from './lib/preact-htm.js';
 import { Ctx } from './ctx.js';
 import { iniciarTeclado } from './teclado.js';
-import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada } from './datos.js';
+import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada, estadoCot } from './datos.js';
 import { CorrerTutorial, Tutoriales } from './tutoriales.js';
 import { ChipTasa } from './pantallas/tasas.js';
 import { puede, rolDe } from './permisos.js';
@@ -259,11 +259,11 @@ function subtitulo(s, { S, E, suc, T }) {
   return {
     hoy: f.charAt(0).toUpperCase() + f.slice(1) + ' · ' + donde,
     vender: 'Escanea o toca los productos · F12 para cobrar',
-    ordenes: 'Recibe, sigue y entrega trabajos y pedidos · arrastra las tarjetas para cambiar el estado',
-    cotizaciones: 'Listas con precios para tus clientes · se convierten en venta cuando aceptan',
-    clientes: 'Quién te debe y su historial',
+    ordenes: 'Arrastra entre columnas para cambiar el estado',
+    cotizaciones: (n => n ? n + (n === 1 ? ' espera respuesta' : ' esperan respuesta') : 'Listas con precios para tus clientes')((S.cotizaciones || []).filter(c => estadoCot(c) === 'pendiente').length),
+    clientes: s === 'clientes' ? (l => l.length + (l.length === 1 ? ' cliente' : ' clientes') + (T.mod('fiado') ? ' · ' + l.filter(c => c.deuda > 0).length + ' te deben' : ''))(deudores()) : '',
     inventario: T.inv ? 'Lo que tienes y lo que falta' : 'Precios y duración',
-    gastos: 'Lo que gastas y lo que debes',
+    gastos: (m => m.charAt(0).toUpperCase() + m.slice(1))(new Date().toLocaleDateString('es', { month: 'long' })),
     reportes: donde,
     equipo: 'Perfiles de tu equipo y lo que cada uno puede hacer',
     tutoriales: 'Aprende tocando: cada tutorial se hace en tus pantallas',

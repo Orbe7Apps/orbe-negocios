@@ -30,7 +30,7 @@ export function Caja({ d, cerrar }) {
   const pc = puede('cierre') || puede('vender');
   // La frase de arriba: cuánto efectivo debe haber y qué toca hacer.
   const esperado = efect.reduce((a, k) => a + (turno.esperado[k] || 0), 0);
-  const FraseCaja = html`<${Frase}>${!abierta ? (esperado > 0 ? html`Ya hay <b class="v num">${D.m(esperado)}</b> en efectivo de ventas. Abre la caja con el fondo para que el cierre <b>cuadre</b>.` : html`Abre la caja con el efectivo para dar vuelto. Así, al cerrar, sabrás si <b>cuadra</b>.`)
+  const FraseCaja = html`<${Frase} siempre>${!abierta ? (esperado > 0 ? html`Ya hay <b class="v num">${D.m(esperado)}</b> en efectivo de ventas. Abre la caja con el fondo para que el cierre <b>cuadre</b>.` : html`Abre la caja con el efectivo para dar vuelto. Así, al cerrar, sabrás si <b>cuadra</b>.`)
     : html`Debe haber <b class="v num">${D.m(esperado)}</b> en efectivo${efect.length > 1 ? ', sumando todas las monedas' : ''}. Al terminar, cuéntalo y cierra.`}</${Frase}>`;
   return html`<${Hoja} titulo="Caja" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`

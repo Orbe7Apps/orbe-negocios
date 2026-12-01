@@ -56,8 +56,9 @@ function TarjetaOrden({ o, i, compacta, arrastrable, tablero }) {
         : html`<span class=${'pildora ' + e.tono}>${o.estado === 'lista' && o.avisado ? 'Lista · avisado' : e.n}</span>`}</span>
     <b class="orden-que">${o.que}</b>
     <span class="sub corta">${nombreCli(S, o)}${compacta ? '' : ' · entrega ' + cuando(o.entrega) + (resp ? ' · ' + resp.split(' ')[0] : '')}</span>
-    ${!compacta && o.estado !== 'cancelada' && html`<span class="barra-prog"><i style=${{ width: Math.round(avance(o) * 100) + '%', background: e.c }}></i></span>`}
+    ${!compacta && !tablero && o.estado !== 'cancelada' && html`<span class="barra-prog"><i style=${{ width: Math.round(avance(o) * 100) + '%', background: e.c }}></i></span>`}
     ${o.estado === 'cancelada' ? html`<span class="sub">Cancelada</span>`
+      : tablero && !compacta ? (saldo(o) > 0 ? html`<b class="o2-debe num" style="font-size:13px">Debe ${D.m(saldo(o))}</b>` : html`<span class="pildora t-ver chica" style="align-self:flex-start">Pagada</span>`)
       : html`<span class="fila sub num" style="gap:6px"><span class="crece corta">${compacta ? D.m(total(o)) : 'Total ' + D.m(total(o)) + (ant > 0 ? ' · abonó ' + D.m(ant) : '')}</span>${o.estado !== 'entregada' && saldo(o) > 0 && html`<b style="color:var(--ink)">Debe ${D.m(saldo(o))}</b>`}${o.estado === 'entregada' && html`<span class="pildora t-ver">Cobrada</span>`}</span>`}
   </button>`;
 }
@@ -121,13 +122,19 @@ export function Ordenes() {
     estadoOrden(o.id, k); avisar(numeroOrden(o) + ': ' + estadoDe(k).n.toLowerCase());
   };
   const canceladas = buscadas.filter(o => o.estado === 'cancelada');
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const hoyE = abiertas.filter(o => o.entrega >= d0.getTime() && o.entrega < d0.getTime() + DIA);
   return html`
-    ${FraseOrdenes}
-    <div class="fila entra" style="gap:12px;flex-wrap:wrap">${Buscador}<span class="sub crece">${abiertas.length} abiertas${atrasadas.length ? ' · ' : ''}${atrasadas.length ? html`<b class="out">${atrasadas.length} atrasadas</b>` : ''} · por cobrar ${D.m(porCobrar)}</span>
-      ${pp && html`<button type="button" class="btn2 lleno toca" data-tour="nueva-orden" onClick=${nueva}>+ Nueva orden</button>`}</div>
+    <div class="cifras tres-k">
+      <div class="tarjeta cifra entra"><span class="sub">Abiertas</span><span class="v num">${abiertas.length}</span><span class=${'sub' + (atrasadas.length ? ' out' : ' faint')}>${atrasadas.length ? atrasadas.length + (atrasadas.length === 1 ? ' atrasada' : ' atrasadas') : 'ninguna atrasada'}</span></div>
+      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Por cobrar</span><span class=${'v num' + (porCobrar > 0 ? ' amber' : '')}>${D.m(porCobrar)}</span><span class="sub faint">${anticipos > 0 ? 'anticipos ' + D.m(anticipos) : 'sin anticipos'}</span></div>
+      <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Para entregar hoy</span><span class="v num">${hoyE.length}</span><span class="sub faint corta">${hoyE.length ? hoyE.map(numeroOrden).join(', ') : 'nada para hoy'}</span></div>
+    </div>
+    <div class="fila entra" style="gap:12px;flex-wrap:wrap">${Buscador}<span class="crece"></span>
+      ${pp && html`<button type="button" class="btn2 chico acento toca" data-tour="nueva-orden" onClick=${nueva}>+ Orden</button>`}</div>
     <div class="tablero-ordenes" data-tour="ordenes">${columnas.map(({ e, lista }) => html`
       <section key=${e.k} class=${'orden-col' + (sobre === e.k ? ' sobre' : '')} onDragOver=${ev => { ev.preventDefault(); if (sobre !== e.k) setSobre(e.k); }} onDragLeave=${ev => { if (!ev.currentTarget.contains(ev.relatedTarget)) setSobre(''); }} onDrop=${ev => soltar(ev, e.k)}>
-        <h3 class="fila"><i class="punto-grupo" style=${{ background: e.c }}></i><span class="crece">${e.k === 'entregada' ? 'Entregadas (7 días)' : e.n + (e.k === 'proceso' ? '' : 's')}</span><span class="sub num">${lista.length}</span></h3>
+        <h3 class="fila"><span class="crece">${e.n}</span><span class="sub num">${lista.length}</span></h3>
         ${lista.map((o, i) => html`<${TarjetaOrden} key=${o.id} o=${o} i=${i} compacta=${e.k === 'entregada'} tablero arrastrable=${pp && ordenAbierta(o)} />`)}
         ${!lista.length && html`<p class="sub faint" style="text-align:center;padding:14px 6px">${e.k === 'recibida' ? 'Las órdenes nuevas llegan aquí' : 'Arrastra una orden aquí'}</p>`}
       </section>`)}</div>

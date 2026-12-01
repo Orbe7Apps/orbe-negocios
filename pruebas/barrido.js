@@ -34,7 +34,7 @@ const MODOS = (process.argv[3] || 'tel,pc').split(',');
       for (const nRaw of nombres.map(x => x.split('\n')[0].trim()).filter(Boolean)) {
         if (/Empezar de nuevo/.test(nRaw)) continue;
         try {
-          if (modo === 'pc') { if (await p.locator('.hoja').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(450); } await p.locator('.ajustes-temas button', { hasText: nRaw }).first().click({ timeout: 5000 }); }
+          if (modo === 'pc') { if (await p.locator('.hoja').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(450); } if (!(await p.locator('.ajustes-temas').count())) { await p.evaluate(() => { location.hash = 'mas'; }); await p.waitForTimeout(500); } await p.locator('.ajustes-temas button', { hasText: nRaw }).first().click({ timeout: 5000 }); }
           else { if (await p.locator('.hoja').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(450); } await p.evaluate(() => { location.hash = 'mas'; }); await p.waitForTimeout(300); const v0 = p.locator('button.volver'); if (await v0.count()) { await v0.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300); } const btn = p.locator('.menu-lista button', { hasText: nRaw }).first(); if (!(await btn.count())) continue; await btn.click({ timeout: 5000 }); }
           await p.waitForTimeout(450);
           const txt = await p.locator('body').innerText();

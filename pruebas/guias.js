@@ -52,9 +52,11 @@ const PC = process.env.PC === '1';
       // Vender
       await p.evaluate(() => { location.hash = '#vender'; }); await p.waitForTimeout(1200);
       // Rediseño: en el celular la frase de Vender es “Toca lo que se lleva” (.pedido-pista).
-      const fv = await p.locator(PC ? '.frase-viva' : '.pedido-pista').first().innerText().catch(() => '');
+      // Rediseño (maqueta): en la computadora la frase solo va en Panel y Reportes.
+      const fv = PC ? '(sin frase en computadora)' : await p.locator('.pedido-pista').first().innerText().catch(() => '');
       console.log(tag + ' · frase de Vender: ' + fv);
       if (!fv || /undefined|NaN|\[object/.test(fv)) mal('frase de Vender rara: ' + fv);
+      if (PC && await p.locator('[data-sec] .frase-viva').count()) mal('Vender en computadora no debería tener frase (maqueta)');
       // Desde el “?”: “Guíame paso a paso”
       await p.locator('.boton-ayuda').first().click(); await p.waitForTimeout(700);
       if (!(await p.locator('.guia-ayuda-btn').count())) mal('el “?” no ofrece “Guíame paso a paso”');
@@ -72,7 +74,7 @@ const PC = process.env.PC === '1';
         await p.evaluate(h => { location.hash = '#' + h; }, sec); await p.waitForTimeout(1200);
         if (!(await p.evaluate(h => !!document.querySelector('[data-sec="' + h + '"]'), sec))) { console.log(tag + ' · ' + sec + ': no está en este perfil'); continue; }
         // Rediseño: el Inventario del celular no lleva frase; en su lugar, las cifras de arriba.
-        const fs = await p.locator(!PC && sec === 'inventario' && await p.locator('.inv-cifras').count() ? '.inv-cifras' : '.frase-viva').first().innerText().catch(() => '');
+        const fs = PC && sec !== 'reportes' ? '(sin frase en computadora)' : await p.locator(!PC && sec === 'inventario' && await p.locator('.inv-cifras').count() ? '.inv-cifras' : '.frase-viva').first().innerText().catch(() => '');
         console.log(tag + ' · frase de ' + sec + ': ' + fs);
         if (sec !== 'mas' && (!fs && !(await p.locator('.escena').count()) || /undefined|NaN|\[object/.test(fs))) mal('frase de ' + sec + ' rara: ' + fs);
         if (!(await guiame())) mal('el “?” de ' + sec + ' no ofrece “Guíame paso a paso”');

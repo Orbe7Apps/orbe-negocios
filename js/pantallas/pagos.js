@@ -147,10 +147,12 @@ export function usePagos(totalDe, metodos, inicial, ajuste, mo) {
   const f2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   const montoForma = x => { const v = total * (ajuste ? ajuste(x) : 1); return conEuro && esEuro(x) ? '€ ' + f2(D.aEur(v)) : D.dual && (nombreTasaDe(x) || enOtra(P, x)) ? otra(aOtra(v, x)) : D.m(v); };
   const conMonto = (lista, montoDe) => lista.map(x => { const t = (montoDe && montoDe(x)) || (total > 0 ? montoForma(x) : ''); return { v: x, n: html`<span class="simb"><${Icono} n=${simbolo(x)} t=${15} g=${2.2} /></span><span class="fp-txt"><b>${x}</b>${t && html`<small class="num">${t}</small>`}</span>` }; });
-  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes, montos, montoDe } = {}) {
+  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes, montos, montoDe, ocultar } = {}) {
+    // ocultar: formas que no van en la rejilla (se eligen con botones propios, p. ej. “En cuotas” y “Apartar”).
+    const enRejilla = ocultar ? metodos.filter(x => !ocultar.includes(x)) : metodos;
     const pagado = Math.min(total, suma), tarjetas = !!montos;
     return html`<div class="pila" style="gap:12px">
-      ${!varias && html`<div class=${'campo' + (tarjetas ? ' formas-tarjeta' : '')}><span>${titulo}</span><${Chips} opciones=${tarjetas ? conMonto(metodos, montoDe) : conSimbolo(metodos)} valor=${m} onCambio=${setM} rejilla=${desliza || tarjetas} calido=${calido} antes=${antes} /></div>`}
+      ${!varias && html`<div class=${'campo' + (tarjetas ? ' formas-tarjeta' : '')}><span>${titulo}</span><${Chips} opciones=${tarjetas ? conMonto(enRejilla, montoDe) : conSimbolo(enRejilla)} valor=${m} onCambio=${setM} rejilla=${desliza || tarjetas} calido=${calido} antes=${antes} /></div>`}
       ${!varias && equivalente && conEuro && esEuro(m) && total > 0 && html`<span class="sub num entra">Con ${m}: € ${new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aEur(total * (ajuste ? ajuste(m) : 1)))} · tasa euro</span>`}
       ${!varias && equivalente && D.dual && total > 0 && nombreTasaDe(m) && html`<span class="sub num entra">Con ${m}: ${otra(aOtra(total * (ajuste ? ajuste(m) : 1), m))} · ${nombreTasaDe(m)}</span>`}
       ${!varias && pideRef(m) && html`<label class="campo entra"><span>Referencia (opcional)</span><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Últimos números" value=${ref} onInput=${e => setRef(e.target.value.replace(/[^\dA-Za-z]/g, ''))} /></label>`}
