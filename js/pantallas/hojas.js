@@ -228,40 +228,44 @@ function Recibo({ d, cerrar }) {
   const imprimirTicket = (venta, cajon) => imprimir(lineasRecibo(venta, { S, P, D }), { cajon, logo: S.negocio.logo }).catch(er => avisar(er && er.message === 'sin-bluetooth' ? 'Este aparato no permite Bluetooth: usa la impresión del sistema' : 'No se pudo imprimir: revisa que la impresora esté encendida'));
   // Impresión automática al cobrar (y el cajón, si se pagó en efectivo).
   useEffect(() => { if (d.nueva && !v.anulada && ajustesImpresora().auto) imprimirTicket(v, v.pagos.some(p => esEfectivo(p.m))); }, []);
-  return html`<${Hoja} titulo=${d.nueva ? (v.fiado ? 'Anotado' : 'Venta guardada') : v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
+  // Como la maqueta: al cobrar, “Venta guardada” con lo vendido en una tarjeta (no el ticket); el ticket sale al imprimir o por WhatsApp.
+  const formas = v.pagos.map(p => p.m).filter((x, i, a) => a.indexOf(x) === i).join(' + ') || (v.fiado ? 'Fiado' : '');
+  const nf2 = n => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const fl = (izq, der, st) => html`<div class="fila" style=${'justify-content:space-between;gap:10px;' + (st || '')}><span class="crece">${izq}</span><span class="num" style="flex:none">${der}</span></div>`;
+  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0))) : '';
+  const verPagos = v.pagos.length > 1 || v.pagos.some(p => p.ref) || vuelto || v.vueltoSaldo > 0;
+  return html`<${Hoja} titulo=${v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
-      ${d.nueva && html`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="width:64px;height:64px;border-radius:50%;background:var(--in);display:grid;place-items:center;animation:pop .55s var(--spring) both"><${Icono} n="check" t=${30} g=${2.8} c="#0b0a14" /></span>
-        <span class="sub">${navigator.onLine ? (v.plan ? 'La inicial entró a la caja; el resto queda en cuotas.' : v.fiado ? 'Sumado a lo que te debe ' + (cli ? cli.n.split(' ')[0] : '') + '.' : 'Sumada a la caja de hoy.') : 'Guardada en este aparato. Se sube cuando vuelva el internet.'}</span></div>`}
+      ${d.nueva ? html`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="ok-anim"><${Icono} n="check" t=${34} g=${2.6} /></span>
+        <b style="font-size:18px">${v.plan ? 'Venta en cuotas' : v.fiado ? 'Fiado anotado' : 'Venta guardada'}</b>
+        <span class="sub">${[formas, hora(v.t), cli ? cli.n : ''].filter(Boolean).join(' · ')}</span>
+        ${!navigator.onLine && html`<span class="sub faint">Guardada en este aparato. Se sube cuando vuelva el internet.</span>`}</div>`
+      : html`<span class="sub">${[fechaCorta(v.t) + ' ' + hora(v.t), formas, cli ? cli.n : '', atendio ? 'atendió ' + atendio.n.split(' ')[0] : '', S.negocio.sucursales.length > 1 ? v.suc : ''].filter(Boolean).join(' · ')}</span>`}
       ${v.plan && (S.planes || []).some(x => x.id === v.plan) && html`<button type="button" class="tarjeta fila toca entra" style="box-shadow:none;background:var(--accent-soft);gap:10px;border:0;font:inherit;color:var(--ink);text-align:left" onClick=${() => c(() => abrir('plan', { pid: v.plan, nuevo: d.nueva }))}><${Icono} n="calendario" t=${18} c="var(--accent-text)" /><span class="crece sub" style="color:var(--ink)">Venta en cuotas: ver el calendario e imprimir el acuerdo</span><b style="color:var(--accent-text)">Ver</b></button>`}
       ${v.anulada && html`<div class="tarjeta fila entra" style="background:var(--out-soft, color-mix(in srgb, var(--out) 14%, transparent));box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--out)" /><span class="sub" style="color:var(--ink);line-height:1.4"><b>Venta anulada</b> ${hace(v.anulada.t)}${quien(v.anulada.por) ? ' por ' + quien(v.anulada.por) : ''}. Motivo: ${v.anulada.motivo}. No cuenta en la caja ni en los reportes.</span></div>`}
       ${v.devuelto && !v.anulada && html`<div class="tarjeta fila entra" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--muted)" /><span class="sub" style="color:var(--ink)">Devolvieron: ${v.items.filter(it => v.devuelto[claveItem(it)]).map(it => v.devuelto[claveItem(it)] + ' × ' + it.n).join(', ')}</span></div>`}
       ${v.dev && html`<div class="tarjeta fila entra" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--muted)" /><span class="sub" style="color:var(--ink)">Devolución de la venta #${v.dev}${v.motivo ? ' · ' + v.motivo : ''}</span></div>`}
-      <div style=${'border-radius:16px;background:#f7f6fc;color:#1a1733;padding:16px;display:flex;flex-direction:column;gap:7px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;position:relative;overflow:hidden' + (v.anulada ? ';opacity:.75' : '')}>
+      <div class="tarjeta recibo-tarj" style=${v.anulada ? 'opacity:.75' : ''}>
         ${v.anulada && html`<span class="sello">ANULADA</span>`}
-        ${S.negocio.logo && html`<img src=${S.negocio.logo} alt="" style="display:block;margin:0 auto 2px;max-width:96px;max-height:56px;object-fit:contain" />`}
-        <b style="text-align:center;font-size:14px">${S.negocio.nombre}</b>
-        ${(S.negocio.razon || S.negocio.fiscal) && html`<span style="text-align:center;color:#625f7d">${[S.negocio.razon, S.negocio.fiscal ? P.fiscal[0] + ' ' + S.negocio.fiscal : ''].filter(Boolean).join(' · ')}</span>`}
-        <span style="text-align:center;color:#625f7d">${v.dev ? 'Devolución' : 'Recibo'} #${v.n} · ${fechaCorta(v.t)} ${hora(v.t)}${cli ? ' · ' + cli.n : ''}</span>
-        <span style="text-align:center;color:#625f7d;font-size:11px;letter-spacing:.06em">COMPROBANTE NO FISCAL</span>
-        ${atendio && html`<span style="text-align:center;color:#625f7d">Te atendió ${atendio.n.split(' ')[0]}${S.negocio.sucursales.length > 1 ? ' · ' + v.suc : ''}</span>`}
-        <span style="height:4px"></span>
-        ${v.items.map(it => html`<span class="fila" style="justify-content:space-between;gap:8px"><span>${verQ(Math.abs(it.q), it.u)} x ${it.n}</span><span>${D.m(it.q * (it.pLista != null ? it.pLista : it.p))}</span></span>${garantiaTxt(v, it) && html`<span style="font-size:11px;color:#625f7d;margin-top:-2px">${garantiaTxt(v, it)}</span>`}
-          ${it.pLista != null && Math.abs(it.pLista - it.p) > 1e-9 && html`<span class="fila" style="justify-content:space-between;gap:8px;color:#0d7f5f;font-size:12px"><span>  ${it.promo ? 'Promo ' + it.promo : it.desc ? 'Descuento ' + it.desc + ' %' : 'Descuento'}</span><span>−${D.m(it.q * (it.pLista - it.p))}</span></span>`}`)}
-        ${v.descuento > 0 && html`<span class="fila" style="justify-content:space-between;color:#0d7f5f;font-weight:600"><span>Ahorraste</span><span>${D.m(v.descuento)}</span></span>`}
-        <span style="height:4px"></span>
-        ${v.imp > 0 && !v.impDesglose && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${v.impTxt}</span><span>${D.m(v.imp)}</span></span>`}
-        ${v.impDesglose && v.impDesglose.map(x => html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base)}</span><span>${x.r ? D.m(x.imp) : ''}</span></span>`)}
-        <span class="fila" style="justify-content:space-between;font-weight:700;font-size:15px"><span>TOTAL</span><span>${D.m(v.total)}</span></span>
-        ${D.dual && D.bs(v.total).map((x, i, a) => html`<span key=${x.n} style="text-align:right;color:#625f7d">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
-        ${v.igtf > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>IGTF 3 % (divisas)</span><span>${D.m(v.igtf)}</span></span>`}
-        ${v.pagos.map(p => html`<span class="fila" style="justify-content:space-between;color:#625f7d;gap:8px"><span>${p.m}${p.ref ? ' · Ref ' + p.ref : ''}${p.ok ? ' ✓' : ''}</span><span>${D.m(p.v)}</span></span>`)}
-        ${v.vueltoSaldo > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>Vuelto a favor del cliente</span><span>${D.m(v.vueltoSaldo)}</span></span>`}
-        ${v.recibido > 0 && !v.vueltoSaldo && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>Recibido ${D.m(v.recibido)} · vuelto</span><span>${v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aOtra(v.recibido - v.total - (v.igtf || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aEur(v.recibido - v.total - (v.igtf || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0))}</span></span>`}
+        ${v.items.map(it => html`${fl(verQ(Math.abs(it.q), it.u) + ' × ' + it.n, D.m(it.q * (it.pLista != null ? it.pLista : it.p)))}${garantiaTxt(v, it) && html`<span class="sub faint" style="margin-top:-4px">${garantiaTxt(v, it)}</span>`}
+          ${it.pLista != null && Math.abs(it.pLista - it.p) > 1e-9 && fl(it.promo ? 'Promo ' + it.promo : it.desc ? 'Descuento ' + it.desc + ' %' : 'Descuento', '−' + D.m(it.q * (it.pLista - it.p)), 'color:var(--in-text, var(--in));font-size:13px')}`)}
+        ${v.descuento > 0 && fl('Ahorraste', D.m(v.descuento), 'color:var(--in-text, var(--in));font-weight:600')}
+        ${v.imp > 0 && !v.impDesglose && fl(v.impTxt, D.m(v.imp), 'color:var(--muted);font-size:13px')}
+        ${v.impDesglose && v.impDesglose.map(x => fl(x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base), x.r ? D.m(x.imp) : '', 'color:var(--muted);font-size:13px'))}
+        ${v.igtf > 0 && fl('IGTF 3 % (divisas)', D.m(v.igtf), 'color:var(--muted);font-size:13px')}
+        <div class="fila recibo-tot"><span class="sub crece">Total</span><b class="num">${D.m(v.total)}</b></div>
+        ${D.dual && html`<span class="sub num" style="text-align:right">${D.bs(v.total).map(x => x.t + (D.bs(v.total).length > 1 ? ' ' + x.n : '')).join(' · ')}${D.bs(v.total).length === 1 ? ' · tasa ' + nf2(D.tasaBs) : ''}</span>`}
+        ${verPagos && html`<div class="recibo-pagos">${v.pagos.map(p => fl(p.m + (p.ref ? ' · Ref ' + p.ref : '') + (p.ok ? ' ✓' : ''), D.m(p.v), 'color:var(--muted);font-size:13px'))}
+          ${v.vueltoSaldo > 0 && fl('Vuelto a favor del cliente', D.m(v.vueltoSaldo), 'color:var(--muted);font-size:13px')}
+          ${vuelto && fl('Recibido ' + D.m(v.recibido) + ' · vuelto', vuelto, 'color:var(--muted);font-size:13px')}</div>`}
       </div>
-      ${corregir && html`<div class="chips" style="justify-content:center">${quedan ? html`<button type="button" class="btn2 chico toca" onClick=${() => c(() => abrir('devolver', { vid: v.id }))}><${Icono} n="deshacer" t=${14} />Devolver productos</button>` : null}<button type="button" class="btn2 chico rojo toca" onClick=${() => c(() => abrir('anular', { vid: v.id }))}>Anular venta</button></div>`}`,
-    pie: html`${!v.anulada && html`<button type="button" data-guia="recibo" class="btn wa toca" onClick=${enviar}>Enviar por WhatsApp</button>`}
-      ${!v.anulada && html`<button type="button" class="btn2 toca" style="min-height:54px;border-radius:27px" onClick=${() => imprimirTicket(v)}><${Icono} n="doc" t=${16} />Imprimir ticket</button>`}
-      ${Pie2('Listo', () => c())}`
+      <div class="chips" style="justify-content:center;flex-wrap:wrap">
+        ${!v.anulada && html`<button type="button" data-guia="recibo" class="btn2 chico suave-acc toca" onClick=${enviar}><${Icono} n="whatsapp" t=${16} />WhatsApp</button>`}
+        ${!v.anulada && html`<button type="button" class="btn2 chico suave-acc toca" onClick=${() => imprimirTicket(v)}><${Icono} n="imprimir" t=${16} />Imprimir</button>`}
+        ${!d.nueva && corregir && quedan && html`<button type="button" class="btn2 chico toca" onClick=${() => c(() => abrir('devolver', { vid: v.id }))}><${Icono} n="deshacer" t=${14} />Devolver</button>`}
+        ${!d.nueva && corregir && html`<button type="button" class="btn2 chico rojo toca" onClick=${() => c(() => abrir('anular', { vid: v.id }))}>Anular</button>`}
+      </div>`,
+    pie: d.nueva ? html`<button type="button" class="btn toca" onClick=${() => c()}>Nueva venta</button>` : Pie2('Listo', () => c())
   })} />`;
 }
 

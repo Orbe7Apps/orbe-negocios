@@ -84,7 +84,7 @@ export const TUTORIALES = [
   ]) },
   { id: 'recibo', g: 'Vender', t: 'Mandar el recibo por WhatsApp', d: '30 s', i: 'movil', req: x => x.ver('vender'), pasos: x => hastaCobrar(x).concat([
     practicaCobrar('Al cobrar se abre el recibo. Es práctica: no se cobra.'),
-    { titulo: 'El recibo', texto: 'Ahí tocas “Enviar por WhatsApp” y le llega con lo que compró, el total y tu tasa. También lo puedes imprimir.' },
+    { titulo: 'El recibo', texto: 'Ahí tocas “WhatsApp” y le llega con lo que compró, el total y tu tasa. También lo puedes imprimir.' },
     fin('¡Listo!', x.tel ? 'Los recibos viejos están en Hoy, en “Últimas ventas”: toca una venta.' : 'Los recibos viejos están en Caja, en “Últimas ventas”: toca una venta.')
   ]) },
   { id: 'fiar', g: 'Vender', t: 'Fiar una venta', d: '1 min', i: 'reloj', req: x => x.ver('vender') && x.T.mod('fiado') && x.puede('fiado'), pasos: x => hastaCobrar(x).concat([

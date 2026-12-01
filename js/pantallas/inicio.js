@@ -143,7 +143,7 @@ export function Inicio({ tel }) {
   if (paso === 'listo') cuerpo = html`<div class="pila" style="gap:12px">
     <div class="tarjeta" style="padding:14px 16px"><span class="sub" style="display:block;margin-bottom:10px">Siempre incluido</span>
       <div class="chips">${[['carrito', 'Vender y cobrar'], ['personas', 'Clientes'], ['dinero', 'Gastos'], ['candado', 'Cierre del día'], ['grafico', 'Reportes']].map(x => html`<span class="chip chico" style="cursor:default;color:var(--ink)"><${Icono} n=${x[0]} t=${14} c="var(--in)" />${x[1]}</span>`)}</div></div>
-    <${ListaFunciones} on=${mods} reco=${R ? R.mods : []} rubroN=${R ? R.n : ''} onCambio=${(m, v) => pon({ mods: Object.assign({}, c.mods, { [m.k]: v }) })} />
+    <${ListaFunciones} on=${mods} reco=${R ? R.mods.concat(R.nuevos || []) : []} rubroN=${R ? R.n : ''} onCambio=${(m, v) => pon({ mods: Object.assign({}, c.mods, { [m.k]: v }) })} />
     ${demo && html`<div class="tarjeta" style="padding:4px 16px"><${Interruptor} on=${ejemplo} onCambio=${setEjemplo} titulo="Llenar con un mes de ventas de ejemplo" sub="Solo para mostrar la app: trae ventas, clientes y dos empleados inventados (Carla, PIN 1111, y Luis, PIN 2222)." /></div>`}
   </div>`;
 

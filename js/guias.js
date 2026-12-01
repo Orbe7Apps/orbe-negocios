@@ -38,7 +38,7 @@ const PASOS = {
       { sel: '[data-tour=cobrar]', titulo: 'Ahora, cobrar', texto: 'El botón te dice el total. Tócalo.', toca: true },
       { sel: '[data-guia=formas]', titulo: '¿Cómo te pagó?', texto: 'Toca la forma de pago.' + (D.dual ? ' Arriba ves el total en Bs' + (D.seg ? ' con tu ' + D.seg.n : '') + '.' : '') + ' Con efectivo, te calcula el vuelto.' + (fiar ? ' Con fiado, te pregunta a quién.' : ''), toca: true },
       { sel: '[data-guia=cobrar-listo]', titulo: 'Cobra', texto: 'Toca el botón. “Dividir pago” y “Cliente” están justo arriba, por si hacen falta.', toca: true },
-      { sel: '[data-guia=recibo]', titulo: 'El recibo', texto: 'Si lo pide, mándaselo por WhatsApp o imprímelo. Si no, cierra con la ✕.' },
+      { sel: '[data-guia=recibo]', titulo: 'El recibo', texto: 'Si lo pide, mándaselo por WhatsApp o imprímelo. Si no, toca “Nueva venta”.' },
       { fin: true, titulo: '¡Ya sabes vender!', texto: 'La venta se sumó a Hoy' + (T.inv ? ' y bajó del inventario.' : '.') }
     ];
   },

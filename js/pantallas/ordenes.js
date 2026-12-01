@@ -190,41 +190,38 @@ export function Orden({ d, cerrar }) {
     } catch (er) { avisar('No pude preparar el PDF. Prueba otra vez.'); }
   };
   const agregarNota = () => { const t = txt.trim(); if (!t) return; notaOrden(o.id, t); setTxt(''); if (document.activeElement) document.activeElement.blur(); avisar('Nota agregada'); };
-  const Principal = !abierta ? null
-    : o.estado === 'recibida' ? html`<button type="button" class="btn2 acento toca orden-accion" onClick=${() => pasar('proceso')}><${Icono} n="sig" t=${16} />Empezar el trabajo</button>`
-    : o.estado === 'proceso' ? html`<button type="button" class="btn2 verde toca orden-accion" onClick=${() => { pasar('lista'); if (cli.tel) avisar2(); }}><${Icono} n="check" t=${16} g=${2.6} />Marcar como lista${cli.tel ? ' y avisar al cliente' : ''}</button>`
-    : html`<div class="rejilla-2" style="gap:10px">${!o.avisado && cli.tel ? html`<button type="button" class="btn2 verde toca orden-accion" onClick=${avisar2}>Avisar que está lista</button>` : html`<span class="sub" style="align-self:center;text-align:center">${o.avisado ? 'Avisado ' + cuando(o.avisado) : 'Lista para entregar'}</span>`}<button type="button" class="btn2 lleno toca orden-accion" onClick=${() => entregar()}>${deb > 0 ? 'Entregar y cobrar ' + D.m(deb) : 'Entregar'}</button></div>`;
 
-  return html`<${Hoja} titulo=${numeroOrden(o) + ' · ' + (cli.n || 'Sin cliente').split(' ')[0]} onCerrar=${cerrar} contenido=${c => (cierra.current = c, {
+  return html`<${Hoja} titulo=${numeroOrden(o)} onCerrar=${cerrar} contenido=${c => (cierra.current = c, {
     cuerpo: html`
-      <span class="sub" style="margin-top:-8px">${o.que}</span>
+      <div class="pila" style="gap:3px;margin-top:-4px"><b style="font-size:16px">${o.que}</b><span class="sub">${cli.n || 'Sin cliente'} · entrega <b style=${{ color: ordenAtrasada(o) ? 'var(--out-text)' : 'inherit', fontWeight: ordenAtrasada(o) ? 700 : 400 }}>${o.entrega ? cuando(o.entrega) : 'sin fecha'}</b>${o.resp ? ' · ' + quien(o.resp) : ''}</span></div>
       ${o.estado === 'cancelada' ? html`<div class="tarjeta fila" style="background:var(--out-soft);box-shadow:none;gap:10px"><${Icono} n="alerta" t=${18} c="var(--out)" /><span class="sub" style="color:var(--ink)">Cancelada ${fechaCorta(o.cancelada || o.t)}${(o.hist.slice().reverse().find(h => h.e === 'cancelada') || {}).txt ? ': ' + o.hist.slice().reverse().find(h => h.e === 'cancelada').txt : ''}</span></div>`
-        : html`<div class="orden-pasos" role="group" aria-label="Estado de la orden">${ESTADOS_ORDEN.map((x, i) => html`<button type="button" key=${x.k} class=${'toca' + (i < idx ? ' hecho' : i === idx ? ' actual' : '')} disabled=${!abierta || !pp} aria-current=${i === idx ? 'step' : 'false'} onClick=${() => i !== idx && pasar(x.k)}><b>${i < idx ? html`<${Icono} n="check" t=${14} g=${3} />` : i + 1}</b>${x.n}</button>`)}</div>`}
-      ${pp && Principal}
-      <div class="rejilla-2" style="gap:10px">
-        <button type="button" class="btn2 toca wa-suave" onClick=${enviar}><${Icono} n="descarga" t=${15} />PDF por WhatsApp</button>
-        <button type="button" class="btn2 toca" onClick=${() => { imprimirOrden(o, ctx); notaOrden(o.id, 'Se imprimió'); }}><${Icono} n="doc" t=${15} />Imprimir</button>
+        : html`<div class="orden-tramos" role="group" aria-label="Estado de la orden">${ESTADOS_ORDEN.map((x, i) => html`<button type="button" key=${x.k} class=${'toca' + (i <= idx ? ' hecho' : '')} disabled=${!abierta || !pp} aria-current=${i === idx ? 'step' : 'false'} onClick=${() => i !== idx && pasar(x.k)}><i></i><span>${x.n}</span></button>`)}</div>`}
+      ${o.estado !== 'cancelada' && html`<div class="rejilla-2" style="gap:10px">
+        <div class="orden-cifra"><span class="sub">Total</span><b class="num">${D.m(tot)}</b>${ant > 0 ? html`<span class="sub faint num">abonó ${D.m(ant)}</span>` : null}</div>
+        <div class="orden-cifra"><span class="sub">${o.estado === 'entregada' ? 'Cobrada' : 'Debe'}</span><b class=${'num' + (o.estado !== 'entregada' && deb > 0 ? ' amber' : '')}>${D.m(o.estado === 'entregada' ? tot : deb)}</b>${D.dual && o.estado !== 'entregada' && deb > 0 ? html`<span class="sub faint num">${D.st(deb)}</span>` : null}</div>
+      </div>`}
+      <div class="chips" style="justify-content:center;gap:8px">
+        <button type="button" class="btn2 chico suave-acc toca" onClick=${enviar}><${Icono} n="doc" t=${14} />PDF</button>
+        ${abierta && pp && deb > 0 && html`<button type="button" class="btn2 chico suave-acc toca" onClick=${() => c(() => abrir('abonoOrden', { oid: o.id }))}>Abonar</button>`}
+        ${abierta && o.estado === 'lista' && cli.tel && html`<button type="button" class="btn2 chico suave-acc toca" onClick=${avisar2}><${Icono} n="movil" t=${14} />Avisar</button>`}
+        <button type="button" class="btn2 chico suave-acc toca" onClick=${() => { imprimirOrden(o, ctx); notaOrden(o.id, 'Se imprimió'); }}>Imprimir</button>
       </div>
       <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:12px 14px;gap:6px">
         ${o.items.map(it => html`<div class="fila sub num" style="gap:8px"><span class="crece corta" style="color:var(--ink)">${it.q > 1 ? it.q + ' × ' : ''}${it.n}</span><span>${D.m(it.q * it.p)}</span></div>${it.pz && it.pz.length ? html`<span class="sub faint" style="font-size:12px;line-height:1.4">Lleva ${it.pz.map(z => z.q * it.q + '× ' + z.n).join(' + ')} · ${o.estado === 'entregada' ? 'descontado del inventario' : o.estado === 'cancelada' ? 'liberado' : 'apartado hasta entregar'}</span>` : null}`)}
         ${!o.items.length && html`<span class="sub">Sin trabajos ni productos todavía.</span>`}
-        <div class="fila" style="padding-top:8px;margin-top:2px"><span class="crece sub">Total</span><b class="num">${D.m(tot)}</b></div>
-        ${ant > 0 && html`<div class="fila sub num"><span class="crece">Anticipos y abonos</span><span>−${D.m(ant)}</span></div>`}
-        ${o.estado !== 'cancelada' && html`<div class="fila"><b class="crece">${o.estado === 'entregada' ? 'Cobrada' : 'Debe'}</b><b class="num" style="font-size:18px">${D.m(o.estado === 'entregada' ? tot : deb)}</b></div>`}
-        ${D.dual && o.estado !== 'entregada' && deb > 0 && D.bs(deb).map((x, i, a) => html`<span key=${x.n} class=${'sub num' + (i ? ' faint' : '')} style="text-align:right">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
-        ${abierta && pp && deb > 0 && html`<button type="button" class="enlace-tasa toca" style="align-self:center" onClick=${() => c(() => abrir('abonoOrden', { oid: o.id }))}>+ Anotar un abono</button>`}
+        ${ant > 0 && html`<div class="fila sub num" style="padding-top:6px"><span class="crece">Anticipos y abonos</span><span>−${D.m(ant)}</span></div>`}
       </div>
       <div class="pila" style="gap:4px">
         <span class="sub">Cliente: <b style="color:var(--ink)">${cli.n || '—'}</b>${cli.tel ? ' · ' + cli.tel : ''}</span>
-        <span class="sub">Entrega: <b style=${{ color: ordenAtrasada(o) ? 'var(--out-text)' : 'var(--ink)' }}>${o.entrega ? cuando(o.entrega) : 'sin fecha'}</b>${o.resp ? ' · Responsable: ' + quien(o.resp) : ''}</span>
         ${o.det && html`<span class="sub" style="white-space:pre-wrap;line-height:1.45">${o.det}</span>`}
       </div>
       <b style="font-size:14px;margin-top:4px">Seguimiento</b>
       ${abierta && pp && html`<div class="fila" style="gap:8px"><label class="buscador crece" style="background:var(--fill2)"><input type="text" value=${txt} placeholder="Escribe una nota para el seguimiento…" aria-label="Nota para el seguimiento" autocomplete="off" onInput=${ev => setTxt(ev.target.value)} onKeyDown=${ev => { if (ev.key === 'Enter') agregarNota(); }} /></label><button type="button" class="btn2 chico acento toca" onClick=${agregarNota}>Anotar</button></div>`}
       <div class="orden-linea">${o.hist.slice().reverse().map((h, i) => { const ex = h.e ? estadoDe(h.e) : null; return html`<div key=${h.t + '-' + i} class="entra" style=${{ '--c': ex ? ex.c : h.ant ? 'var(--in)' : 'var(--faint)', '--i': i }}>
         <b>${ex ? ex.n : h.ant ? h.tipo + ' ' + D.m(h.ant) : 'Nota'}</b><span class="sub"> · ${quien(h.por) || '—'} · ${cuando(h.t)}</span>
-        ${h.ant ? html`<span class="sub" style="display:block">${h.m}</span>` : h.txt && html`<span class="sub" style="display:block;white-space:pre-wrap">${h.txt}</span>`}</div>`; })}</div>`,
-    pie: abierta && pp ? html`<div class="rejilla-2" style="gap:10px"><button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => abrir('nuevaOrden', { oid: o.id }))}><${Icono} n="lapiz" t=${15} />Editar orden</button><button type="button" class="btn2 rojo toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => abrir('cancelarOrden', { oid: o.id }))}>Cancelar orden</button></div>`
+        ${h.ant ? html`<span class="sub" style="display:block">${h.m}</span>` : h.txt && html`<span class="sub" style="display:block;white-space:pre-wrap">${h.txt}</span>`}</div>`; })}</div>
+      ${abierta && pp && html`<div class="rejilla-2" style="gap:10px"><button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => abrir('nuevaOrden', { oid: o.id }))}><${Icono} n="lapiz" t=${15} />Editar orden</button><button type="button" class="btn2 rojo toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => abrir('cancelarOrden', { oid: o.id }))}>Cancelar orden</button></div>`}`,
+    pie: abierta && pp ? html`<button type="button" class="btn toca" onClick=${() => o.estado === 'recibida' ? pasar('proceso') : o.estado === 'proceso' ? (pasar('lista'), cli.tel && avisar2()) : entregar()}>${o.estado === 'recibida' ? 'Pasar a En proceso' : o.estado === 'proceso' ? 'Pasar a Lista' + (cli.tel ? ' y avisar' : '') : deb > 0 ? 'Entregar y cobrar ' + D.m(deb) : 'Entregar'}</button>`
       : o.venta && S.ventas.find(v => v.id === o.venta) ? html`<button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => abrir('recibo', { venta: S.ventas.find(v => v.id === o.venta) }))}>Ver el recibo de la venta</button>` : null
   })} />`;
 }
