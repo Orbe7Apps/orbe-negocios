@@ -120,8 +120,7 @@ export function Hoy() {
     <div class="tarjeta-tit">Últimas ventas<span class="sub">${r.n} hoy</span></div>
     <div class="lista">${recientes.slice(0, nVentas).map((v, k) => html`<${FilaVenta} key=${v.id} v=${v} i=${k} fecha />`)}</div>
     ${!recientes.length && html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
-    ${r.n > 0 && html`<button type="button" class="ver-mas toca" data-guia="ver-hoy" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
-    ${(puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-dias" onClick=${() => abrir('ventasDia', { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver días anteriores</button>`}
+    ${(r.n > 0 || puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-hoy" onClick=${() => abrir('ventasDia', r.n > 0 ? {} : { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver todas las ventas</button>`}
   </div>`;
   // Tarjeta morada “Vendido hoy” (rediseño 2026): lo vendido, cómo va contra un día normal y los anillos de la meta.
   const nf2 = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

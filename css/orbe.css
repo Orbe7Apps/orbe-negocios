@@ -5,14 +5,14 @@
   /* Espacio debajo de los botones de la barra: solo lo justo para no tocar el indicador de inicio del iPhone. */
   --nav-abajo: max(6px, calc(var(--sa-bottom) - 20px)); --nav-alto: calc(58px + var(--nav-abajo));
   --bg: #f7f6fc; --surface: #ffffff; --surface2: #fbfafe; --ink: #19172f; --muted: #77748f; --sub: #4d4a64; --faint: #9a97b0; --line: #e9e7f0;
-  --accent: #7262ee; --accent-ink: #ffffff; --primary: #5b4ae6; --primary-ink: #ffffff;
+  --accent: #8578f5; --accent-ink: #ffffff; --primary: #6a5cf0; --primary-ink: #ffffff;
   --in: #12a982; --out: #ef496c; --amber: #e69a20; --blue: #3986d8;
   --fill: rgba(25,23,47,.06); --fill2: rgba(25,23,47,.035);
   --accent-soft: rgba(104,87,245,.12); --in-soft: rgba(18,169,130,.12); --out-soft: rgba(239,73,108,.1); --amber-soft: rgba(230,154,32,.15); --blue-soft: rgba(57,134,216,.12);
   --accent-text: #5443e0; --in-text: #0b8566; --out-text: #d23559; --amber-text: #a86600; --blue-text: #2468b5;
   --c1: #8c7fff; --c2: #2fd3a0; --c3: #f2a93b; --c4: #5aa2ee; --c5: #ff7a90;
   --shadow: 0 1px 2px rgba(25,23,47,.04), 0 10px 26px -12px rgba(60,45,160,.2);
-  --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.24), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,200,150,.14), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.12), transparent 62%), var(--bg);
+  --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.12), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,200,150,.12), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.11), transparent 62%), var(--bg);
   --spring: cubic-bezier(0.32, 0.72, 0, 1); --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --nav-bg: rgba(255,255,255,.82); --velo: rgba(20,18,40,.38);
   color-scheme: light;
@@ -1407,7 +1407,7 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 
 /* ---------- Hoy (rediseño 2026): tarjeta morada “Vendido hoy”, tasas, fichas y gráfico ---------- */
 .vend { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 18px; border-radius: 23px; color: #fff; overflow: hidden;
-  background: linear-gradient(140deg, #4f3fd6 0%, #5f4ee8 55%, #6f5ff0 100%); box-shadow: 0 10px 26px -12px rgba(79, 63, 214, .6); }
+  background: linear-gradient(140deg, #6253ea 0%, #7264f2 55%, #8578f5 100%); box-shadow: 0 10px 26px -12px rgba(98, 83, 234, .6); }
 :root[data-theme=dark] .vend { box-shadow: 0 12px 30px -12px rgba(140, 127, 255, .55); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .vend { box-shadow: 0 12px 30px -12px rgba(140, 127, 255, .55); } }
 .vend-eti { font-size: 13px; color: rgba(255, 255, 255, .82); }
@@ -1443,7 +1443,7 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .segmento.chico button { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
 .tarjeta-tit .segmento { margin-left: auto; }
 /* Hoja “Meta del día” */
-.mley { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 12px 14px; border-radius: 21px; color: #fff; background: linear-gradient(140deg, #4f3fd6 0%, #5f4ee8 55%, #6f5ff0 100%); }
+.mley { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 12px 14px; border-radius: 21px; color: #fff; background: linear-gradient(140deg, #6253ea 0%, #7264f2 55%, #8578f5 100%); }
 .mley-l { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .mley-l div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
 .mley-l b { display: flex; align-items: center; gap: 6px; font-size: 14px; }
