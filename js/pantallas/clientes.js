@@ -28,6 +28,7 @@ export function Clientes() {
       <span class="pildora t-amb" style="flex-shrink:0">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
     </div>
     ${tel && vencidoTel > 0.004 && html`<span class="sub" style="display:block;margin-top:8px">De eso, <b class="out num">${D.m(vencidoTel)}</b> lleva más de 15 días.</span>`}
+    ${tel && fiado && deben.filter(c => c.tel).length > 1 && html`<button type="button" class="btn2 chico verde toca" data-guia="recordar-todos" style="margin-top:12px" onClick=${() => abrir('recordarTodos')}><${Icono} n="movil" t=${14} />Recordar a todos</button>`}
     ${deben.length > 0 && !tel && html`<div style="margin-top:14px"><${BarrasH} total=${tot} datos=${deben.slice(0, 5).map((c, i) => ({ n: c.n, v: c.deuda, txt: D.m(c.deuda), c: viejo(c) ? 'var(--out)' : 'var(--amber)', sub: viejo(c) ? 'Desde ' + hace(c.desde) + ' · vencido' : 'Desde ' + hace(c.desde) }))} /></div>`}
   </section>`;
 
@@ -80,7 +81,7 @@ export function Clientes() {
     ['Mejor cliente', html`<span class="v corta">${mejor && mejor.compras ? mejor.n : '—'}</span>`, mejor && mejor.compras ? mejor.compras + (mejor.compras === 1 ? ' compra' : ' compras') : 'aún sin compras']
   ];
   return html`
-    <div class="fila entra" style="gap:10px;flex-wrap:wrap">${opciones.length > 1 ? html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />` : null}<span style="flex:1"></span>${pc && html`<button type="button" class="btn2 chico lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
+    <div class="fila entra" style="gap:10px;flex-wrap:wrap">${opciones.length > 1 ? html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />` : null}<span style="flex:1"></span>${pc && fiado && deben.some(c => c.tel) && html`<button type="button" class="btn2 chico verde toca" data-guia="recordar-todos" onClick=${() => abrir('recordarTodos')}><${Icono} n="movil" t=${14} />Recordar a todos</button>`}${pc && html`<button type="button" class="btn2 chico lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
     <div class="cifras tres-k" data-tour="deben">${k3.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span>${k[1]}<span class="sub faint">${k[2]}</span></div>`)}</div>
     <div class="tabla-caja entra"><table class="tabla">
       <thead><tr><th>Cliente</th><th>${P.id === 'VE' ? 'Cédula o RIF' : 'Documento'}</th>${S.negocio.escala === 'empresa' ? html`<th>Tipo</th>` : null}<th class="der">Compras</th><th>Última</th>${fiado ? html`<th class="der">Te debe</th>` : null}</tr></thead>

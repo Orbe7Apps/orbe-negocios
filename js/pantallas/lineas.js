@@ -5,12 +5,18 @@ import { listaProductos, guardarProducto } from '../datos.js';
 import { Hoja, Icono, Chips, Interruptor, avisar } from '../ui.js';
 import { numero } from './pagos.js';
 import { verQ, porPeso } from '../carrito.js';
+import { rejilla, ElegirTallaColor } from '../tallas.js';
 
 // ---------- variante ----------
 export function Variante({ d, cerrar }) {
   const { D } = useApp();
   const p = listaProductos().find(x => x.id === d.pid);
   if (!p) return null;
+  // Tallas y colores: primero el color y después la talla (como la maqueta).
+  const g = rejilla(p.vars);
+  if (g) return html`<${Hoja} titulo=${p.n} onCerrar=${cerrar} contenido=${c => ({
+    cuerpo: html`<${ElegirTallaColor} p=${p} g=${g} verQ=${verQ} precio=${v => D.m(v && v.p > 0 ? v.p : p.p)} onElegir=${vid => c(() => d.onElegir(vid))} />`
+  })} />`;
   return html`<${Hoja} titulo=${p.n} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`<span class="sub" style="margin-top:-6px">¿Cuál?</span>
       <div class="variantes">${(p.vars || []).map((v, i) => { const sin = p.q != null && (v.q || 0) <= 0; return html`

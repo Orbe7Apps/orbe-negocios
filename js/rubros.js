@@ -55,7 +55,7 @@ export const RUBROS = [
     kw: ['ropa', 'calzado', 'zapat', 'boutique', 'moda', 'vestido', 'lenceria', 'accesorio', 'bisuter'],
     mods: ['inventario', 'variantes', 'escaner', 'precios', 'promos', 'caja'], nombre: 'Boutique Alma', ventas: 10,
     cat: [['CM', 'Camisa manga larga', 22, 11, 0, 6, 0, 6, { vars: ['S', 'M', 'L', 'XL'] }], ['JE', 'Jean clásico', 30, 15, 0, 6, 0, 7, { vars: ['28', '30', '32', '34'] }], ['VE', 'Vestido casual', 35, 16, 0, 4, 0, 4, { vars: ['S', 'M', 'L'] }],
-      ['ZA', 'Zapatos deportivos', 45, 24, 0, 4, 0, 5, { vars: ['38', '39', '40', '41', '42'] }], ['FR', 'Franela básica', 9, 4, 0, 10, 0, 9, { vars: ['S', 'M', 'L'] }], ['CI', 'Cinturón de cuero', 15, 6, 18, 5, 0, 3], ['BO', 'Bolso', 28, 12, 8, 3, 0, 2]],
+      ['ZA', 'Zapatos deportivos', 45, 24, 0, 4, 0, 5, { vars: ['38', '39', '40', '41', '42'] }], ['FR', 'Franela básica', 9, 4, 0, 10, 0, 9, { vars: ['S · Negro', 'M · Negro', 'L · Negro', 'S · Blanco', 'M · Blanco', 'L · Blanco', 'S · Azul', 'M · Azul', 'L · Azul'] }], ['CI', 'Cinturón de cuero', 15, 6, 18, 5, 0, 3], ['BO', 'Bolso', 28, 12, 8, 3, 0, 2]],
     grupos: [['Damas', ['VE', 'BO']], ['Caballeros', ['CM', 'CI']], ['Unisex', ['JE', 'FR']], ['Calzado', ['ZA']]] },
   { id: 'farmacia', t: 'tienda', n: 'Farmacia', i: 'pastilla', c: 'ver', ex: 'Medicinas, cuidado personal, bebés',
     kw: ['farmac', 'droguer', 'botica', 'medicin'],
