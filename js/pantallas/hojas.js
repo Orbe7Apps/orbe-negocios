@@ -152,24 +152,39 @@ function Cobrar({ d, cerrar }) {
     : fiado && parteFiada >= total - 0.001 ? 'Anotar ' + D.m(total) + (cliObj ? ' a ' + cliObj.n.split(' ')[0] : '')
     : 'Cobrar ' + D.m(totalCobrar) + (fiado ? ' · ' + D.m(parteFiada) + ' fiado' : '');
   const fmt2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
-  return html`<${Hoja} titulo=${d.titulo || (T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => ({
+  // Como en la maqueta: al tocar “En cuotas” o “Apartar” la hoja pasa a “Cobrar en cuotas” / “Apartar”, con el total,
+  // el cliente, la inicial, las cuotas y su calendario. Lo que se cobra y se guarda es lo mismo de siempre.
+  const modoPlan = conPlanes && conPlan && !(enCuotas > 0 && apartar > 0);
+  const tipoPlan = enCuotas > 0 ? CUOTAS_M : APARTADO_M;
+  const cambiarTipo = mm => { if (mm === tipoPlan) return; if (fp.varias) fp.preparar(partes.map(p => [p.m === CUOTAS_M || p.m === APARTADO_M ? mm : p.m, p.v])); else fp.setM(mm); };
+  const salirPlan = () => { fp.preparar(null); fp.setM(S.negocio.pays[0]); };
+  return html`<${Hoja} titulo=${d.titulo || (modoPlan ? (tipoPlan === CUOTAS_M ? 'Cobrar en cuotas' : 'Apartar') : T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => { const BloqueCli = pideCli ? html`<div class="campo entra"><span>${fiado ? '¿A quién se lo anotas?' + (parteFiada < total - 0.001 ? ' (' + D.m(parteFiada) + ')' : '') : comoSaldo ? '¿De quién es el saldo a favor?' : modoPlan ? html`Cliente <span class="faint" style="font-weight:500">(obligatorio)</span>` : 'Cliente'}</span>
+        <div class="chips">${clientes.map((x, i) => html`<button type="button" class=${'chip toca' + (cli === x.id ? ' on calido' : '')} style="padding-left:6px;color:var(--ink)" onClick=${() => setCli(cli === x.id ? '' : x.id)}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:28px;height:28px;font-size:11px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}${x.saldo > 0 ? html`<span class="sub in" style="font-size:11px">+${D.m(x.saldo)}</span>` : null}</button>`)}
+        <button type="button" class="chip toca" style="border:1.5px dashed var(--line);background:transparent" onClick=${() => c(() => abrir('nuevoCliente', { volver: d }))}>+ Nuevo</button></div>
+        ${saldoCli > 0 && !usaSaldo && html`<span class="sub in">${cliObj.n.split(' ')[0]} tiene ${D.m(saldoCli)} a favor: elige “Saldo a favor” para usarlo.</span>`}
+      </div>` : null;
+    return {
     cuerpo: html`
-      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
-        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>
-      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
+      ${modoPlan && html`<div class="pila entra" style="gap:12px">
+        <div class="segmento" style="width:100%" role="tablist" aria-label="Cómo paga">${[[CUOTAS_M, 'En cuotas'], [APARTADO_M, 'Apartado']].map(o => html`<button type="button" key=${o[0]} role="tab" aria-selected=${tipoPlan === o[0] ? 'true' : 'false'} style="flex:1" class=${tipoPlan === o[0] ? 'on' : ''} onClick=${() => cambiarTipo(o[0])}>${o[1]}</button>`)}</div>
+        <div class="fila" style="align-items:flex-start"><span class="sub crece" style="padding-top:8px">Total de la venta</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:30px;letter-spacing:-0.02em"><${Monto} v=${total} f=${D.m} /></b>${D.dual && html`<span class="sub faint num">${D.st(total)}</span>`}</span></div>
+      </div>`}
+      ${!modoPlan && html`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
+        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>`}
+      ${(!modoPlan || fp.varias) && html`      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
         montoDe: v => v === fiadoN ? 'Queda debiendo' : v === 'Saldo a favor' ? 'Tiene ' + D.m(saldoCli) : v === CUOTAS_M ? 'Paga por partes' : v === APARTADO_M ? 'Lo deja apartado' : '',
         // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
-        antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>
-      ${(metodos.length > 1 || verAtendio || !pideCli) && html`<div class="atajos">
-        ${metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
+        antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>`}
+      ${(modoPlan ? verAtendio : (metodos.length > 1 || verAtendio || !pideCli)) && html`<div class="atajos">
+        ${!modoPlan && metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
         ${verAtendio && html`<${Atajo} n="persona" t=${'Atendió: ' + ((pros.find(x => x.id === pro) || {}).n || '').split(' ')[0]} on=${verPro} onClick=${() => setVerPro(!verPro)} />`}
         ${!pideCli && html`<${Atajo} n="clienteMas" t="Cliente" onClick=${() => setVerCli(true)} />`}
       </div>`}
-      ${conPlanes && !fp.varias && html`<div class="pila" style="gap:8px" data-guia="no-paga-todo"><span class="tasa-grupo" style="padding-top:0;color:var(--ink)">¿No paga todo hoy?</span><div class="atajos">
+      ${conPlanes && !fp.varias && !modoPlan && html`<div class="pila" style="gap:8px" data-guia="no-paga-todo"><span class="tasa-grupo" style="padding-top:0;color:var(--ink)">¿No paga todo hoy?</span><div class="atajos">
         <${Atajo} n="calendario" t="En cuotas" on=${fp.m === CUOTAS_M} onClick=${() => fp.setM(fp.m === CUOTAS_M ? S.negocio.pays[0] : CUOTAS_M)} />
         <${Atajo} n="etiqueta" t="Apartar" on=${fp.m === APARTADO_M} onClick=${() => fp.setM(fp.m === APARTADO_M ? S.negocio.pays[0] : APARTADO_M)} />
       </div></div>`}
-      ${metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
+      ${!modoPlan && metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
       ${efectivo && html`<div class="campo entra"><span>¿Con cuánto te paga?</span>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opcionesPago.map(o => html`<button type="button" class=${'chip toca' + (Math.abs(o.v - dado) < 0.005 ? ' on' : '')} style="justify-content:center;padding:0 4px;color:var(--ink)" onClick=${() => setRecibe(o.v)}>${o.ver}</button>`)}</div>
       </div>`}
@@ -180,15 +195,13 @@ function Cobrar({ d, cerrar }) {
           <button type="button" class=${'chip chico toca' + (comoSaldo ? ' on' : '')} onClick=${() => setComoSaldo(!comoSaldo)}>Dejar como saldo a favor</button>
         </div>
       </div>`}
+      ${modoPlan && BloqueCli}
       ${conPlan && html`<${OpcionesPlan} tipo=${enCuotas > 0 ? 'cuotas' : 'apartado'} monto=${enCuotas > 0 ? enCuotas : apartar} total=${total} op=${op} setOp=${setOp} onInicial=${x => { const mm = enCuotas > 0 ? CUOTAS_M : APARTADO_M; if (!x) { fp.preparar(null); fp.setM(mm); return; } const v = D.redondo(total * x / 100); fp.preparar([[S.negocio.pays[0], v], [mm, D.redondo(total - v)]]); }} />`}
       ${verAtendio && verPro && html`<div class="campo entra"><span>Atendió</span><div class="chips">${pros.map((x, i) => html`<button type="button" key=${x.id} class=${'chip chico toca' + (pro === x.id ? ' on' : '')} aria-pressed=${pro === x.id ? 'true' : 'false'} onClick=${() => { setPro(x.id); setVerPro(false); }}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:22px;height:22px;font-size:9px;margin-left:-4px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}</button>`)}</div></div>`}
-      ${pideCli ? html`<div class="campo entra"><span>${fiado ? '¿A quién se lo anotas?' + (parteFiada < total - 0.001 ? ' (' + D.m(parteFiada) + ')' : '') : comoSaldo ? '¿De quién es el saldo a favor?' : 'Cliente'}</span>
-        <div class="chips">${clientes.map((x, i) => html`<button type="button" class=${'chip toca' + (cli === x.id ? ' on calido' : '')} style="padding-left:6px;color:var(--ink)" onClick=${() => setCli(cli === x.id ? '' : x.id)}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:28px;height:28px;font-size:11px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}${x.saldo > 0 ? html`<span class="sub in" style="font-size:11px">+${D.m(x.saldo)}</span>` : null}</button>`)}
-        <button type="button" class="chip toca" style="border:1.5px dashed var(--line);background:transparent" onClick=${() => c(() => abrir('nuevoCliente', { volver: d }))}>+ Nuevo</button></div>
-        ${saldoCli > 0 && !usaSaldo && html`<span class="sub in">${cliObj.n.split(' ')[0]} tiene ${D.m(saldoCli)} a favor: elige “Saldo a favor” para usarlo.</span>`}
-      </div>` : null}`,
+      ${!modoPlan && BloqueCli}
+      ${modoPlan && html`<button type="button" class="enlace-tasa toca" style="align-self:center;min-height:44px" onClick=${salirPlan}>Mejor paga todo hoy</button>`}`,
     pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${fp.ok && !(fiado && parteFiada >= total - 0.001) ? html`<${Icono} n="check" t=${18} g=${2.6} />` : null}${textoBoton}</button>`
-  })} />`;
+  }; }} />`;
 }
 
 // ---------- recibo ----------
@@ -291,15 +304,18 @@ function Devolver({ d, cerrar }) {
     c(() => avisar(aDeuda && !enDinero ? 'Devuelto: se restó ' + D.m(aDeuda) + ' de lo que debe' : 'Devuelto · entrega ' + D.m(enDinero) + ' en ' + pagos.map(p => p.m).join(' + ') + (aDeuda ? ' y se restó ' + D.m(aDeuda) + ' de la deuda' : '')));
   };
   return html`<${Hoja} titulo=${'Devolver de la venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
-    cuerpo: html`<span class="sub" style="margin-top:-6px">Elige qué y cuántos devuelven. Vuelve al inventario.</span>
+    cuerpo: html`<span class="sub" style="margin-top:-6px">Marca lo que trae de vuelta. ${hora(v.t)} · ${v.pagos.map(p => p.m).join(' + ')}</span>
       <div class="tarjeta" style="background:var(--fill2);box-shadow:none;padding:4px 14px"><div class="lista">${v.items.map(it => { const mx = max(it), x = q[claveItem(it)] || 0; return html`<div class="item" key=${claveItem(it)} style=${{ opacity: mx ? 1 : 0.5 }}>
         <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b style="font-size:14px;font-weight:600">${it.n}</b><span class="sub faint num">${mx ? 'Compró ' + it.q + (mx < it.q ? ' · quedan ' + mx : '') + ' · ' + D.m(it.p) + ' c/u' : 'Ya se devolvió todo'}</span></span>
         ${mx ? html`<span class="fila" style="gap:6px"><button type="button" class="icono-btn chico toca" aria-label=${'Uno menos de ' + it.n} onClick=${() => pon(it, -1)}><${Icono} n="menos1" t=${14} g=${2.6} /></button><b class="num" style="min-width:26px;text-align:center">${x}</b><button type="button" class="icono-btn chico toca" aria-label=${'Uno más de ' + it.n} onClick=${() => pon(it, 1)}><${Icono} n="mas1" t=${14} g=${2.6} /></button></span>` : null}
       </div>`; })}</div></div>
       ${aDeuda > 0 && html`<span class="sub">${enDinero ? D.m(aDeuda) + ' se restan de lo que debe (fue fiado).' : 'Fue fiado: lo devuelto se resta de lo que debe.'}</span>`}
-      ${(enDinero > 0 || !monto) && fiadoDe(vv) < vv.total && fp.vista({ titulo: '¿Cómo le devuelves el dinero?', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad transferencia' })}
-      <div class="campo"><span>¿Por qué?</span><${Chips} opciones=${MOTIVOS_DEV} valor=${motivo} onCambio=${setMotivo} chico /></div>`,
-    pie: html`<button type="button" class=${'btn toca' + (monto ? '' : ' apagado')} onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button>`
+      ${(enDinero > 0 || !monto) && fiadoDe(vv) < vv.total && fp.vista({ titulo: 'Cómo se le devuelve', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad transferencia' })}
+      <div class="campo"><span>Motivo</span><${Chips} opciones=${MOTIVOS_DEV} valor=${motivo} onCambio=${setMotivo} chico /></div>
+      ${monto > 0 && html`<div class="pila entra" style="gap:4px"><div class="fila"><span class="sub crece">A devolver</span><b class="num out" style="font-size:24px">${D.m(monto)}</b></div>
+        ${D.dual && html`<span class="sub faint num" style="text-align:right">${D.st(monto)}</span>`}
+        <span class="sub faint" style="line-height:1.45">El inventario vuelve a su lugar y queda en Registro y cierres con tu nombre. Mueve dinero: no se deshace.</span></div>`}`,
+    pie: html`<div class="fila" style="gap:8px;width:100%"><button type="button" class="toca" style="min-height:52px;padding:0 20px;border:0;background:none;color:var(--ink);font:inherit;font-weight:650;cursor:pointer" onClick=${() => c(() => {})}>No</button><button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} style="flex:1" onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button></div>`
   })} />`;
 }
 

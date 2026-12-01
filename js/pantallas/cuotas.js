@@ -53,8 +53,8 @@ export function OpcionesPlan({ tipo, monto, op, setOp, total, onInicial }) {
   const pon = o => setOp(Object.assign({}, op, o));
   // “Inicial hoy”: lo que paga ahora (se cobra con la forma de pago de siempre) y el resto va a cuotas o al apartado.
   const ini = total ? D.redondo(total - monto) : 0, pctIni = total ? Math.round(ini / total * 100) : 0;
-  const Inicial = onInicial ? html`<div class="campo"><span>${tipo === 'apartado' ? 'Abono inicial hoy' : 'Inicial hoy'}${ini > 0 ? ': ' + D.m(ini) : ''}</span><div class="chips">${[0, 10, 20, 30, 50].map(x => html`<button type="button" key=${x} class=${'chip chico toca' + (Math.abs(pctIni - x) < 1 ? ' on' : '')} onClick=${() => onInicial(x)}>${x ? x + ' %' : 'Sin inicial'}</button>`)}</div>${ini > 0 ? html`<span class="sub faint">Puedes cambiar el monto y la forma de pago arriba.</span>` : null}</div>` : null;
-  if (tipo === 'apartado') return html`<div class="tarjeta pila entra" style="box-shadow:none;background:var(--accent-soft);gap:12px">
+  const Inicial = onInicial ? html`<div class="campo"><span>${tipo === 'apartado' ? 'Abono inicial hoy' : 'Inicial hoy'}</span><div class="chips">${[0, 10, 20, 30, 50].map(x => html`<button type="button" key=${x} class=${'chip chico toca' + (Math.abs(pctIni - x) < 1 ? ' on' : '')} onClick=${() => onInicial(x)}>${x ? x + ' % · ' + D.m(D.redondo(total * x / 100)) : 'Nada'}</button>`)}</div>${ini > 0 ? html`<span class="sub faint">Inicial ${D.m(ini)}: el monto y la forma de pago se cambian arriba.</span>` : null}</div>` : null;
+  if (tipo === 'apartado') return html`<div class="pila entra" style="gap:14px">
     ${Inicial}
     <div class="campo"><span>¿Cuántos días se lo guardas?</span><div class="chips">${[15, 30, 45, 60].map(x => html`<button type="button" key=${x} class=${'chip chico toca' + (op.dias === x ? ' on' : '')} onClick=${() => pon({ dias: x })}>${x} días</button>`)}</div></div>
     <div class="campo"><span>Si no completa el pago a tiempo, lo abonado…</span><div class="chips">${ACUERDOS_APARTADO.map(a => html`<button type="button" key=${a.k} class=${'chip chico toca' + (op.acuerdo === a.k ? ' on' : '')} onClick=${() => pon({ acuerdo: a.k })}>${a.corto}</button>`)}</div></div>
@@ -62,16 +62,13 @@ export function OpcionesPlan({ tipo, monto, op, setOp, total, onInicial }) {
   </div>`;
   const pct = Math.max(0, numero(op.rec) || 0), recargo = D.redondo(monto * pct / 100), fin = D.redondo(monto + recargo);
   const cal = calendarioCuotas(fin, op.n, op.cada), iguales = cal.every(x => Math.abs(x.v - cal[0].v) < 0.02);
-  return html`<div class="tarjeta pila entra" style="box-shadow:none;background:var(--accent-soft);gap:12px">
+  return html`<div class="pila entra" style="gap:14px">
     ${Inicial}
-    <div class="campo"><span>¿En cuántas cuotas?</span><div class="chips">${[2, 3, 4, 6, 8, 12].map(x => html`<button type="button" key=${x} class=${'chip chico toca' + (op.n === x ? ' on' : '')} onClick=${() => pon({ n: x })}>${x}</button>`)}</div></div>
-    <div class="segmento" style="width:100%">${FRECUENCIAS.map(f => html`<button type="button" key=${f.k} style="flex:1" class=${op.cada === f.k ? 'on' : ''} onClick=${() => pon({ cada: f.k })}>${f.n}</button>`)}</div>
+    <div class="campo"><span>Cuántas cuotas</span><div class="chips">${[2, 3, 4, 6, 8, 12].map(x => html`<button type="button" key=${x} class=${'chip chico toca' + (op.n === x ? ' on' : '')} onClick=${() => pon({ n: x })}>${x}</button>`)}</div></div>
+    <div class="campo"><span>Cada</span><div class="segmento" style="width:100%">${FRECUENCIAS.map(f => html`<button type="button" key=${f.k} style="flex:1" class=${op.cada === f.k ? 'on' : ''} onClick=${() => pon({ cada: f.k })}>${f.n}</button>`)}</div></div>
     <label class="campo"><span>Recargo por financiar (opcional)</span><span class="fila" style="gap:8px"><input type="text" inputmode="decimal" value=${op.rec} placeholder="0" style="max-width:110px" onInput=${e => pon({ rec: e.target.value })} /><b>%</b>${recargo > 0 ? html`<span class="sub num">+ ${D.m(recargo)}</span>` : null}</span></label>
-    <div class="pila" style="gap:4px;font-size:14px">
-      <div class="fila" style="justify-content:space-between"><span class="sub">${op.n} cuotas de</span><b class="num">${D.m(cal[0].v)}${iguales ? '' : ' aprox.'}</b></div>
-      <div class="fila" style="justify-content:space-between"><span class="sub">Primera</span><b>${fCorta(cal[0].f)}</b></div>
-      <div class="fila" style="justify-content:space-between"><span class="sub">Última</span><b>${fCorta(cal[cal.length - 1].f)}</b></div>
-      ${recargo > 0 && html`<div class="fila" style="justify-content:space-between"><span class="sub">Total a cuotas</span><b class="num">${D.m(fin)}</b></div>`}
+    <div class="cuotas-lista">${cal.map((x, k) => html`<div class="fila" key=${k}><span class="crece">Cuota ${k + 1} · ${new Date(x.f).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(',', '')}</span><b class="num">${D.m(x.v)}</b></div>`)}
+      ${recargo > 0 && html`<div class="fila"><span class="crece sub">Total a cuotas</span><b class="num">${D.m(fin)}</b></div>`}
     </div>
   </div>`;
 }

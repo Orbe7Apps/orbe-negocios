@@ -1651,3 +1651,15 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .aj-menu { display: flex; flex-direction: column; padding: 6px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
 .ajustes-temas button { min-height: 50px; gap: 12px; padding: 6px 10px; color: var(--ink); font-size: 15px; font-weight: 550; }
 .ajustes-temas button .ic { width: 34px; height: 34px; border-radius: 10px; }
+.cuotas-lista { display: flex; flex-direction: column; padding: 6px 14px; border-radius: 18px; background: var(--fill2); }
+.cuotas-lista .fila { min-height: 40px; gap: 10px; font-size: 14px; }
+.btn.rojo { background: var(--out); color: #fff; }
+/* Factura con foto (maqueta): marco oscuro con la hoja y la línea que la lee. */
+.factura-marco { position: relative; display: grid; place-items: center; height: 230px; border-radius: 24px; background: #19172f; overflow: hidden; }
+.factura-marco::before { content: ""; position: absolute; inset: 22px 34px; border: 2px solid rgba(255,255,255,.85); border-radius: 18px; }
+.factura-papel { display: flex; flex-direction: column; gap: 8px; width: 58%; height: 150px; padding: 18px 16px; border-radius: 4px; background: #f6f3ea; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.factura-papel i { display: block; height: 4px; border-radius: 2px; background: #d6d2c6; }
+.factura-papel i:nth-child(odd) { width: 82%; } .factura-papel i:nth-child(3n) { width: 60%; }
+.factura-linea { position: absolute; left: 34px; right: 34px; top: 50%; height: 2px; background: #12a982; box-shadow: 0 0 12px #12a982; animation: factura-lee 2.6s ease-in-out infinite alternate; }
+@keyframes factura-lee { from { transform: translateY(-60px); } to { transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .factura-linea { animation: none; } }
