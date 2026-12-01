@@ -27,7 +27,7 @@ export function BloqueGastos({ compacto }) {
 
   const PorPagar = html`<section class="tarjeta entra" data-guia="por-pagar" style="padding-bottom:6px">
     <div class="tarjeta-tit">Por pagar${!tel && html`<b class="num amber" style="font-size:14px">${D.m(pp.reduce((a, g) => a + g.v, 0))}</b>`}</div>
-    <div class="lista">${pp.length ? pp.map((g, i) => { const d = Math.round((inicioDia(g.vence) - inicioDia(Date.now())) / 86400000); if (tel) return html`<div class="item pp2 entra" key=${g.id} style=${{ '--i': i }}>
+    <div class="lista">${pp.length ? pp.map((g, i) => { const d = Math.round((inicioDia(g.vence) - inicioDia(Date.now())) / 86400000); if (true) return html`<div class="item pp2 entra" key=${g.id} style=${{ '--i': i }}>
       <span class="pp2-ic"><${Icono} n="reloj" t=${16} /></span>
       <button type="button" class="crece toca pp2-txt" aria-label=${'Editar ' + g.n} onClick=${() => abrir('gasto', { gid: g.id })}><b>${g.n}</b><span class=${'pp2-vence' + (d <= 1 ? ' pronto' : '')}>${venceTxt(g.vence)}</span></button>
       <span class="pp2-der"><b class="num">${D.m(g.v)}</b><button type="button" class="pp2-pagar toca" aria-label=${'Marcar pagado: ' + g.n} onClick=${() => pagar(g)}>Pagar</button></span>
@@ -44,9 +44,9 @@ export function BloqueGastos({ compacto }) {
   </section>`;
 
   const Recientes = html`<section class="tarjeta entra" style="--i:2;padding-bottom:6px">
-    <div class="tarjeta-tit">Gastos recientes${!tel && html`<button type="button" class="btn2 chico rojo toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}>+ Gasto</button>`}</div>
+    <div class="tarjeta-tit">Gastos recientes${!tel && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}>+ Gasto</button>`}</div>
     <div class="lista">${!recientes.length ? html`<p class="vacio" style="padding:12px 0">Todavía no anotas gastos.</p>` : null}${recientes.slice(0, compacto ? 4 : 12).map((g, i) => html`<button type="button" class="item toca entra" key=${g.id} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${() => abrir('gasto', { gid: g.id })}>
-      <span class=${tel ? 'pp2-ic' : 'simb-c'} style=${tel ? null : { '--c': COLOR_CAT[g.cat] || 'var(--c4)', width: '32px', height: '32px' }}><${Icono} n=${simbolo(g.cat)} t=${16} /></span>
+      <span class="pp2-ic"><${Icono} n=${simbolo(g.cat)} t=${16} /></span>
       <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="corta" style="font-size:14px">${g.n}</span><span class="sub faint corta">${fechaCorta(g.t)} · ${g.cat} · ${g.m}</span></span>
       <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><b class="num out" style="font-size:14px">−${D.m(g.v)}</b>${g.otra ? html`<span class="sub faint num">${bsDe(g)}</span>` : null}</span>
     </button>`)}</div>

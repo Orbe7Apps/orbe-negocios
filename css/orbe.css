@@ -462,7 +462,7 @@ html.en-recorrido .barra-sup { background: var(--bg); }
 .punto-aviso { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); border: 2px solid var(--surface); }
 .chip-tasa { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; cursor: pointer; white-space: nowrap; }
 .chip-tasa:hover { border-color: var(--accent); }
-.chip-tasa.pc2 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 44px; padding: 3px 14px; border-color: var(--accent); background: var(--accent-soft); line-height: 1.2; }
+.chip-tasa.pc2 { flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 0; min-height: 44px; padding: 3px 14px; border-color: var(--accent); background: var(--accent-soft); line-height: 1.2; }
 .chip-tasa.pc2 small { font-size: 11.5px; font-weight: 600; color: var(--accent-text); }
 .chip-tasa.pc2 b { font-size: 15px; }
 .tasas-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -1619,3 +1619,5 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .btn2.suave-acc { background: var(--accent-soft); color: var(--accent-text); font-weight: 650; }
 .cierre-efectivo { background: var(--surface); border: 1px solid var(--line); }
 .tel .una-tel { grid-template-columns: minmax(0, 1fr); }
+/* Títulos de grupo en minúscula, como en la maqueta (celular y computadora). */
+.titulo-funciones, .ajustes-temas small, .grupo-funciones small, .cita-bloque, .orbe-tit { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
