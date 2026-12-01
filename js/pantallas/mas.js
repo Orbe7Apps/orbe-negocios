@@ -92,8 +92,11 @@ function useTemas() {
       ${Botones(D.dual && html`<button type="button" class="btn2 chico toca" onClick=${() => abrir('tasa')}><${Icono} n="sube" t=${14} />${P.id === 'VE' ? 'Tasa de cada forma (BCV $ o €)' : 'Tasa de cada forma'}</button>`, n.pedirRef && html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('conciliar')}>Revisar pagos con el banco</button>`)}` },
     aj && { k: 'tasas', g: 'Ventas y cobro', i: 'sube', c: 't-amb', n: D.dual ? 'Tasas y monedas' : 'País y moneda', r: D.dual ? nombreTasa(P, S.tasa) + ' ' + fmt2(D.tasa) + (n.euro ? ' · euro activo' : '') : P.n + ' · ' + P.cur, cuerpo: () => html`
       ${Dato('País', html`<span class="fila" style="gap:6px;justify-content:flex-end"><${Bandera} id=${P.id} t=${16} />${P.n}</span>`)}${Dato('Moneda', P.id === 'VE' ? 'Dólares y bolívares' : P.usd2 ? P.cur.charAt(0).toUpperCase() + P.cur.slice(1) + ' y dólares' : P.cur)}
-      ${D.dual ? html`${Dato(nombreTasa(P, S.tasa), (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasa) + ' · ' + (S.tasa.modo === 'manual' ? 'escrita a mano' : S.tasa.fecha ? 'automática' : 'sin leer todavía'))}
-        ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('tasa')}>Ver y cambiar las tasas</button>`, html`<button type="button" class="btn2 chico toca" onClick=${() => abrir('ceros')}>Quitar ceros</button>`)}
+      ${D.dual ? html`<div class="pila" style="gap:10px;margin:6px 0 4px">
+          <button type="button" class="tasa-uso-t grande toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><span class="crece pila" style="gap:2px;min-width:0"><span class="n">Tus precios</span><b class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</b><span class="para">${D.seg ? D.seg.n.charAt(0).toUpperCase() + D.seg.n.slice(1) + ' · todos tus ' + (P.id === 'VE' ? 'Bs' : P.s) + ' salen con ella' : nombreTasa(P, S.tasa) + ' · ' + (S.tasa.modo === 'manual' ? 'escrita a mano' : S.tasa.fecha ? 'automática' : 'sin leer todavía')}</span></span><${Icono} n="lapiz" t=${20} c="var(--accent-text)" /></button>
+          ${D.seg && html`<button type="button" class="tasa-uso-t toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><span class="crece pila" style="gap:2px;min-width:0"><span class="n">${nombreTasa(P, S.tasa)} · solo como dato</span><b class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasa)}</b><span class="para">No se usa en tus precios</span></span></button>`}
+        </div>
+        ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('tasa')}><${Icono} n="refrescar" t=${14} />Actualizar y tasa de cada forma</button>`, html`<button type="button" class="btn2 chico toca" onClick=${() => abrir('ceros')}>Quitar ceros</button>`)}
         <div style="height:10px"></div>
         <${Interruptor} on=${!!n.euro} onCambio=${v => cambiarNegocio(Object.assign({ euro: v }, v && !n.pays.includes('Efectivo €') ? { pays: n.pays.concat(['Efectivo €']) } : {}), (v ? 'Empezó' : 'Dejó') + ' a aceptar euros')} titulo="Aceptar euros" sub=${'Cobra en € con la tasa del euro' + (P.id === 'VE' ? ' del BCV' : '') + ' y ve tus reportes en €'} />
         ${P.id === 'VE' && html`<${Interruptor} on=${!!n.igtf} onCambio=${v => cambiarNegocio({ igtf: v }, (v ? 'Activó' : 'Desactivó') + ' el IGTF')} titulo="Cobrar IGTF 3 %" sub="En pagos en divisas: efectivo $, Zelle, USDT, Binance" />`}
@@ -155,10 +158,15 @@ const Fila = (t, onClick) => html`<button type="button" key=${t.k} class="opcion
   <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>${t.n}</b><span class="sub corta">${t.r}</span></span>
   <${Icono} n="sig" t=${16} c="var(--faint)" /></button>`;
 
+// Otra pantalla puede pedir que Más abra directo un tema (p. ej. Agenda → Link de reservas).
+let temaPedido = '';
+export const irATema = k => { temaPedido = k; };
+const tomarTema = d => { const x = temaPedido; temaPedido = ''; return x || d; };
+
 // Computadora: temas a la izquierda y el elegido a la derecha.
 function Ajustes() {
   const todos = useTemas();
-  const [k, setK] = useState('tasas');
+  const [k, setK] = useState(() => tomarTema('tasas'));
   const [q, setQ] = useState('');
   const temas = encontrar(todos, q);
   const fijos = temas.filter(x => !x.solo), t = fijos.find(x => x.k === k) || fijos[0] || todos.find(x => x.k === k && !x.solo) || todos.find(x => !x.solo);
@@ -173,7 +181,7 @@ function Ajustes() {
 export function Mas() {
   const { tel } = useApp();
   const temas = useTemas();
-  const [k, setK] = useState('');
+  const [k, setK] = useState(() => tel ? tomarTema('') : '');
   const [q, setQ] = useState('');
   useEffect(() => { const p = document.querySelector('.app-fondo'); if (p) p.scrollTop = 0; }, [k]);
   if (!tel) return html`<${Ajustes} />`;

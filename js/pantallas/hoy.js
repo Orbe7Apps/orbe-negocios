@@ -154,7 +154,7 @@ export function Hoy() {
   const pctGan = r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : 'sin ventas todavía';
   const promK = ['Promedio', D.m(r.ticket), '', () => abrir('ventasDia'), 'por venta · ' + r.n + (r.n === 1 ? ' venta' : ' ventas')];
   const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', () => abrir('ventasDia'), pctGan] : promK,
-    T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes'), deben.length + (deben.length === 1 ? ' cliente' : ' clientes')]
+    verGan ? promK : T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes'), deben.length + (deben.length === 1 ? ' cliente' : ' clientes')]
       : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda'), 'en la agenda'] : verGan ? promK : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes'],
     puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos'), pp[0] ? D.m(pp[0].v) + ' · ' + venceTxt(pp[0].vence).toLowerCase() : 'nada pendiente'] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes']];
   const Fichas = html`<div class="kpis-hoy">${kpis.map((k, i) => html`<button type="button" class="kpi-hoy toca entra" style=${{ '--i': 2 + i }} disabled=${!k[3]} onClick=${k[3] || undefined}><span class="kpi-eti">${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 9 ? ' largo' : '')}>${k[1]}</b><small>${k[4]}</small></button>`)}</div>`;
@@ -200,16 +200,13 @@ export function Hoy() {
     return null;
   };
   return html`
-    ${FraseHoy}
     <div class="panel-cifras">
       ${Vendido}
       ${kpis.map((k, i) => html`<button type="button" class="tarjeta cifra entra toca" style=${{ '--i': i + 1, border: 0, textAlign: 'left', color: 'var(--ink)', cursor: k[3] ? 'pointer' : 'default' }} onClick=${k[3] || undefined}><span class="sub">${k[0]}${i === 0 && verGan ? ' de hoy' : ''}</span><b class=${'v num ' + ({ 'v-verde': 'in', 'v-ambar': 'amber', 'v-rojo': 'out' }[k[2]] || '')}>${k[1]}</b><span class="sub faint">${k[4]}</span>${extraPC(k[0])}</button>`)}
     </div>
     <${AvisoPlan} />
-    ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
-    <${RecordatoriosHoy} />
     <${PrimerosPasos} />
-    ${!S.ventas.length ? html`<div class="entra" style="--i:4">${Pendientes}</div>` : html`<div class="dos-uno">
+    ${!S.ventas.length ? html`${FraseHoy}<div class="entra" style="--i:4">${Pendientes}</div>` : html`<div class="dos-uno">
       <section class="tarjeta entra llena" style="--i:4">
         <div class="tarjeta-tit">Ventas de los últimos ${E && !suc ? '14' : '30'} días<button type="button" class="enlace-tasa toca" onClick=${() => ir('reportes')}>Reportes →</button></div>
         ${E && !suc
@@ -225,8 +222,10 @@ export function Hoy() {
             <div><span class="sub">Contra los ${n} días anteriores</span><b class="num" style=${{ color: q >= 0 ? 'var(--in)' : 'var(--out)' }}>${q > 0 ? '▲ ' : q < 0 ? '▼ ' : '= '}${Math.abs(q)} %</b><span class="sub faint">antes: ${D.m(antes)}</span></div>
           </div>`; })()}
       </section>
-      <div class="entra" style="--i:5">${Pendientes}</div>
+      <div class="entra pila" style="--i:5;gap:14px">${FraseHoy}${Pendientes}</div>
     </div>`}
+    ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
+    <${RecordatoriosHoy} />
     ${(() => { const celdas = [T.mod('agenda') && html`<${CitasHoy} max=${5} />`, puede('ordenes') && T.mod('ordenes') && html`<${OrdenesHoy} pc />`, Recientes].filter(Boolean);
       return html`<div class=${celdas.length > 2 ? 'tres estira' : 'mitades'}>${celdas.map((x, i) => html`<div class="entra" style=${{ '--i': 6 + i }}>${x}</div>`)}</div>`; })()}`;
 }

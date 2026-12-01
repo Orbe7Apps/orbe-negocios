@@ -35,17 +35,20 @@ export function Caja({ d, cerrar }) {
   return html`<${Hoja} titulo="Caja" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       <div class="fila" style="gap:8px;align-items:flex-start"><span class="crece">${FraseCaja}</span></div>
-      <div data-guia="caja-estado" class=${'tarjeta fila ' + (abierta ? '' : 'entra')} style=${{ boxShadow: 'none', gap: '12px', background: abierta ? 'var(--in-soft)' : 'var(--amber-soft)' }}>
-        <span class=${'ic ' + (abierta ? 't-ver' : 't-amb')}><${Icono} n=${abierta ? 'check' : 'candado'} t=${18} g=${2.4} /></span>
-        <span class="crece" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:14px">${abierta ? 'Caja abierta' : 'Caja sin fondo'}</b>
-          <span class="sub">${tu.anterior ? 'Turno desde las ' + hora(tu.desde) + ' · antes cerró ' + quien(tu.anterior.por) : abierta ? 'Desde las ' + hora(inicioVisible(hoy0)) : 'Anota con cuánto efectivo empiezas el día'}</span>
-          ${abierta && html`<b class="num" style="font-size:28px;letter-spacing:-0.02em;margin-top:4px">${D.m(esperado)}</b><span class="sub">Efectivo que debería haber${efect.length > 1 ? ', en todas las monedas' : ''}</span>`}</span>
-        ${!abierta && pc && html`<button type="button" class="btn2 chico lleno toca" onClick=${() => c(() => abrir('movCaja', { tipo: 'fondo' }))}>Abrir caja</button>`}
-      </div>
+      ${abierta ? html`<div data-guia="caja-estado" class="tarjeta pila caja-abierta">
+          <span class="pildora t-ver" style="align-self:flex-start">Abierta</span>
+          <span class="sub">${tu.anterior ? 'Turno desde las ' + hora(tu.desde) + ' · antes cerró ' + quien(tu.anterior.por) : 'Desde las ' + hora(inicioVisible(hoy0))}</span>
+          <b class="num" style="font-size:30px;letter-spacing:-0.02em">${D.m(esperado)}</b>
+          <span class="sub">Efectivo que debería haber${efect.length > 1 ? ', en todas las monedas' : ''}</span>
+        </div>`
+      : html`<div data-guia="caja-estado" class="tarjeta fila entra" style=${{ boxShadow: 'none', gap: '12px', background: 'var(--amber-soft)' }}>
+        <span class="ic t-amb"><${Icono} n="candado" t=${18} g=${2.4} /></span>
+        <span class="crece" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:14px">Caja sin fondo</b><span class="sub">Anota con cuánto efectivo empiezas el día</span></span>
+        ${pc && html`<button type="button" class="btn2 chico lleno toca" onClick=${() => c(() => abrir('movCaja', { tipo: 'fondo' }))}>Abrir caja</button>`}
+      </div>`}
       <div class="cierre-seccion" data-guia="caja-efectivo"><span class="cierre-tit"><${Icono} n="billete" t=${15} />Efectivo que debe haber ahora</span>
-        ${efect.map(k => { const x = turno.partes[k] || {}, e = enSu(k); const det = [x.base ? 'deja ' + D.m(x.base) : '', x.fondo ? 'fondo ' + D.m(x.fondo) : '', x.ventas ? 'ventas ' + D.m(x.ventas) : '', x.ingresos ? '+' + D.m(x.ingresos) : '', x.retiros ? 'retiros −' + D.m(x.retiros) : '', x.gastos ? 'gastos −' + D.m(x.gastos) : '', x.ajustes ? 'ajuste ' + D.m(x.ajustes) : ''].filter(Boolean);
-          return html`<div class="cierre-efectivo" key=${k}><div class="fila"><b class="crece" style="font-size:15px">${k}</b><b class="num" style="font-size:17px">${e.ver(turno.esperado[k] || 0)}</b></div>
-            <span class="sub num">${det.length ? det.join(' · ') : 'Sin movimientos todavía'}</span></div>`; })}
+        <div class="caja-monedas">${efect.map(k => { const x = turno.partes[k] || {}, e = enSu(k); const det = [x.base ? 'deja ' + D.m(x.base) : '', x.fondo ? 'fondo ' + D.m(x.fondo) : '', x.ventas ? 'ventas ' + D.m(x.ventas) : '', x.ingresos ? '+' + D.m(x.ingresos) : '', x.retiros ? 'retiros −' + D.m(x.retiros) : '', x.gastos ? 'gastos −' + D.m(x.gastos) : '', x.ajustes ? 'ajuste ' + D.m(x.ajustes) : ''].filter(Boolean);
+          return html`<div class="tarjeta cifra" key=${k}><span class="sub">${k}</span><b class="num" style="font-size:18px">${e.ver(turno.esperado[k] || 0)}</b><span class="sub faint num" style="font-size:11.5px;line-height:1.35">${det.length ? det.join(' · ') : 'Sin movimientos todavía'}</span></div>`; })}</div>
       </div>
       ${ajustesImpresora().modo === 'bluetooth' && html`<button type="button" class="btn2 toca" onClick=${() => abrirCajon().then(() => avisar('Cajón abierto')).catch(() => avisar('No se pudo abrir el cajón: revisa la impresora'))}><${Icono} n="candado" t=${15} />Abrir el cajón</button>`}
       ${pc && html`<div class="rejilla-2" style="gap:10px" data-guia="caja-mov">

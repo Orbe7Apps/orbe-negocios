@@ -6,7 +6,7 @@ import { Frase } from '../guias.js';
 import { bajoMinimo, bajoMeta, resumen, inicioDia, listaProductos, promosVigentes, apartadas } from '../datos.js';
 import { verQ, FRACCIONES } from '../carrito.js';
 import { BarrasH, Reparto, color } from '../graficos.js';
-import { Chips, Icono, TONOS, avisar, FotoProd, CabezaPegada } from '../ui.js';
+import { Chips, Icono, TONOS, avisar, FotoProd, DibujoProd, CabezaPegada } from '../ui.js';
 import { CatalogoVacio } from './empezar.js';
 import { FiltroGrupos, filtrarGrupo, textosProducto, grupoDe, colorGrupo, suaveGrupo, tonoProd } from './grupos.js';
 import { buscar, parecidos } from '../buscar.js';
@@ -38,7 +38,7 @@ export function Inventario() {
     const servicios = elegir(listaProductos());
     const Lista = html`<div class="pila" data-tour="productos">${NoHay(servicios, listaProductos())}${servicios.map((p, i) => { const x = mes.porProd[p.id] || { q: 0, v: 0 }; return html`
       <button type="button" key=${p.id} data-guia="producto" class="tarjeta fila toca entra" style=${{ '--i': i, border: 0, color: 'var(--ink)', textAlign: 'left' }} onClick=${() => editarP({ pid: p.id })}>
-        ${FotoProd(p, 0, html`<span class="ic" style=${Object.assign({ fontSize: '12px', fontWeight: 700 }, tonoProd(S, p))}>${p.ab}</span>`)}
+        ${FotoProd(p, 0, html`<span class="ic" style=${Object.assign({ fontSize: '12px', fontWeight: 700 }, tonoProd(S, p))}>${DibujoProd(p, 20, false, grupoDe(S, p))}</span>`)}
         <span class="crece" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:14px;font-weight:600">${p.n}</b><span class="sub">${p.dur >= 60 ? p.dur / 60 + ' h' : p.dur + ' min'}${x.q ? ' · ' + x.q + ' este mes' : ''}</span></span>
         <b class="num">${D.m(p.p)}</b>
       </button>`; })}</div>`;
@@ -77,7 +77,7 @@ export function Inventario() {
   const Tarjetas = html`<div class="pila" data-tour="productos">${lista.map((p, i) => { const e = estado(p); return html`
     <div key=${p.id} class=${'inv-fila entra' + (tel && pr ? ' con-llegaron' : '')} style=${{ '--i': i }}>
     <button type="button" data-guia="producto" class="tarjeta fila toca" style=${{ border: 0, color: 'var(--ink)', textAlign: 'left', width: '100%' }} onClick=${() => editarP({ pid: p.id })}>
-      ${FotoProd(p, 0, html`<span class="ic" style=${Object.assign({ fontSize: '12px', fontWeight: 700 }, tonoProd(S, p))}>${p.ab}</span>`)}
+      ${FotoProd(p, 0, html`<span class="ic" style=${Object.assign({ fontSize: '12px', fontWeight: 700 }, tonoProd(S, p))}>${DibujoProd(p, 20, false, grupoDe(S, p))}</span>`)}
       <span class="crece" style="display:flex;flex-direction:column;gap:6px">
         <span class="fila" style="gap:8px"><b class="crece corta" style="font-size:14px;font-weight:600">${p.n}</b>${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora t-ros">Sin ganancia</span>` : null}<b class="num" style=${{ fontSize: '13px', color: e[2] }}>${verQ(p.q, p.u && !FRACCIONES[p.u] ? p.u : 'und')}</b></span>
         <span class="barra-prog"><i style=${{ width: Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100)) + '%', background: e[2] }}></i></span>
@@ -99,7 +99,7 @@ export function Inventario() {
   const deTab = filtro === 'Servicios' ? servs : filtro === 'Por reponer' ? bajos : conStock;
   const Pestañas = html`<div class="segmento ancho entra" data-guia="pestanas" role="tablist" aria-label="Qué ver">${[['Todo', 'Productos ' + conStock.length], ['Por reponer', 'Por reponer ' + bajos.length]].concat([['Servicios', 'Servicios ' + servs.length]]).map(o => html`<button type="button" role="tab" aria-selected=${filtro === o[0] ? 'true' : 'false'} class=${filtro === o[0] ? 'on' : ''} onClick=${() => { setFiltro(o[0]); setGrupo(''); }}>${o[1]}</button>`)}</div>`;
   const Resumen = vg && conStock.length ? html`<div class="resumen-inv entra"><span><b class="num">${D.m(valor)}</b> en estantes</span><span><b class="num in">${Math.round(margen * 100)} %</b> de ganancia</span>${bajos.length ? html`<span><b class="num amber">${bajos.length}</b> por reponer</span>` : null}</div>` : null;
-  const ListaServicios = html`<div class="pila" data-tour="productos">${servicios.length ? html`<section class="tarjeta" style="padding:4px 14px"><div class="lista">${servicios.map(p => html`<button type="button" key=${p.id} class="item toca" style="color:var(--ink)" onClick=${() => editarP({ pid: p.id })}>${FotoProd(p, 34, html`<span class="ic" style=${Object.assign({ width: '34px', height: '34px', fontSize: '11px', fontWeight: 700 }, tonoProd(S, p))}>${p.ab}</span>`)}<span class="crece corta" style="font-size:14px;font-weight:600">${p.n}${PillPer(p)}</span><b class="num">${p.per && conPer ? 'Variable' : D.m(p.p)}</b></button>`)}</div></section>`
+  const ListaServicios = html`<div class="pila" data-tour="productos">${servicios.length ? html`<section class="tarjeta" style="padding:4px 14px"><div class="lista">${servicios.map(p => html`<button type="button" key=${p.id} class="item toca" style="color:var(--ink)" onClick=${() => editarP({ pid: p.id })}>${FotoProd(p, 34, html`<span class="ic" style=${Object.assign({ width: '34px', height: '34px', fontSize: '11px', fontWeight: 700 }, tonoProd(S, p))}>${DibujoProd(p, 20, false, grupoDe(S, p))}</span>`)}<span class="crece corta" style="font-size:14px;font-weight:600">${p.n}${PillPer(p)}</span><b class="num">${p.per && conPer ? 'Variable' : D.m(p.p)}</b></button>`)}</div></section>`
     : html`<p class="vacio">Agrega lo que cobras sin ser un producto: instalación, revisión, envío… También al vender, con “+ Servicio o cargo”.</p>`}
     ${pp && (tel ? html`<button type="button" class="btn2 toca inv-accion" onClick=${() => editarP({ svc: true })}><${Icono} n="mas1" t=${16} g=${2.4} />Nuevo servicio</button>`
       : html`<button type="button" class="btn2 acento toca" style="align-self:center" onClick=${() => editarP({ svc: true })}>+ Servicio</button>`)}</div>`;
@@ -116,7 +116,7 @@ export function Inventario() {
   const Filas = lista.length ? html`<section class="tarjeta inv-lista" data-tour="productos">${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`
     <div key=${p.id} class="inv2 entra" style=${{ '--i': i }}>
       <button type="button" data-guia="producto" class="inv2-btn toca" onClick=${() => editarP({ pid: p.id })}>
-        ${FotoProd(p, 44, html`<span class="ic inv2-ic" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p)}>${p.ab}</span>`)}
+        ${FotoProd(p, 44, html`<span class="ic inv2-ic" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p)}>${DibujoProd(p, 22, false, g)}</span>`)}
         <span class="crece inv2-txt">
           <span class="inv2-n"><b>${p.n}</b>${queda(p)}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora mini t-ros">Sin ganancia</span>` : null}${PillPer(p)}${conPer && ap[p.id] ? html`<span class="pildora mini t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</span>
           <span class="sub num"><b class="num" style="color:var(--ink)">${verQ(p.q, u)}</b>${p.min > 0 ? ' · avisa con menos de ' + verQ(p.min) : ''}</span>
@@ -162,7 +162,7 @@ export function Inventario() {
         ${filtro === 'Servicios' ? ListaServicios : html`<div class="tabla-caja"><table class="tabla">
           <thead><tr><th>Producto</th><th>Hay</th>${vg ? html`<th class="der">Costo</th>` : null}<th class="der">Precio</th>${vg ? html`<th class="der">Ganas</th>` : null}<th>Estado</th><th></th></tr></thead>
           <tbody>${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`<tr key=${p.id} data-guia="producto" class=${pp ? 'toca' : ''} style=${{ animationDelay: i * 25 + 'ms', cursor: pp ? 'pointer' : 'default' }} onClick=${() => pp && editarP({ pid: p.id })}>
-            <td><span class="fila" style="gap:10px;display:inline-flex;vertical-align:middle">${FotoProd(p, 32, html`<span class="ic" style=${Object.assign({ width: '32px', height: '32px', borderRadius: '10px', fontSize: '11px', fontWeight: 700 }, g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p))}>${p.ab}</span>`)}<b style="font-weight:600">${p.n}</b>${PillPer(p)}${p.usd > 0 ? html`<span class="pildora t-ver" title="Precio atado al dólar">US$ ${p.usd}</span>` : null}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora t-ros">Sin ganancia</span>` : null}</span></td>
+            <td><span class="fila" style="gap:10px;display:inline-flex;vertical-align:middle">${FotoProd(p, 32, html`<span class="ic" style=${Object.assign({ width: '32px', height: '32px', borderRadius: '10px', fontSize: '11px', fontWeight: 700 }, g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p))}>${DibujoProd(p, 20, false, grupoDe(S, p))}</span>`)}<b style="font-weight:600">${p.n}</b>${PillPer(p)}${p.usd > 0 ? html`<span class="pildora t-ver" title="Precio atado al dólar">US$ ${p.usd}</span>` : null}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora t-ros">Sin ganancia</span>` : null}</span></td>
             <td style="min-width:130px"><b class="num">${verQ(p.q, u)}</b><span class="barra-prog" style="display:block;margin-top:5px;max-width:120px"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span></td>
             ${vg ? html`<td class="der num muted">${D.m(p.c)}</td>` : null}<td class="der num">${D.m(p.p)}</td>
             ${vg ? html`<td class="der num in">${p.p ? Math.round((p.p - p.c) / p.p * 100) : 0} %</td>` : null}

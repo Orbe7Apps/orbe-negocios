@@ -82,6 +82,11 @@ export const ICONOS = {
 
 // Íconos del rediseño 2026: línea más fina con un relleno suave. Si un nombre está aquí, se usa este dibujo; si no, el trazo de ICONOS.
 export const ICONOS_NUEVOS = {
+ "pan2": "<g class=\"f\"><path d=\"M4 12.5C4 8.4 7.6 6 12 6s8 2.4 8 6.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17z\"/></g><path d=\"M4 12.5C4 8.4 7.6 6 12 6s8 2.4 8 6.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17z\"/><path d=\"M9 9.5l-1 2.5M13 9l-1 2.5M17 9.5l-1 2.5\"/>",
+ "torta": "<g class=\"f\"><path d=\"M5 12.5h14V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z\"/></g><path d=\"M5 12.5h14V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z\"/><path d=\"M5 16c1.2.8 2.3.8 3.5 0s2.3-.8 3.5 0 2.3.8 3.5 0 2.3-.8 3.5 0M12 12.5V9M12 6.5c-.8-.7-.8-1.7 0-3 .8 1.3.8 2.3 0 3z\"/>",
+ "queso": "<g class=\"f\"><path d=\"M3.5 11h17v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z\"/></g><path d=\"M3.5 11h17v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z\"/><path d=\"M3.5 11 15 5l5.5 6\"/><circle cx=\"9\" cy=\"15.5\" r=\"1.2\"/><circle cx=\"15\" cy=\"14.5\" r=\".9\"/>",
+ "cafe": "<g class=\"f\"><path d=\"M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z\"/></g><path d=\"M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z\"/><path d=\"M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5\"/>",
+ "botella": "<g class=\"f\"><path d=\"M9 9.5c0-1.2 1-2 1-3.5V3.5h4V6c0 1.5 1 2.3 1 3.5V19a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 19z\"/></g><path d=\"M9 9.5c0-1.2 1-2 1-3.5V3.5h4V6c0 1.5 1 2.3 1 3.5V19a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 19z\"/><path d=\"M9 13h6\"/>",
  "libro": "<g class=\"f\"><path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z\"/></g><path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z\"/><path d=\"M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z\"/>",
  "imprimir": "<path d=\"M7 9V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V9\"/><g class=\"f\"><rect x=\"3.5\" y=\"9\" width=\"17\" height=\"8\" rx=\"2\"/></g><rect x=\"3.5\" y=\"9\" width=\"17\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v6.5H7z\"/>",
  "whatsapp": "<g class=\"f\"><path d=\"M12 4c4.7 0 8.5 3.3 8.5 7.5S16.7 19 12 19c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6a7 7 0 0 1-2.2-4.9C3.5 7.3 7.3 4 12 4z\"/></g><path d=\"M12 4c4.7 0 8.5 3.3 8.5 7.5S16.7 19 12 19c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6a7 7 0 0 1-2.2-4.9C3.5 7.3 7.3 4 12 4z\"/>",
@@ -309,6 +314,23 @@ export function achicarImagen(archivo, lado = 256, cuadrada = false, calidad = 0
 export const TONOS = ['t-vio', 't-ver', 't-amb', 't-azu', 't-ros'];
 // Cuadrito del producto: su foto si tiene; si no, lo de siempre (sus iniciales en color).
 export const FotoProd = (p, t, sinFoto) => p && p.foto ? html`<span class="ic foto-prod" style=${t ? { width: t + 'px', height: t + 'px' } : null}><img src=${p.foto} alt="" draggable="false" loading="lazy" /></span>` : sinFoto;
+// Dibujo del producto cuando no tiene foto (como la maqueta): un ícono según su nombre o su grupo. Si no se reconoce, sus iniciales.
+const DIBUJOS = [
+  [/\bpan(es)?\b|canilla|cachito|golfeado|croissant|acemita|bollo|campesino/, 'pan2'],
+  [/torta|pastel|ponqu|cupcake|quesillo|galleta|postre|dulce|bizcocho|brownie/, 'torta'],
+  [/queso|jam[oó]n|charcut|mortadela|salchich|embutido/, 'queso'],
+  [/caf[eé]|capuchino|marr[oó]n|guayoyo|\bt[eé]\b|chocolate caliente/, 'cafe'],
+  [/refresco|jugo|\bagua\b|malta|cerveza|bebida|soda|botella|gaseosa/, 'botella'],
+  [/camis|franela|blusa|chemise|pantal|\bjean|vestido|falda|\bshort|ropa|chaqueta|sudadera|su[eé]ter|damas|caballeros|unisex/, 'camisa'],
+  [/pastilla|jarabe|medic|vitamina|acetamin|ibupro|tableta|c[aá]psula|farmac/, 'pastilla'],
+  [/\btv\b|televis|nevera|lavadora|licuadora|horno|microondas|aire acond|cocina|electro|freidora|ventilador/, 'tele'],
+  [/aceite|filtro|caucho|buj[ií]a|repuesto|freno|bater[ií]a|alineaci|balanceo/, 'auto'],
+  [/martillo|tornillo|clavo|\bllave|pinza|destornill|tubo|cable|herramient|ferreter/, 'llave'],
+  [/hamburg|empanada|arepa|pizza|perro caliente|pollo|teque[nñ]|combo|almuerzo|s[aá]ndwich|comida/, 'comida'],
+  [/corte|barba|ceja|tinte|peinado|manicur|u[nñ]as|pedicur|cepillado|keratina/, 'tijeras']
+];
+export const iconoProd = (p, g) => { const t = ((p && p.n) || '').toLowerCase() + ' ' + ((g && g.n) || '').toLowerCase(); const x = DIBUJOS.find(d => d[0].test(t)); return x ? x[1] : ''; };
+export const DibujoProd = (p, t, conB, g) => { const n = iconoProd(p, g); return n ? html`<${Icono} n=${n} t=${t} />` : conB ? html`<b>${p.ab}</b>` : p.ab; };
 export function hace(t) {
   const d = Math.floor((Date.now() - t) / 86400000);
   if (d <= 0) return 'hoy'; if (d === 1) return 'ayer'; return 'hace ' + d + ' días';

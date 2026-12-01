@@ -110,6 +110,8 @@ export function Cotizaciones() {
   const lista = buscadas.filter(c => estadoCot(c) === filtro);
   const totalDe = c => totales(c.items, S.negocio, P).total;
   const pendientes = todas.filter(c => estadoCot(c) === 'pendiente'), aceptadas = todas.filter(c => c.estado === 'aceptada');
+  const ini = new Date(); ini.setDate(1); ini.setHours(0, 0, 0, 0);
+  const delMes = aceptadas.filter(c => (c.cuando || c.t) >= ini.getTime());
   const hechas = todas.filter(c => c.estado !== 'pendiente' || estadoCot(c) === 'vencida').length;
   const opciones = [['pendiente', 'Esperando'], ['aceptada', 'Vendidas'], ['vencida', 'Vencidas'], ['rechazada', 'No aceptadas']].filter(o => o[0] === 'pendiente' || o[0] === filtro || cuenta(o[0]) > 0).map(o => ({ v: o[0], n: o[1] + ' ' + cuenta(o[0]) }));
   // La frase: lo que espera respuesta y lo que vence pronto.
@@ -122,8 +124,8 @@ export function Cotizaciones() {
     ${tel ? html`<div class="fila entra cab-tel" data-tour="cotizaciones"><${Volver} /><h1 class="titulo crece">Cotizaciones</h1><button type="button" class="btn-cab toca" data-guia="nueva-cot" onClick=${() => { ir('vender'); avisar('Agrega los productos y toca “Cotizar”'); }}><${Icono} n="mas1" t=${16} g=${2.4} />Cotizar</button><${BotonAyuda} /></div>` : todas.length ? html`<div class="fila entra" data-tour="cotizaciones"><span class="crece"></span>${Nueva}</div>` : null}
     ${FraseCot}
     ${todas.length > 0 && html`    <div class="rejilla-2" style="gap:10px">
-      <div class="tarjeta cifra entra"><span class="sub">Esperando respuesta</span><span class="v num" style="font-size:22px">${D.m(pendientes.reduce((a, c) => a + totalDe(c), 0))}</span><span class="sub faint">${pendientes.length} ${pendientes.length === 1 ? 'cotización' : 'cotizaciones'}</span></div>
-      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Se vendieron</span><span class="v num" style="font-size:22px">${hechas ? Math.round(aceptadas.length / hechas * 100) + ' %' : '—'}</span><span class="sub faint">${aceptadas.length} de ${hechas} respondidas</span></div>
+      <div class="tarjeta cifra entra"><span class="sub">Esperan respuesta</span><span class="num" style="font-size:22px">${pendientes.length}</span><span class="sub faint num">${D.m(pendientes.reduce((a, c) => a + totalDe(c), 0))}</span></div>
+      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Aceptadas este mes</span><span class="v num" style="font-size:22px">${delMes.length}</span><span class="sub faint num">${D.m(delMes.reduce((a, c) => a + totalDe(c), 0))}</span></div>
     </div>
     <label class="buscador entra" style=${{ width: '100%', background: 'var(--surface)', maxWidth: tel ? 'none' : '380px' }}><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="Buscar cliente, número o producto" aria-label="Buscar cotización" /></label>
     <div data-guia="filtros"><${Chips} opciones=${opciones} valor=${filtro} onCambio=${setFiltro} desliza chico /></div>`}
