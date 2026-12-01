@@ -1791,3 +1791,7 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .mat-tallas .mt-q.cero { background: var(--out-soft); color: var(--out-text); }
 .mat-tallas .mt-q.si { color: var(--in-text); }
 .mat-tallas .mt-falta { height: 46px; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: var(--muted); font: inherit; font-size: 18px; }
+
+/* v167: las burbujas de cifras (Reportes, Inventario, Clientes, Gastos, Órdenes, Cotizaciones, Agenda, Caja…) centradas como las de Hoy */
+.cifra, .kpi-inv { align-items: center; text-align: center; }
+.cifra > *, .kpi-inv > * { max-width: 100%; }
