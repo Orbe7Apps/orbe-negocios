@@ -68,7 +68,7 @@ export const RUBROS = [
     mods: ['inventario', 'servicios', 'promos', 'ordenes', 'caja'], cat: 'comida', nombre: 'Sabor Express' },
   { id: 'panaderia', t: 'comida', n: 'Panadería o cafetería', i: 'taza', c: 'amb', ex: 'Pan, tortas por encargo, café',
     kw: ['panader', 'pasteler', 'reposter', 'cafe', 'cafeter', 'torta', 'dulce', 'postre', 'heladeri'],
-    mods: ['inventario', 'servicios', 'medidas', 'personalizados', 'promos', 'ordenes', 'caja'], nombre: 'Panadería La Espiga', ventas: 40,
+    mods: ['inventario', 'servicios', 'medidas', 'personalizados', 'promos', 'ordenes', 'caja'], nuevos: ['escaner', 'compras', 'precios', 'fiado'], nombre: 'Panadería La Espiga', ventas: 40,
     cat: [['PC', 'Pan canilla', 0.8, 0.35, 60, 20, 0, 9], ['PD', 'Pan dulce', 1, 0.45, 40, 15, 0, 6], ['CJ', 'Cachito de jamón', 1.5, 0.7, 30, 10, 0, 7], ['TP', 'Torta (porción)', 2.5, 1, 16, 6, 0, 4],
       ['QS', 'Queso blanco', 5.5, 4.1, 8, 3, 0, 5, { u: 'kg' }], ['CL', 'Café con leche', 1.2, 0.4, -1, 0, 0, 8], ['TE', 'Torta personalizada', 0, 0, -1, 0, 0, 0, { per: 1 }],
       ['T2', 'Torta base 2 kg', 32, 14, 2, 1, 0, 0, { pz: 1 }], ['T1', 'Torta base 1 kg', 18, 8, 6, 2, 0, 1, { pz: 1 }], ['TM', 'Torta base ½ kg', 10, 4.5, 4, 2, 0, 1, { pz: 1 }],
@@ -118,8 +118,12 @@ export function adivinarRubro(texto) {
 }
 
 // Funciones encendidas de un negocio: las del rubro (o las de antes) más lo que la persona cambió.
+// “nuevos”: funciones que el rubro trae encendidas de fábrica desde el 1 dic 2026 (pedido del dueño, como la maqueta).
+// Solo para negocios creados desde entonces: los que ya existían siguen igual.
+const CORTE_NUEVOS = Date.UTC(2026, 11, 1, 14, 30);
 export function modulosDe(neg) {
-  const r = rubro(neg && neg.rubro), base = r ? r.mods : (BASE[(neg && neg.tipo) || 'tienda'] || TODOS);
+  const r = rubro(neg && neg.rubro), base0 = r ? r.mods : (BASE[(neg && neg.tipo) || 'tienda'] || TODOS);
+  const base = r && r.nuevos && !(neg && neg.creado && neg.creado < CORTE_NUEVOS) ? base0.concat(r.nuevos) : base0;
   const m = {}; MODULOS.forEach(x => { m[x.k] = base.includes(x.k); });
   return Object.assign(m, (neg && neg.mods) || {});
 }

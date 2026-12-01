@@ -91,11 +91,11 @@ export function Factura({ d, cerrar }) {
     if (gasto && puede('gastos') && totalF > 0) anotarGasto(Object.assign({ n: 'Factura ' + (proveedor.trim() || 'de proveedor'), cat: 'Mercancía', v: D.redondo(totalF), m: S.negocio.pays[0] }, pagada ? { pagado: true, pagos: [{ m: S.negocio.pays[0], v: D.redondo(totalF) }] } : { pagado: false, vence: Date.now() + 15 * 86400000 }));
     c(() => avisar(repuestos + (repuestos === 1 ? ' producto repuesto' : ' productos repuestos') + (nuevos ? ' · ' + nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos') : '')));
   };
-  return html`<${Hoja} titulo="Cargar factura del proveedor" onCerrar=${cerrar} contenido=${c => ({
+  return html`<${Hoja} titulo="Factura con foto" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: paso === 'foto' ? html`
-        <span class="sub" style="line-height:1.45;margin-top:-6px">Tómale una foto a la factura: Orbe lee los productos, las cantidades y los costos. Tú revisas antes de guardar.</span>
-        <label class="factura-foto toca"><span class="ic t-vio" style="width:56px;height:56px;border-radius:18px"><${Icono} n="camara" t=${26} /></span><b>Tomar o elegir la foto</b><span class="sub">De frente, con buena luz y que se vea entera</span><input type="file" accept="image/*" capture="environment" hidden onChange=${elegir} /></label>
-        <span class="sub faint" style="font-size:12px;line-height:1.4">La primera vez descarga el lector de texto (unos 6 MB); después funciona sin internet.</span>`
+        <div class="factura-marco" aria-hidden="true"><div class="factura-papel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="factura-linea"></span></div>
+        <span class="sub" style="line-height:1.45;text-align:center">Pon la factura completa dentro del marco: Orbe lee los productos, las cantidades y los costos. Tú revisas antes de guardar.</span>
+        <span class="sub faint" style="font-size:12px;line-height:1.4;text-align:center">La primera vez descarga el lector de texto (unos 6 MB); después funciona sin internet.</span>`
       : paso === 'leyendo' ? html`<div class="pila entra" style="align-items:center;text-align:center;padding:30px 10px"><i class="girando" style="width:34px;height:34px;color:var(--accent)"></i><b>Leyendo la factura… ${Math.round(avance * 100)} %</b><span class="sub">Esto toma unos segundos.</span></div>`
       : html`
         <label class="campo"><span>Proveedor</span><input type="text" value=${proveedor} placeholder="Nombre del proveedor" autocomplete="off" onInput=${e => setProveedor(e.target.value)} /></label>
@@ -115,6 +115,7 @@ export function Factura({ d, cerrar }) {
         ${puede('gastos') && html`<${Interruptor} on=${gasto} onCambio=${setGasto} titulo="Anotarla como gasto" sub="Compra de mercancía" />
           ${gasto && html`<${Chips} opciones=${[{ v: true, n: 'Ya la pagué' }, { v: false, n: 'La pago después (15 días)' }]} valor=${pagada} onCambio=${setPagada} chico />`}`}
         <span class="sub faint" style="font-size:12px">Los productos nuevos se crean con un precio para ganar ${Math.round(margenMeta() * 100)} %. Lo cambias cuando quieras.</span>`,
-    pie: paso === 'revisar' ? html`<button type="button" class="btn toca" onClick=${() => aplicar(c)}>Sumar ${usadas.length} ${usadas.length === 1 ? 'producto' : 'productos'} al inventario</button><button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => { setPaso('foto'); setFilas([]); }}>Otra foto</button>` : null
+    pie: paso === 'foto' ? html`<div class="fila" style="gap:8px;width:100%"><label class="btn2 suave-acc toca" style="flex:1;min-height:52px;border-radius:26px;justify-content:center;cursor:pointer">Galería<input type="file" accept="image/*" hidden onChange=${elegir} /></label><label class="btn toca" style="flex:2;cursor:pointer"><${Icono} n="camara" t=${18} />Tomar foto<input type="file" accept="image/*" capture="environment" hidden onChange=${elegir} /></label></div>`
+    : paso === 'revisar' ? html`<button type="button" class="btn toca" onClick=${() => aplicar(c)}>Sumar ${usadas.length} ${usadas.length === 1 ? 'producto' : 'productos'} al inventario</button><button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => { setPaso('foto'); setFilas([]); }}>Otra foto</button>` : null
   })} />`;
 }

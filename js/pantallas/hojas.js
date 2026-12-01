@@ -152,20 +152,39 @@ function Cobrar({ d, cerrar }) {
     : fiado && parteFiada >= total - 0.001 ? 'Anotar ' + D.m(total) + (cliObj ? ' a ' + cliObj.n.split(' ')[0] : '')
     : 'Cobrar ' + D.m(totalCobrar) + (fiado ? ' · ' + D.m(parteFiada) + ' fiado' : '');
   const fmt2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
-  return html`<${Hoja} titulo=${d.titulo || (T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => ({
+  // Como en la maqueta: al tocar “En cuotas” o “Apartar” la hoja pasa a “Cobrar en cuotas” / “Apartar”, con el total,
+  // el cliente, la inicial, las cuotas y su calendario. Lo que se cobra y se guarda es lo mismo de siempre.
+  const modoPlan = conPlanes && conPlan && !(enCuotas > 0 && apartar > 0);
+  const tipoPlan = enCuotas > 0 ? CUOTAS_M : APARTADO_M;
+  const cambiarTipo = mm => { if (mm === tipoPlan) return; if (fp.varias) fp.preparar(partes.map(p => [p.m === CUOTAS_M || p.m === APARTADO_M ? mm : p.m, p.v])); else fp.setM(mm); };
+  const salirPlan = () => { fp.preparar(null); fp.setM(S.negocio.pays[0]); };
+  return html`<${Hoja} titulo=${d.titulo || (modoPlan ? (tipoPlan === CUOTAS_M ? 'Cobrar en cuotas' : 'Apartar') : T.vender === 'Pedido' ? 'Cobrar pedido' : 'Cobrar')} onCerrar=${cerrar} contenido=${c => { const BloqueCli = pideCli ? html`<div class="campo entra"><span>${fiado ? '¿A quién se lo anotas?' + (parteFiada < total - 0.001 ? ' (' + D.m(parteFiada) + ')' : '') : comoSaldo ? '¿De quién es el saldo a favor?' : modoPlan ? html`Cliente <span class="faint" style="font-weight:500">(obligatorio)</span>` : 'Cliente'}</span>
+        <div class="chips">${clientes.map((x, i) => html`<button type="button" class=${'chip toca' + (cli === x.id ? ' on calido' : '')} style="padding-left:6px;color:var(--ink)" onClick=${() => setCli(cli === x.id ? '' : x.id)}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:28px;height:28px;font-size:11px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}${x.saldo > 0 ? html`<span class="sub in" style="font-size:11px">+${D.m(x.saldo)}</span>` : null}</button>`)}
+        <button type="button" class="chip toca" style="border:1.5px dashed var(--line);background:transparent" onClick=${() => c(() => abrir('nuevoCliente', { volver: d }))}>+ Nuevo</button></div>
+        ${saldoCli > 0 && !usaSaldo && html`<span class="sub in">${cliObj.n.split(' ')[0]} tiene ${D.m(saldoCli)} a favor: elige “Saldo a favor” para usarlo.</span>`}
+      </div>` : null;
+    return {
     cuerpo: html`
-      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
-        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>
-      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true,
+      ${modoPlan && html`<div class="pila entra" style="gap:12px">
+        <div class="segmento" style="width:100%" role="tablist" aria-label="Cómo paga">${[[CUOTAS_M, 'En cuotas'], [APARTADO_M, 'Apartado']].map(o => html`<button type="button" key=${o[0]} role="tab" aria-selected=${tipoPlan === o[0] ? 'true' : 'false'} style="flex:1" class=${tipoPlan === o[0] ? 'on' : ''} onClick=${() => cambiarTipo(o[0])}>${o[1]}</button>`)}</div>
+        <div class="fila" style="align-items:flex-start"><span class="sub crece" style="padding-top:8px">Total de la venta</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:30px;letter-spacing:-0.02em"><${Monto} v=${total} f=${D.m} /></b>${D.dual && html`<span class="sub faint num">${D.st(total)}</span>`}</span></div>
+      </div>`}
+      ${!modoPlan && html`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
+        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>`}
+      ${(!modoPlan || fp.varias) && html`      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
         montoDe: v => v === fiadoN ? 'Queda debiendo' : v === 'Saldo a favor' ? 'Tiene ' + D.m(saldoCli) : v === CUOTAS_M ? 'Paga por partes' : v === APARTADO_M ? 'Lo deja apartado' : '',
         // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
-        antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>
-      ${(metodos.length > 1 || verAtendio || !pideCli) && html`<div class="atajos">
-        ${metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
+        antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>`}
+      ${(modoPlan ? verAtendio : (metodos.length > 1 || verAtendio || !pideCli)) && html`<div class="atajos">
+        ${!modoPlan && metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
         ${verAtendio && html`<${Atajo} n="persona" t=${'Atendió: ' + ((pros.find(x => x.id === pro) || {}).n || '').split(' ')[0]} on=${verPro} onClick=${() => setVerPro(!verPro)} />`}
         ${!pideCli && html`<${Atajo} n="clienteMas" t="Cliente" onClick=${() => setVerCli(true)} />`}
       </div>`}
-      ${metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
+      ${conPlanes && !fp.varias && !modoPlan && html`<div class="pila" style="gap:8px" data-guia="no-paga-todo"><span class="tasa-grupo" style="padding-top:0;color:var(--ink)">¿No paga todo hoy?</span><div class="atajos">
+        <${Atajo} n="calendario" t="En cuotas" on=${fp.m === CUOTAS_M} onClick=${() => fp.setM(fp.m === CUOTAS_M ? S.negocio.pays[0] : CUOTAS_M)} />
+        <${Atajo} n="etiqueta" t="Apartar" on=${fp.m === APARTADO_M} onClick=${() => fp.setM(fp.m === APARTADO_M ? S.negocio.pays[0] : APARTADO_M)} />
+      </div></div>`}
+      ${!modoPlan && metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
       ${efectivo && html`<div class="campo entra"><span>¿Con cuánto te paga?</span>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opcionesPago.map(o => html`<button type="button" class=${'chip toca' + (Math.abs(o.v - dado) < 0.005 ? ' on' : '')} style="justify-content:center;padding:0 4px;color:var(--ink)" onClick=${() => setRecibe(o.v)}>${o.ver}</button>`)}</div>
       </div>`}
@@ -176,15 +195,13 @@ function Cobrar({ d, cerrar }) {
           <button type="button" class=${'chip chico toca' + (comoSaldo ? ' on' : '')} onClick=${() => setComoSaldo(!comoSaldo)}>Dejar como saldo a favor</button>
         </div>
       </div>`}
+      ${modoPlan && BloqueCli}
       ${conPlan && html`<${OpcionesPlan} tipo=${enCuotas > 0 ? 'cuotas' : 'apartado'} monto=${enCuotas > 0 ? enCuotas : apartar} total=${total} op=${op} setOp=${setOp} onInicial=${x => { const mm = enCuotas > 0 ? CUOTAS_M : APARTADO_M; if (!x) { fp.preparar(null); fp.setM(mm); return; } const v = D.redondo(total * x / 100); fp.preparar([[S.negocio.pays[0], v], [mm, D.redondo(total - v)]]); }} />`}
       ${verAtendio && verPro && html`<div class="campo entra"><span>Atendió</span><div class="chips">${pros.map((x, i) => html`<button type="button" key=${x.id} class=${'chip chico toca' + (pro === x.id ? ' on' : '')} aria-pressed=${pro === x.id ? 'true' : 'false'} onClick=${() => { setPro(x.id); setVerPro(false); }}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:22px;height:22px;font-size:9px;margin-left:-4px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}</button>`)}</div></div>`}
-      ${pideCli ? html`<div class="campo entra"><span>${fiado ? '¿A quién se lo anotas?' + (parteFiada < total - 0.001 ? ' (' + D.m(parteFiada) + ')' : '') : comoSaldo ? '¿De quién es el saldo a favor?' : 'Cliente'}</span>
-        <div class="chips">${clientes.map((x, i) => html`<button type="button" class=${'chip toca' + (cli === x.id ? ' on calido' : '')} style="padding-left:6px;color:var(--ink)" onClick=${() => setCli(cli === x.id ? '' : x.id)}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:28px;height:28px;font-size:11px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}${x.saldo > 0 ? html`<span class="sub in" style="font-size:11px">+${D.m(x.saldo)}</span>` : null}</button>`)}
-        <button type="button" class="chip toca" style="border:1.5px dashed var(--line);background:transparent" onClick=${() => c(() => abrir('nuevoCliente', { volver: d }))}>+ Nuevo</button></div>
-        ${saldoCli > 0 && !usaSaldo && html`<span class="sub in">${cliObj.n.split(' ')[0]} tiene ${D.m(saldoCli)} a favor: elige “Saldo a favor” para usarlo.</span>`}
-      </div>` : null}`,
-    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${textoBoton}</button>`
-  })} />`;
+      ${!modoPlan && BloqueCli}
+      ${modoPlan && html`<button type="button" class="enlace-tasa toca" style="align-self:center;min-height:44px" onClick=${salirPlan}>Mejor paga todo hoy</button>`}`,
+    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${fp.ok && !(fiado && parteFiada >= total - 0.001) ? html`<${Icono} n="check" t=${18} g=${2.6} />` : null}${textoBoton}</button>`
+  }; }} />`;
 }
 
 // ---------- recibo ----------
@@ -211,40 +228,44 @@ function Recibo({ d, cerrar }) {
   const imprimirTicket = (venta, cajon) => imprimir(lineasRecibo(venta, { S, P, D }), { cajon, logo: S.negocio.logo }).catch(er => avisar(er && er.message === 'sin-bluetooth' ? 'Este aparato no permite Bluetooth: usa la impresión del sistema' : 'No se pudo imprimir: revisa que la impresora esté encendida'));
   // Impresión automática al cobrar (y el cajón, si se pagó en efectivo).
   useEffect(() => { if (d.nueva && !v.anulada && ajustesImpresora().auto) imprimirTicket(v, v.pagos.some(p => esEfectivo(p.m))); }, []);
-  return html`<${Hoja} titulo=${d.nueva ? (v.fiado ? 'Anotado' : 'Venta guardada') : v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
+  // Como la maqueta: al cobrar, “Venta guardada” con lo vendido en una tarjeta (no el ticket); el ticket sale al imprimir o por WhatsApp.
+  const formas = v.pagos.map(p => p.m).filter((x, i, a) => a.indexOf(x) === i).join(' + ') || (v.fiado ? 'Fiado' : '');
+  const nf2 = n => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const fl = (izq, der, st) => html`<div class="fila" style=${'justify-content:space-between;gap:10px;' + (st || '')}><span class="crece">${izq}</span><span class="num" style="flex:none">${der}</span></div>`;
+  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0))) : '';
+  const verPagos = v.pagos.length > 1 || v.pagos.some(p => p.ref) || vuelto || v.vueltoSaldo > 0;
+  return html`<${Hoja} titulo=${v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
-      ${d.nueva && html`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="width:64px;height:64px;border-radius:50%;background:var(--in);display:grid;place-items:center;animation:pop .55s var(--spring) both"><${Icono} n="check" t=${30} g=${2.8} c="#0b0a14" /></span>
-        <span class="sub">${navigator.onLine ? (v.plan ? 'La inicial entró a la caja; el resto queda en cuotas.' : v.fiado ? 'Sumado a lo que te debe ' + (cli ? cli.n.split(' ')[0] : '') + '.' : 'Sumada a la caja de hoy.') : 'Guardada en este aparato. Se sube cuando vuelva el internet.'}</span></div>`}
+      ${d.nueva ? html`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span class="ok-anim"><${Icono} n="check" t=${34} g=${2.6} /></span>
+        <b style="font-size:18px">${v.plan ? 'Venta en cuotas' : v.fiado ? 'Fiado anotado' : 'Venta guardada'}</b>
+        <span class="sub">${[formas, hora(v.t), cli ? cli.n : ''].filter(Boolean).join(' · ')}</span>
+        ${!navigator.onLine && html`<span class="sub faint">Guardada en este aparato. Se sube cuando vuelva el internet.</span>`}</div>`
+      : html`<span class="sub">${[fechaCorta(v.t) + ' ' + hora(v.t), formas, cli ? cli.n : '', atendio ? 'atendió ' + atendio.n.split(' ')[0] : '', S.negocio.sucursales.length > 1 ? v.suc : ''].filter(Boolean).join(' · ')}</span>`}
       ${v.plan && (S.planes || []).some(x => x.id === v.plan) && html`<button type="button" class="tarjeta fila toca entra" style="box-shadow:none;background:var(--accent-soft);gap:10px;border:0;font:inherit;color:var(--ink);text-align:left" onClick=${() => c(() => abrir('plan', { pid: v.plan, nuevo: d.nueva }))}><${Icono} n="calendario" t=${18} c="var(--accent-text)" /><span class="crece sub" style="color:var(--ink)">Venta en cuotas: ver el calendario e imprimir el acuerdo</span><b style="color:var(--accent-text)">Ver</b></button>`}
       ${v.anulada && html`<div class="tarjeta fila entra" style="background:var(--out-soft, color-mix(in srgb, var(--out) 14%, transparent));box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--out)" /><span class="sub" style="color:var(--ink);line-height:1.4"><b>Venta anulada</b> ${hace(v.anulada.t)}${quien(v.anulada.por) ? ' por ' + quien(v.anulada.por) : ''}. Motivo: ${v.anulada.motivo}. No cuenta en la caja ni en los reportes.</span></div>`}
       ${v.devuelto && !v.anulada && html`<div class="tarjeta fila entra" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--muted)" /><span class="sub" style="color:var(--ink)">Devolvieron: ${v.items.filter(it => v.devuelto[claveItem(it)]).map(it => v.devuelto[claveItem(it)] + ' × ' + it.n).join(', ')}</span></div>`}
       ${v.dev && html`<div class="tarjeta fila entra" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--muted)" /><span class="sub" style="color:var(--ink)">Devolución de la venta #${v.dev}${v.motivo ? ' · ' + v.motivo : ''}</span></div>`}
-      <div style=${'border-radius:16px;background:#f7f6fc;color:#1a1733;padding:16px;display:flex;flex-direction:column;gap:7px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;position:relative;overflow:hidden' + (v.anulada ? ';opacity:.75' : '')}>
+      <div class="tarjeta recibo-tarj" style=${v.anulada ? 'opacity:.75' : ''}>
         ${v.anulada && html`<span class="sello">ANULADA</span>`}
-        ${S.negocio.logo && html`<img src=${S.negocio.logo} alt="" style="display:block;margin:0 auto 2px;max-width:96px;max-height:56px;object-fit:contain" />`}
-        <b style="text-align:center;font-size:14px">${S.negocio.nombre}</b>
-        ${(S.negocio.razon || S.negocio.fiscal) && html`<span style="text-align:center;color:#625f7d">${[S.negocio.razon, S.negocio.fiscal ? P.fiscal[0] + ' ' + S.negocio.fiscal : ''].filter(Boolean).join(' · ')}</span>`}
-        <span style="text-align:center;color:#625f7d">${v.dev ? 'Devolución' : 'Recibo'} #${v.n} · ${fechaCorta(v.t)} ${hora(v.t)}${cli ? ' · ' + cli.n : ''}</span>
-        <span style="text-align:center;color:#625f7d;font-size:11px;letter-spacing:.06em">COMPROBANTE NO FISCAL</span>
-        ${atendio && html`<span style="text-align:center;color:#625f7d">Te atendió ${atendio.n.split(' ')[0]}${S.negocio.sucursales.length > 1 ? ' · ' + v.suc : ''}</span>`}
-        <span style="height:4px"></span>
-        ${v.items.map(it => html`<span class="fila" style="justify-content:space-between;gap:8px"><span>${verQ(Math.abs(it.q), it.u)} x ${it.n}</span><span>${D.m(it.q * (it.pLista != null ? it.pLista : it.p))}</span></span>${garantiaTxt(v, it) && html`<span style="font-size:11px;color:#625f7d;margin-top:-2px">${garantiaTxt(v, it)}</span>`}
-          ${it.pLista != null && Math.abs(it.pLista - it.p) > 1e-9 && html`<span class="fila" style="justify-content:space-between;gap:8px;color:#0d7f5f;font-size:12px"><span>  ${it.promo ? 'Promo ' + it.promo : it.desc ? 'Descuento ' + it.desc + ' %' : 'Descuento'}</span><span>−${D.m(it.q * (it.pLista - it.p))}</span></span>`}`)}
-        ${v.descuento > 0 && html`<span class="fila" style="justify-content:space-between;color:#0d7f5f;font-weight:600"><span>Ahorraste</span><span>${D.m(v.descuento)}</span></span>`}
-        <span style="height:4px"></span>
-        ${v.imp > 0 && !v.impDesglose && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${v.impTxt}</span><span>${D.m(v.imp)}</span></span>`}
-        ${v.impDesglose && v.impDesglose.map(x => html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>${x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base)}</span><span>${x.r ? D.m(x.imp) : ''}</span></span>`)}
-        <span class="fila" style="justify-content:space-between;font-weight:700;font-size:15px"><span>TOTAL</span><span>${D.m(v.total)}</span></span>
-        ${D.dual && D.bs(v.total).map((x, i, a) => html`<span key=${x.n} style="text-align:right;color:#625f7d">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
-        ${v.igtf > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>IGTF 3 % (divisas)</span><span>${D.m(v.igtf)}</span></span>`}
-        ${v.pagos.map(p => html`<span class="fila" style="justify-content:space-between;color:#625f7d;gap:8px"><span>${p.m}${p.ref ? ' · Ref ' + p.ref : ''}${p.ok ? ' ✓' : ''}</span><span>${D.m(p.v)}</span></span>`)}
-        ${v.vueltoSaldo > 0 && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>Vuelto a favor del cliente</span><span>${D.m(v.vueltoSaldo)}</span></span>`}
-        ${v.recibido > 0 && !v.vueltoSaldo && html`<span class="fila" style="justify-content:space-between;color:#625f7d"><span>Recibido ${D.m(v.recibido)} · vuelto</span><span>${v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aOtra(v.recibido - v.total - (v.igtf || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aEur(v.recibido - v.total - (v.igtf || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0))}</span></span>`}
+        ${v.items.map(it => html`${fl(verQ(Math.abs(it.q), it.u) + ' × ' + it.n, D.m(it.q * (it.pLista != null ? it.pLista : it.p)))}${garantiaTxt(v, it) && html`<span class="sub faint" style="margin-top:-4px">${garantiaTxt(v, it)}</span>`}
+          ${it.pLista != null && Math.abs(it.pLista - it.p) > 1e-9 && fl(it.promo ? 'Promo ' + it.promo : it.desc ? 'Descuento ' + it.desc + ' %' : 'Descuento', '−' + D.m(it.q * (it.pLista - it.p)), 'color:var(--in-text, var(--in));font-size:13px')}`)}
+        ${v.descuento > 0 && fl('Ahorraste', D.m(v.descuento), 'color:var(--in-text, var(--in));font-weight:600')}
+        ${v.imp > 0 && !v.impDesglose && fl(v.impTxt, D.m(v.imp), 'color:var(--muted);font-size:13px')}
+        ${v.impDesglose && v.impDesglose.map(x => fl(x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base), x.r ? D.m(x.imp) : '', 'color:var(--muted);font-size:13px'))}
+        ${v.igtf > 0 && fl('IGTF 3 % (divisas)', D.m(v.igtf), 'color:var(--muted);font-size:13px')}
+        <div class="fila recibo-tot"><span class="sub crece">Total</span><b class="num">${D.m(v.total)}</b></div>
+        ${D.dual && html`<span class="sub num" style="text-align:right">${D.bs(v.total).map(x => x.t + (D.bs(v.total).length > 1 ? ' ' + x.n : '')).join(' · ')}${D.bs(v.total).length === 1 ? ' · tasa ' + nf2(D.tasaBs) : ''}</span>`}
+        ${verPagos && html`<div class="recibo-pagos">${v.pagos.map(p => fl(p.m + (p.ref ? ' · Ref ' + p.ref : '') + (p.ok ? ' ✓' : ''), D.m(p.v), 'color:var(--muted);font-size:13px'))}
+          ${v.vueltoSaldo > 0 && fl('Vuelto a favor del cliente', D.m(v.vueltoSaldo), 'color:var(--muted);font-size:13px')}
+          ${vuelto && fl('Recibido ' + D.m(v.recibido) + ' · vuelto', vuelto, 'color:var(--muted);font-size:13px')}</div>`}
       </div>
-      ${corregir && html`<div class="chips" style="justify-content:center">${quedan ? html`<button type="button" class="btn2 chico toca" onClick=${() => c(() => abrir('devolver', { vid: v.id }))}><${Icono} n="deshacer" t=${14} />Devolver productos</button>` : null}<button type="button" class="btn2 chico rojo toca" onClick=${() => c(() => abrir('anular', { vid: v.id }))}>Anular venta</button></div>`}`,
-    pie: html`${!v.anulada && html`<button type="button" data-guia="recibo" class="btn wa toca" onClick=${enviar}>Enviar por WhatsApp</button>`}
-      ${!v.anulada && html`<button type="button" class="btn2 toca" style="min-height:54px;border-radius:27px" onClick=${() => imprimirTicket(v)}><${Icono} n="doc" t=${16} />Imprimir ticket</button>`}
-      ${Pie2('Listo', () => c())}`
+      <div class="chips" style="justify-content:center;flex-wrap:wrap">
+        ${!v.anulada && html`<button type="button" data-guia="recibo" class="btn2 chico suave-acc toca" onClick=${enviar}><${Icono} n="whatsapp" t=${16} />WhatsApp</button>`}
+        ${!v.anulada && html`<button type="button" class="btn2 chico suave-acc toca" onClick=${() => imprimirTicket(v)}><${Icono} n="imprimir" t=${16} />Imprimir</button>`}
+        ${!d.nueva && corregir && quedan && html`<button type="button" class="btn2 chico toca" onClick=${() => c(() => abrir('devolver', { vid: v.id }))}><${Icono} n="deshacer" t=${14} />Devolver</button>`}
+        ${!d.nueva && corregir && html`<button type="button" class="btn2 chico rojo toca" onClick=${() => c(() => abrir('anular', { vid: v.id }))}>Anular</button>`}
+      </div>`,
+    pie: d.nueva ? html`<button type="button" class="btn toca" onClick=${() => c()}>Nueva venta</button>` : Pie2('Listo', () => c())
   })} />`;
 }
 
@@ -287,15 +308,18 @@ function Devolver({ d, cerrar }) {
     c(() => avisar(aDeuda && !enDinero ? 'Devuelto: se restó ' + D.m(aDeuda) + ' de lo que debe' : 'Devuelto · entrega ' + D.m(enDinero) + ' en ' + pagos.map(p => p.m).join(' + ') + (aDeuda ? ' y se restó ' + D.m(aDeuda) + ' de la deuda' : '')));
   };
   return html`<${Hoja} titulo=${'Devolver de la venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
-    cuerpo: html`<span class="sub" style="margin-top:-6px">Elige qué y cuántos devuelven. Vuelve al inventario.</span>
+    cuerpo: html`<span class="sub" style="margin-top:-6px">Marca lo que trae de vuelta. ${hora(v.t)} · ${v.pagos.map(p => p.m).join(' + ')}</span>
       <div class="tarjeta" style="background:var(--fill2);box-shadow:none;padding:4px 14px"><div class="lista">${v.items.map(it => { const mx = max(it), x = q[claveItem(it)] || 0; return html`<div class="item" key=${claveItem(it)} style=${{ opacity: mx ? 1 : 0.5 }}>
         <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b style="font-size:14px;font-weight:600">${it.n}</b><span class="sub faint num">${mx ? 'Compró ' + it.q + (mx < it.q ? ' · quedan ' + mx : '') + ' · ' + D.m(it.p) + ' c/u' : 'Ya se devolvió todo'}</span></span>
         ${mx ? html`<span class="fila" style="gap:6px"><button type="button" class="icono-btn chico toca" aria-label=${'Uno menos de ' + it.n} onClick=${() => pon(it, -1)}><${Icono} n="menos1" t=${14} g=${2.6} /></button><b class="num" style="min-width:26px;text-align:center">${x}</b><button type="button" class="icono-btn chico toca" aria-label=${'Uno más de ' + it.n} onClick=${() => pon(it, 1)}><${Icono} n="mas1" t=${14} g=${2.6} /></button></span>` : null}
       </div>`; })}</div></div>
       ${aDeuda > 0 && html`<span class="sub">${enDinero ? D.m(aDeuda) + ' se restan de lo que debe (fue fiado).' : 'Fue fiado: lo devuelto se resta de lo que debe.'}</span>`}
-      ${(enDinero > 0 || !monto) && fiadoDe(vv) < vv.total && fp.vista({ titulo: '¿Cómo le devuelves el dinero?', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad transferencia' })}
-      <div class="campo"><span>¿Por qué?</span><${Chips} opciones=${MOTIVOS_DEV} valor=${motivo} onCambio=${setMotivo} chico /></div>`,
-    pie: html`<button type="button" class=${'btn toca' + (monto ? '' : ' apagado')} onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button>`
+      ${(enDinero > 0 || !monto) && fiadoDe(vv) < vv.total && fp.vista({ titulo: 'Cómo se le devuelve', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad transferencia' })}
+      <div class="campo"><span>Motivo</span><${Chips} opciones=${MOTIVOS_DEV} valor=${motivo} onCambio=${setMotivo} chico /></div>
+      ${monto > 0 && html`<div class="pila entra" style="gap:4px"><div class="fila"><span class="sub crece">A devolver</span><b class="num out" style="font-size:24px">${D.m(monto)}</b></div>
+        ${D.dual && html`<span class="sub faint num" style="text-align:right">${D.st(monto)}</span>`}
+        <span class="sub faint" style="line-height:1.45">El inventario vuelve a su lugar y queda en Registro y cierres con tu nombre. Mueve dinero: no se deshace.</span></div>`}`,
+    pie: html`<div class="fila" style="gap:8px;width:100%"><button type="button" class="toca" style="min-height:52px;padding:0 20px;border:0;background:none;color:var(--ink);font:inherit;font-weight:650;cursor:pointer" onClick=${() => c(() => {})}>No</button><button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} style="flex:1" onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button></div>`
   })} />`;
 }
 

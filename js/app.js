@@ -2,7 +2,7 @@
 import { html, render, useState, useEffect } from './lib/preact-htm.js';
 import { Ctx } from './ctx.js';
 import { iniciarTeclado } from './teclado.js';
-import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada } from './datos.js';
+import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada, estadoCot } from './datos.js';
 import { CorrerTutorial, Tutoriales } from './tutoriales.js';
 import { ChipTasa } from './pantallas/tasas.js';
 import { puede, rolDe } from './permisos.js';
@@ -124,7 +124,7 @@ function App() {
   useEffect(() => { if (!pide) return; const r = setTimeout(() => { setHoja({ t: 'cuenta', datos: { inicio: true }, n: Date.now() }); cambiarNegocio({ pedirNube: false }); }, 900); return () => clearTimeout(r); }, [pide]);
   // Computadora: “/” lleva al buscador de arriba (si no se está escribiendo en otro lado).
   useEffect(() => {
-    const tecla = e => { if (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || document.querySelector('.hoja')) return; const b = document.querySelector('.barra-sup input[type=search]'); if (b) { e.preventDefault(); b.focus(); } };
+    const tecla = e => { const ck = (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'); if (!ck && (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || document.querySelector('.hoja'))) return; const b = document.querySelector('.barra-sup input[type=search]'); if (b) { e.preventDefault(); b.focus(); } };
     window.addEventListener('keydown', tecla); return () => window.removeEventListener('keydown', tecla);
   }, []);
   // Tasa del día (Venezuela y Argentina): si es automática, una vez al día y cuando vuelve el internet.
@@ -233,10 +233,11 @@ function App() {
       </aside>
       <div class="principal">
         <div class="barra-sup">
-          <div class="crece"><h1 class="fila" style="gap:10px">${valida === 'hoy' ? saludo() : nombreSec(valida)}<${BotonAyuda} /></h1><span class="sub">${subtitulo(valida, ctx)}</span></div>
+          <div class="crece"><h1 class="fila" style="gap:10px">${valida === 'hoy' ? saludo() : nombreSec(valida)}</h1><span class="sub">${subtitulo(valida, ctx)}</span></div>
           <${ChipTasa} />
-          <label class="buscador"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" aria-label="Buscar" placeholder="Buscar producto, cliente u orden" onKeyDown=${e => { if (e.key === 'Enter' && e.target.value.trim()) { abrir('buscar', { q: e.target.value.trim() }); } }} /><span class="tecla">/</span></label>
+          <label class="buscador"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" aria-label="Buscar" placeholder="Buscar producto, cliente u orden" onKeyDown=${e => { if (e.key === 'Enter' && e.target.value.trim()) { abrir('buscar', { q: e.target.value.trim() }); } }} /><span class="tecla">Ctrl K</span></label>
           ${E && (valida === 'hoy' || valida === 'vender' || valida === 'reportes') && html`<div class="segmento" role="group" aria-label="Sucursal">${[''].concat(S.negocio.sucursales).map(x => html`<button type="button" class=${suc === x ? 'on' : ''} aria-pressed=${suc === x ? 'true' : 'false'} onClick=${() => setSuc(x)}>${x || 'Todas'}</button>`)}</div>`}
+          <span class="ayuda-sup"><${BotonAyuda} /></span>
           <${BotonNuevo} />
         </div>
         <div class="contenido" key=${valida} data-sec=${valida}><${Pantalla} /></div>
@@ -259,11 +260,11 @@ function subtitulo(s, { S, E, suc, T }) {
   return {
     hoy: f.charAt(0).toUpperCase() + f.slice(1) + ' · ' + donde,
     vender: 'Escanea o toca los productos · F12 para cobrar',
-    ordenes: 'Recibe, sigue y entrega trabajos y pedidos · arrastra las tarjetas para cambiar el estado',
-    cotizaciones: 'Listas con precios para tus clientes · se convierten en venta cuando aceptan',
-    clientes: 'Quién te debe y su historial',
+    ordenes: 'Arrastra entre columnas para cambiar el estado',
+    cotizaciones: (n => n ? n + (n === 1 ? ' espera respuesta' : ' esperan respuesta') : 'Listas con precios para tus clientes')((S.cotizaciones || []).filter(c => estadoCot(c) === 'pendiente').length),
+    clientes: s === 'clientes' ? (l => l.length + (l.length === 1 ? ' cliente' : ' clientes') + (T.mod('fiado') ? ' · ' + l.filter(c => c.deuda > 0).length + ' te deben' : ''))(deudores()) : '',
     inventario: T.inv ? 'Lo que tienes y lo que falta' : 'Precios y duración',
-    gastos: 'Lo que gastas y lo que debes',
+    gastos: (m => m.charAt(0).toUpperCase() + m.slice(1))(new Date().toLocaleDateString('es', { month: 'long' })),
     reportes: donde,
     equipo: 'Perfiles de tu equipo y lo que cada uno puede hacer',
     tutoriales: 'Aprende tocando: cada tutorial se hace en tus pantallas',

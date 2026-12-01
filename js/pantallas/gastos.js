@@ -52,7 +52,21 @@ export function BloqueGastos({ compacto }) {
     </button>`)}</div>
   </section>`;
 
-  return { PorPagar, Mes, Recientes };
+  // Computadora (maqueta): los recientes en tabla y “En qué se va” como lista con su porcentaje.
+  const RecientesTabla = html`<section class="tarjeta entra" style="--i:2;padding:6px 8px 8px">
+    <div class="tarjeta-tit" style="padding:10px 10px 4px">Gastos recientes<button type="button" class="btn2 chico acento toca" data-guia="nuevo-gasto" onClick=${() => abrir('gasto')}>+ Gasto</button></div>
+    ${!recientes.length ? html`<p class="vacio" style="padding:12px">Todavía no anotas gastos.</p>` : html`<table class="tabla" style="min-width:0">
+      <thead><tr><th>Qué</th><th>Fecha · categoría · forma</th><th class="der">Monto</th></tr></thead>
+      <tbody>${recientes.slice(0, compacto ? 4 : 12).map(g => html`<tr key=${g.id} class="toca" style="cursor:pointer" onClick=${() => abrir('gasto', { gid: g.id })}>
+        <td><b style="font-weight:600">${g.n}</b></td><td class="muted">${fechaCorta(g.t)} · ${g.cat} · ${g.m}</td>
+        <td class="der"><b class="num out">−${D.m(g.v)}</b>${g.otra ? html`<div class="sub faint num">${bsDe(g)}</div>` : null}</td></tr>`)}</tbody></table>`}
+  </section>`;
+  const EnQue = html`<section class="tarjeta entra" data-guia="gastos-mes" style="--i:1;padding-bottom:6px">
+    <div class="tarjeta-tit">En qué se va</div>
+    ${segs.length ? html`<div class="rep-pagos">${segs.map(x => html`<div class="fila" key=${x.n}><span class="pct-pill" style=${{ '--c': x.c }}>${Math.round(x.v / (totMes || 1) * 100)} %</span><span class="crece corta">${x.n}</span><b class="num">${D.m(x.v)}</b></div>`)}</div>` : html`<p class="vacio">Sin gastos este mes.</p>`}
+  </section>`;
+
+  return { PorPagar, Mes, Recientes, RecientesTabla, EnQue };
 }
 
 export function Gastos() {
@@ -69,6 +83,7 @@ export function Gastos() {
     ${FraseGastos}
     <div class="rejilla-2">${cifras.slice(0, 2).map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} v=${k[1]} f=${D.m} clase=${'v num ' + (i ? 'amber' : 'out')} /><span class="sub faint">${k[2]}</span></div>`)}</div>
     ${b.PorPagar}${b.Recientes}${b.Mes}`;
-  return html`${FraseGastos}<div class="cifras">${cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="fila" style="gap:8px"><span class="simb-c" style=${{ '--c': k[3] === 'var(--ink)' ? 'var(--c1)' : k[3] }}><${Icono} n=${k[4]} t=${14} g=${2.2} /></span><span class="sub">${k[0]}</span></span><${Monto} v=${k[1]} f=${D.m} clase="v" /><span class="sub faint corta">${k[2]}</span></div>`)}</div>
-    <div class="tres estira">${b.PorPagar}${b.Recientes}${b.Mes}</div>`;
+  const k3 = [['Gastado este mes', tot, gm.length + (gm.length === 1 ? ' gasto' : ' gastos'), 'out'], ['Por pagar', pp.reduce((a, g) => a + g.v, 0), pp.length + (pp.length === 1 ? ' cuenta' : ' cuentas'), 'out'], ['Vence pronto', prox ? prox.v : 0, prox ? venceTxt(prox.vence).replace(/^Vence /, '').toLowerCase() : 'nada pendiente', '']];
+  return html`<div class="cifras tres-k">${k3.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} v=${k[1]} f=${D.m} clase=${'v num ' + k[3]} /><span class="sub faint corta">${k[2]}</span></div>`)}</div>
+    <div class="dos-uno" style="align-items:start">${b.RecientesTabla}<div class="pila">${b.PorPagar}${b.EnQue}</div></div>`;
 }

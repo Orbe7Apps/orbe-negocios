@@ -40,7 +40,9 @@ export function GuiaVivo({ pasos, i, onSig, onSalir }) {
         const vv = window.visualViewport, alto = vv ? vv.height : innerHeight;
         // La barra de abajo del celular tapa lo que queda detrás de ella: cuenta como fuera de la vista.
         const nav = document.querySelector('.nav-tel'), navTop = nav && !nav.contains(el) && !el.closest('.hoja') ? nav.getBoundingClientRect().top : alto;
-        if (r && (b.top < 8 || b.bottom > Math.min(alto, navTop) - 8) && Date.now() - movido > 450) { movido = Date.now(); try { el.scrollIntoView({ block: 'center', behavior: quieto() ? 'auto' : 'smooth' }); } catch (e) { /* viejo */ } }
+        // Igual el pie de una hoja (p. ej. “Cobrar”): lo de la hoja que queda detrás de él no se ve ni se puede tocar.
+        const hoja = el.closest('.hoja'), pie = hoja && hoja.querySelector('.hoja-pie'), pieTop = pie && !pie.contains(el) ? pie.getBoundingClientRect().top : alto;
+        if (r && (b.top < 8 || b.bottom > Math.min(alto, navTop, pieTop) - 8) && Date.now() - movido > 450) { movido = Date.now(); try { el.scrollIntoView({ block: 'center', behavior: quieto() ? 'auto' : 'smooth' }); } catch (e) { /* viejo */ } }
       }
       const clave = r ? [r.top, r.left, r.w, r.h].map(Math.round).join(',') : '-';
       if (clave !== ultimo.current) { ultimo.current = clave; setLuz(r); }

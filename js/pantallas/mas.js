@@ -56,7 +56,7 @@ function useTemas() {
   const pp = porPagar(), ppTot = pp.reduce((a, g) => a + g.v, 0), cz = cierreDeHoy(), imp = ajustesImpresora();
   const nombreMes = new Date().toLocaleDateString('es', { month: 'long' });
   // Rediseño: en el celular, Más empieza con las secciones que no están en la barra de abajo (solo atajos).
-  const sec = (k, i, c, nom, r) => tel && ver && ver(k) && { k: 'ir-' + k, g: 'Operaciones', i, c, n: nom, r, ir: () => ir(k), solo: true };
+  const sec = (k, i, c, nom, r) => ver && ver(k) && { k: 'ir-' + k, g: 'Operaciones', i, c, n: nom, r, ir: () => ir(k), solo: true };
   const temas = [
     sec('clientes', 'personas', 't-amb', 'Clientes', 'Quién te compra y quién te debe'),
     sec('ordenes', 'orden', 't-azu', 'Órdenes', 'Trabajos por entregar'),
@@ -130,11 +130,15 @@ function useTemas() {
       ${Botones(html`<button type="button" class="btn2 chico rojo toca" onClick=${() => abrir('borrar')}>Empezar de nuevo</button>`)}` }
   ].filter(Boolean);
   // Un color por zona (el de borrar se queda rojo: avisa que es peligroso).
-  return temas.map(t => t.k === 'borrar' ? t : Object.assign({}, t, { c: COLOR_ZONA[t.g] || t.c }));
+  return temas.map(t => t.k === 'borrar' ? t : Object.assign({}, t, { c: t.k === 'gastos' ? 't-ros' : COLOR_ZONA[t.g] || t.c }));
 }
-const GRUPOS = ['Operaciones', 'Dinero', 'Tu negocio', 'Ventas y cobro', 'Tu cuenta', 'La app'];
-// En la computadora, la cuenta va primero (es el tema que se abre al entrar).
-const GRUPOS_PC = ['Tu cuenta', 'Dinero', 'Tu negocio', 'Ventas y cobro', 'La app'];
+// Como en la maqueta: tres grupos (Operaciones, Administración y Configuración), en este orden.
+const GRUPOS = ['Operaciones', 'Administración', 'Configuración'];
+const ORDEN = ['ir-clientes', 'ir-ordenes', 'ir-cotizaciones', 'ir-cuotas', 'ir-agenda', 'gastos', 'caja', 'cierre', 'verdias', 'anteriores',
+  'reportes', 'equipo', 'tutoriales', 'admin',
+  'negocio', 'locales', 'funciones', 'meta', 'tasas', 'pagos', 'impuesto', 'impresora', 'recordatorios', 'reservas', 'horario', 'ordenes', 'perfil', 'cuenta', 'suscripcion', 'apariencia', 'copias', 'registro', 'ayuda', 'legal', 'borrar'];
+const grupoDe = t => ['reportes', 'equipo', 'tutoriales', 'admin'].includes(t.k) ? 'Administración' : t.g === 'Operaciones' || t.g === 'Dinero' ? 'Operaciones' : 'Configuración';
+const enGrupo = (temas, g) => temas.filter(x => grupoDe(x) === g).sort((a, b) => ORDEN.indexOf(a.k) - ORDEN.indexOf(b.k));
 const COLOR_ZONA = { '': 't-vio', Dinero: 't-ver', 'Tu negocio': 't-azu', 'Ventas y cobro': 't-amb', 'La app': 't-gris' };
 const TOUR = { perfil: 'perfil', copias: 'copias', funciones: 'funciones', reservas: 'reservas', recordatorios: 'recordatorios-ajustes', ayuda: 'ayuda', suscripcion: 'suscripcion' };
 // Palabras con que la gente busca cada ajuste (además del nombre y la línea de abajo).
@@ -153,14 +157,14 @@ const Fila = (t, onClick) => html`<button type="button" key=${t.k} class="opcion
 
 // Computadora: temas a la izquierda y el elegido a la derecha.
 function Ajustes() {
-  const todos = useTemas().filter(t => !t.solo);
-  const [k, setK] = useState('perfil');
+  const todos = useTemas();
+  const [k, setK] = useState('tasas');
   const [q, setQ] = useState('');
   const temas = encontrar(todos, q);
-  const t = temas.find(x => x.k === k) || temas[0] || todos.find(x => x.k === k) || todos[0];
+  const fijos = temas.filter(x => !x.solo), t = fijos.find(x => x.k === k) || fijos[0] || todos.find(x => x.k === k && !x.solo) || todos.find(x => !x.solo);
   return html`<div class="fila" style="gap:12px;align-items:center;margin-bottom:12px">${Buscador(q, setQ, '380px')}</div>
   <div class="ajustes-dos">
-    <nav class="ajustes-temas" aria-label="Temas de ajustes">${!temas.length ? html`<p class="sub" style="padding:8px 6px">No encontré “${q}”. Prueba con otra palabra.</p>` : null}${GRUPOS_PC.map(g => { const de = temas.filter(x => x.g === g); return de.length ? html`<div key=${g || 'yo'}>${g && html`<small>${g}</small>`}${de.map(x => html`<button type="button" class=${'toca' + (x.k === t.k ? ' on' : '')} data-tema=${x.k} data-tour=${TOUR[x.k]} aria-current=${x.k === t.k ? 'true' : 'false'} onClick=${() => setK(x.k)}><span class=${'ic ' + x.c}><${Icono} n=${x.i} t=${15} g=${2.2} /></span>${x.n}</button>`)}</div>` : null; })}</nav>
+    <nav class="ajustes-temas" aria-label="Temas de ajustes">${!temas.length ? html`<p class="sub" style="padding:8px 6px">No encontré “${q}”. Prueba con otra palabra.</p>` : null}${GRUPOS.map(g => { const de = enGrupo(temas, g); return de.length ? html`<div key=${g}><small>${g}</small><div class="aj-menu">${de.map(x => html`<button type="button" class=${'toca' + (x.k === t.k ? ' on' : '')} data-tema=${x.k} data-tour=${TOUR[x.k]} aria-current=${x.k === t.k ? 'true' : 'false'} onClick=${() => x.solo ? x.ir() : setK(x.k)}><span class=${'ic ' + x.c}><${Icono} n=${x.i} t=${15} g=${2.2} /></span>${x.n}</button>`)}</div></div>` : null; })}</nav>
     <section class="tarjeta ajustes-tema entra" key=${t.k}><div class="fila" style="gap:12px;margin-bottom:6px"><span class=${'ic ' + t.c}><${Icono} n=${t.i} t=${18} g=${2.2} /></span><span class="crece" style="display:flex;flex-direction:column"><b style="font-size:19px">${t.n}</b><span class="sub">${t.r}</span></span></div>${t.cuerpo()}</section>
   </div>`;
 }
@@ -180,7 +184,7 @@ export function Mas() {
   return html`
     <div class="fila entra"><h1 class="titulo crece">Más</h1><${BotonAyuda} k="mas" /></div>
     ${Buscador(q, setQ)}
-    ${q.trim() ? (() => { const de = encontrar(temas, q); return de.length ? html`<section class="tarjeta menu-lista entra">${de.map(x => Fila(x, () => { setQ(''); x.solo ? x.ir() : setK(x.k); }))}</section>` : html`<p class="vacio">No encontré “${q}”. Prueba con otra palabra, como “impresora” o “pago móvil”.</p>`; })() : GRUPOS.map((g, gi) => { const de = temas.filter(x => x.g === g); return de.length ? html`<div class="pila entra" style=${{ gap: '8px', '--i': gi }} data-tour=${g === 'Dinero' ? 'mas-acciones' : undefined}>${g && html`<h2 class="grupo-menu">${g}</h2>`}
+    ${q.trim() ? (() => { const de = encontrar(temas, q); return de.length ? html`<section class="tarjeta menu-lista entra">${de.map(x => Fila(x, () => { setQ(''); x.solo ? x.ir() : setK(x.k); }))}</section>` : html`<p class="vacio">No encontré “${q}”. Prueba con otra palabra, como “impresora” o “pago móvil”.</p>`; })() : GRUPOS.map((g, gi) => { const de = enGrupo(temas, g); return de.length ? html`<div class="pila entra" style=${{ gap: '8px', '--i': gi }} data-tour=${g === 'Operaciones' ? 'mas-acciones' : undefined}>${g && html`<h2 class="grupo-menu">${g}</h2>`}
       <section class="tarjeta menu-lista">${de.map(x => Fila(x, () => x.solo ? x.ir() : setK(x.k)))}</section></div>` : null; })}
     ${!q.trim() && html`<${BotonCerrarSesion} />`}`;
 }
