@@ -180,7 +180,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'La existencia sube y el costo se actualiza.')
   ]) },
   { id: 'herramientas', g: 'Inventario', t: 'Factura con foto y promociones', d: '1 min', i: 'camara', req: x => x.T.inv && x.ver('inventario') && (x.T.mod('compras') || x.T.mod('promos')) && x.puede('productos'), pasos: x => llegar(x, 'inventario', 'Inventario').concat([
-    ...(x.tel ? [x.T.mod('promos') && { sel: '[data-tour=promos]', titulo: 'Promociones', texto: 'Con “Promos” creas 2x1 y descuentos que se aplican solos.' },
+    ...(x.tel ? [x.T.mod('promos') && { sel: '[data-tour=promos]', titulo: 'Promociones', texto: 'Este botón, junto al buscador, abre las promos: 2x1 y descuentos que se aplican solos.' },
       x.T.mod('compras') && { sel: '[data-tour=factura]', titulo: 'Factura con foto', texto: 'Con “Cargar factura con foto” le tomas foto a la factura del proveedor y Orbe suma lo que llegó.' }].filter(Boolean)
     : [{ sel: '[data-tour=escanear]', titulo: 'Tus herramientas', texto: (x.T.mod('compras') ? 'Con “Factura” le tomas foto a la factura del proveedor y Orbe suma lo que llegó. ' : '') + (x.T.mod('promos') ? 'Con “Promos” creas 2x1 y descuentos que se aplican solos.' : '') }]),
     fin('¡Listo!', 'Revisa siempre lo que Orbe leyó antes de sumar.')

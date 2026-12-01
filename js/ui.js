@@ -82,6 +82,7 @@ export const ICONOS = {
 
 // Íconos del rediseño 2026: línea más fina con un relleno suave. Si un nombre está aquí, se usa este dibujo; si no, el trazo de ICONOS.
 export const ICONOS_NUEVOS = {
+ "libro": "<g class=\"f\"><path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z\"/></g><path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z\"/><path d=\"M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z\"/>",
  "imprimir": "<path d=\"M7 9V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V9\"/><g class=\"f\"><rect x=\"3.5\" y=\"9\" width=\"17\" height=\"8\" rx=\"2\"/></g><rect x=\"3.5\" y=\"9\" width=\"17\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v6.5H7z\"/>",
  "whatsapp": "<g class=\"f\"><path d=\"M12 4c4.7 0 8.5 3.3 8.5 7.5S16.7 19 12 19c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6a7 7 0 0 1-2.2-4.9C3.5 7.3 7.3 4 12 4z\"/></g><path d=\"M12 4c4.7 0 8.5 3.3 8.5 7.5S16.7 19 12 19c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6a7 7 0 0 1-2.2-4.9C3.5 7.3 7.3 4 12 4z\"/>",
  "inicio": "<g class=\"f\"><path d=\"M5.5 9.8 12 4.5l6.5 5.3V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19z\"/></g><path d=\"M5.5 9.8 12 4.5l6.5 5.3V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19z\"/><path d=\"M3.5 11.4 12 4.5l8.5 6.9M10 20.5V16h4v4.5\"/>",

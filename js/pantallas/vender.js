@@ -135,7 +135,8 @@ export function Vender() {
   // Tienda con servicios (mano de obra, instalación…): productos y servicios van separados; al buscar se encuentra todo.
   // Un personalizado (se arma a la medida) va con los productos aunque no lleve existencia.
   const esServ = p => p.q == null && !esArmable(p);
-  const nServ = T.inv ? prods.filter(esServ).length : 0, conServ = nServ > 0 && nServ < prods.length;
+  // Con inventario, las pestañas Productos / Servicios salen siempre (aunque una esté en 0), como la maqueta.
+  const nServ = T.inv ? prods.filter(esServ).length : 0, conServ = T.inv && prods.length > 0;
   const deClase = conServ && !q.trim() ? prods.filter(p => clase === 'serv' ? esServ(p) : !esServ(p)) : prods;
   const Clases = conServ ? html`<div class="segmento ancho entra" role="tablist" aria-label="Productos o servicios">${[['prod', 'Productos', prods.length - nServ], ['serv', 'Servicios', nServ]].map(c => html`<button type="button" role="tab" aria-selected=${clase === c[0] ? 'true' : 'false'} class=${'toca' + (clase === c[0] ? ' on' : '')} onClick=${() => { setClase(c[0]); setGrupo(''); }}>${c[1]} <span class="faint num">${c[2]}</span></button>`)}</div>` : null;
   const enGrupo = filtrarGrupo(deClase, S, grupo);
@@ -212,14 +213,14 @@ export function Vender() {
     <${CabezaPegada}>
     <div class="pedido-cabeza">
     <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${prods.length ? (T.mod('escaner') ? 'Buscar producto o código' : 'Buscar entre ' + prods.length) : 'Buscar'} aria-label="Buscar producto" /></label>
-      ${T.mod('escaner') && html`<button type="button" class="icono-btn toca escanear-mini" aria-label="Escanear código de barras" onClick=${() => abrir('escaner', { para: 'vender', onAgregar: sumarEscaneado })}><${Icono} n="escanear" t=${20} /></button>`}</div>
+      ${T.mod('escaner') && html`<button type="button" class="icono-btn toca herr-busca" aria-label="Escanear código de barras" onClick=${() => abrir('escaner', { para: 'vender', onAgregar: sumarEscaneado })}><${Icono} n="escanear" t=${19} /></button>`}</div>
     ${Clases}
     ${(!conServ || deClase.some(p => p.g)) && html`<${FiltroGrupos} valor=${grupo} onCambio=${setGrupo} lista=${deClase} />`}
     </div>
     </${CabezaPegada}>
     ${Pista}
     ${Sugerencias}
-    ${Grilla}
+    ${conServ && !q.trim() && !deClase.length ? html`<div class="pila entra" style="align-items:center;gap:12px;padding:18px 0"><p class="vacio" style="margin:0">${clase === 'serv' ? 'Todavía no tienes servicios: instalación, envío, mano de obra…' : 'Todavía no tienes productos con existencia.'}</p>${puede('productos') && html`<button type="button" class="btn2 toca inv-accion" style="align-self:stretch" onClick=${() => abrir('producto', clase === 'serv' ? { svc: true } : {})}><${Icono} n="mas1" t=${16} g=${2.4} />${clase === 'serv' ? 'Nuevo servicio' : 'Nuevo producto'}</button>`}</div>` : Grilla}
     <div class="tarjeta pila entra carro-en-pagina" ref=${tarjetaCarro}>${n ? html`<div class="tarjeta-tit" style="margin:0">Tu ${T.vender === 'Pedido' ? 'pedido' : 'venta'}<span class="sub">toca una línea para cambiarla</span></div>` : null}${n ? Lineas : null}${BotonCargo}${Total}</div>
     ${Boton}`;
 

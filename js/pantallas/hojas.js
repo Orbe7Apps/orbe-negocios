@@ -47,9 +47,10 @@ export function FilaVenta({ v, i, fecha, quien }) {
   const { D, E, abrir } = useApp();
   const titulo = v.dev ? 'Devolución de #' + v.dev + ' · ' + v.items.map(it => -it.q + ' × ' + it.n).join(', ') : '#' + v.n + ' · ' + v.items.map(it => it.q + ' × ' + it.n).join(', ');
   return html`<button type="button" class="item toca entra" style=${{ '--i': i, color: 'var(--ink)', opacity: v.anulada ? 0.6 : 1 }} onClick=${() => abrir('recibo', { venta: v })}>
+    <span class=${'ic ' + (v.anulada ? 't-gris-suave' : v.dev ? 't-ros' : v.fiado ? 't-amb' : 't-ver')} style="width:34px;height:34px;border-radius:11px;flex:none"><${Icono} n=${v.anulada ? 'cerrar' : v.dev ? 'deshacer' : v.fiado ? 'libro' : 'check'} t=${17} g=${2.2} /></span>
     <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b class="corta" style="font-size:14px;font-weight:600">${titulo}</b><span class="sub faint">${fecha ? fechaCorta(v.t) + ' ' : ''}${hora(v.t)} · ${v.anulada ? 'Anulada' : v.pagos.map(p => p.m).join(' + ')}${E ? ' · ' + v.suc : ''}${quien ? ' · ' + quien : ''}</span></span>
     ${v.anulada ? html`<span class="pildora t-ros">Anulada</span>` : null}
-    <b class=${'num' + (v.anulada ? ' faint' : v.dev ? ' out' : v.fiado ? ' amber' : '')} style=${{ fontSize: '14px', textDecoration: v.anulada ? 'line-through' : 'none' }}>${D.m(v.total)}</b>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b class=${'num' + (v.anulada ? ' faint' : v.dev ? ' out' : '')} style=${{ fontSize: '14px', textDecoration: v.anulada ? 'line-through' : 'none' }}>${D.m(v.total)}</b>${!v.anulada && !v.dev && v.fiado ? html`<span class="pildora t-ros" style="font-size:11px;padding:2px 8px">Fiado</span>` : null}</span>
   </button>`;
 }
 
@@ -319,7 +320,7 @@ function Devolver({ d, cerrar }) {
       ${monto > 0 && html`<div class="pila entra" style="gap:4px"><div class="fila"><span class="sub crece">A devolver</span><b class="num out" style="font-size:24px">${D.m(monto)}</b></div>
         ${D.dual && html`<span class="sub faint num" style="text-align:right">${D.st(monto)}</span>`}
         <span class="sub faint" style="line-height:1.45">El inventario vuelve a su lugar y queda en Registro y cierres con tu nombre. Mueve dinero: no se deshace.</span></div>`}`,
-    pie: html`<div class="fila" style="gap:8px;width:100%"><button type="button" class="toca" style="min-height:52px;padding:0 20px;border:0;background:none;color:var(--ink);font:inherit;font-weight:650;cursor:pointer" onClick=${() => c(() => {})}>No</button><button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} style="flex:1" onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button></div>`
+    pie: html`<button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button>`
   })} />`;
 }
 
