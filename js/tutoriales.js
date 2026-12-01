@@ -10,7 +10,6 @@ import { empezarGuia } from './guias.js';
 import { Volver } from './ayuda.js';
 import { Icono, avisar } from './ui.js';
 import { listaProductos, guardarPerfil, leer, inicioDia } from './datos.js';
-const hayVentasHoy = () => { const d = inicioDia(Date.now()); return leer().ventas.some(v => v.t >= d); };
 import { tomarCarrito, ponerCarrito } from './pantallas/vender.js';
 
 const hay = s => !!document.querySelector(s);
@@ -155,8 +154,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'Si eliges una tasa propia, todos tus Bs salen con ella. Si no, con la BCV del día.')
   ]) },
   { id: 'verdias', g: 'Dinero', t: 'Ver ventas de días anteriores', d: '40 s', i: 'calendario', req: x => x.puede('ganancias') || x.puede('cierre') || x.puede('anteriores'), pasos: x => [
-    hayVentasHoy() ? { sec: 'hoy', sel: '[data-guia=ver-hoy]', toca: true, titulo: 'Tus ventas', texto: 'Abajo, en “Últimas ventas”, toca “Ver todas las ventas de hoy”.' }
-      : { sec: 'hoy', sel: '[data-guia=ver-dias]', toca: true, titulo: 'Días anteriores', texto: 'Abajo, en “Últimas ventas”, toca “Ver días anteriores”.' },
+    { sec: 'hoy', sel: '[data-guia=ver-hoy]', toca: true, titulo: 'Tus ventas', texto: 'Abajo, en “Últimas ventas”, toca “Ver todas las ventas”.' },
     { sel: '[data-guia=dia-anterior]', toca: true, titulo: 'El día anterior', texto: 'Toca la flecha ← para ir un día atrás. La → te regresa. Con “Cambiar” eliges cualquier día.' },
     { sel: '[data-guia=dia-total]', titulo: 'Lo vendido ese día', texto: 'El total del día. Los bolívares van con la tasa que tenía cada venta.' },
     { sel: '[data-guia=dia-cifras]', titulo: 'Las cifras', texto: 'Cuántas ventas hubo, el promedio de cada una y, si puedes verla, la ganancia.' },
