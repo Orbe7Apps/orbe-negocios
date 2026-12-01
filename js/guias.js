@@ -207,7 +207,8 @@ export function GuiaPantallas() {
 // En la computadora, como en la maqueta, la frase solo va en Panel y Reportes (y en las hojas que la piden con “siempre”).
 // accion: { t, fn } pone el botón de lo que dice la frase (“Ver la orden”, “Recordarles”…), como en la maqueta.
 export function Frase({ children, siempre, accion }) {
-  const { tel, sec } = useApp();
+  const { tel, sec, S } = useApp();
+  if (S.ajustes.sinFrases) return null; // el usuario las ocultó en Ajustes › Apariencia
   if (!tel && !siempre && sec !== 'hoy' && sec !== 'reportes') return null;
   return html`<div class="frase-viva entra" aria-live="polite"><span>${children}</span>${accion && accion.fn && html`<button type="button" class="frase-btn toca" onClick=${accion.fn}>${accion.t}<${Icono} n="sig" t=${14} g=${2.4} /></button>`}</div>`;
 }

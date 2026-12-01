@@ -106,7 +106,7 @@ export function Reportes() {
     resultado: html`<section class="tarjeta entra llena" data-guia="resultado" style="--i:5"><div class="tarjeta-tit">De lo que vendes, te queda<b class="num in" style="font-size:14px">${r.total ? Math.round(real / r.total * 100) : 0} %</b></div>
       <${Barras} key=${'res' + dias + suc + mon} datos=${resultado} alto=${tel ? 150 : 200} hueco=${tel ? 14 : 22} llenar=${!tel} />
       ${!alt && !enEur && r.ganReposicion < r.ganancia - 0.01 && html`<span class="sub" style="display:block;margin-top:10px;line-height:1.45;color:var(--amber-text)">Si repones lo vendido a lo que cuesta hoy, la ganancia bruta sería ${D.m(r.ganReposicion)} (${D.m(r.ganancia - r.ganReposicion)} menos).</span>`}</section>`,
-    pagos: html`<section class="tarjeta entra" style="--i:6"><div class="tarjeta-tit">Formas de pago</div>
+    pagos: html`<section class="tarjeta entra" style="--i:6"><div class="tarjeta-tit">Cómo te pagaron</div>
       ${pagos.length ? html`<${Reparto} key=${'pg' + dias + suc} segs=${pagos} f=${D.m} titulo=${'Vendido en ' + (per === 'mes' ? 'el mes' : dias + ' días')} />` : html`<p class="vacio">Sin ventas.</p>`}</section>`,
     productos: html`<section class="tarjeta entra" style="--i:7"><div class="tarjeta-tit">Lo que más vendes<span class="sub">por ventas</span></div>
       <${BarrasH} total=${prods.reduce((a, p) => a + p.v, 0)} datos=${prods.slice(0, 6).map(p => ({ n: p.n, v: p.v, txt: D.m(p.v), sub: verQ(p.q) + ' vendidos · ganas ' + D.m(p.g) }))} /></section>`,
@@ -136,9 +136,9 @@ export function Reportes() {
     <div class="rejilla-2" data-guia="cifras">${Cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} key=${mon} v=${k[1]} f=${fm} clase=${'v' + (k[3] === 'var(--in)' ? ' in' : k[3] === 'var(--out)' ? ' out' : '')} /><span class="faint corta" style=${{ fontSize: '11px', color: k[4] }}>${k[2]}</span></div>`)}</div>
     ${bloques.linea}${bloques.resultado}${bloques.pagos}${bloques.productos}${bloques.semana}${bloques.comisiones}${bloques.horas}${bloques.sucursales}`;
 
-  // Computadora, como en la maqueta: filtros arriba, la frase en tarjeta morada, cifras sin íconos y “Cómo te pagaron” en lista junto a Ventas por día.
-  const ComoPagaron = html`<section class="tarjeta entra" style="--i:5;padding-bottom:6px"><div class="tarjeta-tit">Cómo te pagaron</div>
-    ${pagos.length ? html`<div class="rep-pagos">${pagos.map(x => html`<div class="fila" key=${x.n}><span class="crece corta">${x.n}</span><b class="num">${fm(x.v)}</b></div>`)}</div>` : html`<p class="vacio">Sin ventas.</p>`}</section>`;
+  // Computadora, como en la maqueta: filtros arriba, la frase en tarjeta morada, cifras sin íconos y “Cómo te pagaron” con su gráfico (como en el celular) junto a Ventas por día.
+  const ComoPagaron = html`<section class="tarjeta entra" style="--i:5"><div class="tarjeta-tit">Cómo te pagaron</div>
+    ${pagos.length ? html`<${Reparto} key=${'pgc' + dias + suc + mon} segs=${pagos} f=${fm} titulo=${'Vendido en ' + (per === 'mes' ? 'el mes' : dias + ' días')} />` : html`<p class="vacio">Sin ventas.</p>`}</section>`;
   return html`
     <div class="fila" style="gap:8px;flex-wrap:wrap"><div class="segmento" data-guia="periodo" role="group" aria-label="Período">${PERIODOS.map(o => html`<button type="button" key=${o.v} class=${per === o.v ? 'on' : ''} aria-pressed=${per === o.v ? 'true' : 'false'} onClick=${() => setPer(o.v)}>${o.n}</button>`)}</div>${Moneda}<span style="flex:1"></span><span class="rep-acc-pc">${Acciones}</span></div>
     <div class="rep-insight">${FraseRep}</div>

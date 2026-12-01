@@ -53,7 +53,7 @@ export const TUTORIALES = [
     const yo = x.yo, n = x.S.negocio, vende = x.ver('vender') && listaProductos().length > 0;
     return [
       { titulo: 'Hola, ' + yo.n.split(' ')[0], texto: 'Te enseño ' + n.nombre + ' con tus propios dedos: yo te señalo, tú tocas. Son 2 minutos y nada de lo que hagas aquí se guarda.', boton: 'Empezar' },
-      { sec: 'hoy', sel: '.frase-viva', titulo: 'Así va el día', texto: 'Esta frase te cuenta lo importante de hoy. Cambia sola cada vez que vendes o cobras.' },
+      !x.S.ajustes.sinFrases && { sec: 'hoy', sel: '.frase-viva', titulo: 'Así va el día', texto: 'Esta frase te cuenta lo importante de hoy. Cambia sola cada vez que vendes o cobras.' },
       ...(vende ? hastaCobrar(x).slice(0, -2).concat(x.D.dual ? [{ sel: '.pedido-tasa, .chip-tasa', titulo: x.D.seg ? 'Tu tasa' : 'La tasa del día', texto: x.D.seg ? 'Tus precios en Bs salen con tu ' + x.D.seg.n + '. Tócala para ver o cambiar las tasas.' : 'Con la tasa BCV del día se pasan tus precios a Bs. Si pones una tasa propia, todos tus Bs salen con ella.' }] : [], hastaCobrar(x).slice(-2), [
         { sel: '[data-guia=formas]', toca: true, titulo: '¿Cómo te pagó?', texto: 'Toca una forma de pago.' + (x.D.dual ? ' Arriba ves el total también en bolívares' + (x.D.seg ? ', con tu ' + x.D.seg.n : '') + '.' : '') },
         practicaCobrar()
