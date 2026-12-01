@@ -320,7 +320,7 @@ function Devolver({ d, cerrar }) {
       ${monto > 0 && html`<div class="pila entra" style="gap:4px"><div class="fila"><span class="sub crece">A devolver</span><b class="num out" style="font-size:24px">${D.m(monto)}</b></div>
         ${D.dual && html`<span class="sub faint num" style="text-align:right">${D.st(monto)}</span>`}
         <span class="sub faint" style="line-height:1.45">El inventario vuelve a su lugar y queda en Registro y cierres con tu nombre. Mueve dinero: no se deshace.</span></div>`}`,
-    pie: html`<div class="fila" style="gap:8px;width:100%"><button type="button" class="toca" style="min-height:52px;padding:0 20px;border:0;background:none;color:var(--ink);font:inherit;font-weight:650;cursor:pointer" onClick=${() => c(() => {})}>No</button><button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} style="flex:1" onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button></div>`
+    pie: html`<button type="button" class=${'btn toca' + (monto ? ' rojo' : ' apagado')} onClick=${() => listo(c)}>${monto ? 'Devolver ' + D.m(monto) : 'Elige qué devuelven'}</button>`
   })} />`;
 }
 
