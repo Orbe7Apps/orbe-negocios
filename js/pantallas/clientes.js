@@ -24,7 +24,7 @@ export function Clientes() {
 
   const Resumen = html`<section class=${'tarjeta entra' + (tel ? ' resumen-deben' : '')} data-tour="deben" style=${tel ? null : 'background:var(--amber-soft);box-shadow:none'}>
     <div class="fila" style="align-items:flex-start">
-      <span class="crece" style="display:flex;flex-direction:column;gap:2px"><span class="sub">Te deben</span><${Monto} v=${tot} f=${D.m} clase="titulo amber" />${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}</span>
+      <span class="crece" style="display:flex;flex-direction:column;gap:2px"><span class="sub">Te deben</span><b class="num amber" style="font-size:24px;letter-spacing:-0.02em"><${Monto} v=${tot} f=${D.m} /></b>${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}</span>
       <span class="pildora t-amb" style="flex-shrink:0">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
     </div>
     ${tel && vencidoTel > 0.004 && html`<span class="sub" style="display:block;margin-top:8px">De eso, <b class="out num">${D.m(vencidoTel)}</b> lleva más de 15 días.</span>`}
