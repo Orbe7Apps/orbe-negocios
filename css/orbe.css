@@ -176,7 +176,8 @@ button.item { width: 100%; background: none; border: 0; text-align: left; }
 .pc .hoja-pie > * { flex: 1; }
 .app-fondo { transition: transform .5s var(--spring), border-radius .5s var(--spring); transform-origin: 50% 50%; }
 .tel-raiz .app-fondo { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior-y: contain; background: var(--bg); }
-.con-hoja .app-fondo { transform: scale(.94) translateY(10px); border-radius: 26px; overflow: hidden; }
+/* Con una hoja abierta la pantalla de atrás queda quieta (antes se achicaba y parecía un zoom). */
+.con-hoja .app-fondo { overflow: hidden; }
 
 /* ---------- teléfono ---------- */
 .tel .pantalla { min-height: 100%; padding: calc(16px + var(--sa-top)) 16px calc(var(--nav-alto) + 24px); display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; }
