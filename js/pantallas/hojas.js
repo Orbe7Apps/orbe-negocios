@@ -35,6 +35,7 @@ import { horarioDe, textoHorario, EditorHorario, EditorAusencias } from '../hora
 import { Recordatorios, AjustesRecHoja } from '../recordatorios.js';
 import { VentasDia } from './ventasdia.js';
 import { MetaDia } from '../meta.js';
+import { rejilla, RejillaEditor, CrearTallasColores } from '../tallas.js';
 
 const CATS = ['Mercancía', 'Alquiler', 'Servicios', 'Sueldos', 'Transporte', 'Otro'];
 const VENCE = [{ v: 7, n: 'En 7 días' }, { v: 15, n: 'En 15 días' }, { v: 30, n: 'En 30 días' }];
@@ -64,7 +65,7 @@ function Confirmar({ d, cerrar }) {
 }
 
 export function HojaActual({ hoja, cerrar }) {
-  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores }[hoja.t];
+  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, recordarTodos: RecordarTodos, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores }[hoja.t];
   // Si algo de la hoja falla al dibujarse, se cierra y se avisa: nunca queda la pantalla achicada y sin hoja.
   const [fallo] = useErrorBoundary(e => { console.error('Hoja ' + hoja.t, e); setTimeout(cerrar, 0); avisar('No se pudo abrir. Intenta otra vez'); });
   useEffect(() => { if (!H) cerrar(); }, []);
@@ -402,6 +403,32 @@ function Recordar({ d, cerrar }) {
   })} />`;
 }
 
+// ---------- recordar a todos los que deben ----------
+// WhatsApp no deja mandar a varios a la vez: Orbe escribe cada mensaje y se envían uno por uno, con un toque cada uno.
+const textoRecordar = (S, D, c0) => 'Hola ' + c0.n.split(' ')[0] + ', te escribe ' + S.negocio.nombre + '. Te recuerdo que tienes pendiente ' + D.m(c0.deuda) + (D.dual ? ' (' + D.st(c0.deuda) + ')' : '') + '.\nPuedes pagar por ' + S.negocio.pays.slice(0, 2).join(' o ') + '. ¡Gracias!';
+function RecordarTodos({ cerrar }) {
+  const { S, D } = useApp();
+  const lista = deudores().filter(x => x.deuda > 0.004).sort((a, b) => b.deuda - a.deuda);
+  const conTel = lista.filter(x => x.tel), sinTel = lista.filter(x => !x.tel);
+  const [hechos, setHechos] = useState({});
+  const enviar = x => { abrirWA(x.tel, textoRecordar(S, D, x)); setHechos(h => Object.assign({}, h, { [x.id]: 1 })); };
+  const sig = conTel.find(x => !hechos[x.id]), n = Object.keys(hechos).length;
+  return html`<${Hoja} titulo="Recordar a todos" onCerrar=${cerrar} contenido=${c => ({
+    cuerpo: html`<span class="sub" style="line-height:1.45">Cada mensaje ya está escrito con lo que debe. WhatsApp se abre uno por uno: lo envías y vuelves aquí para el siguiente.</span>
+      ${conTel[0] && html`<div style="border-radius:20px;background:#0e1f1a;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;color:#7ff0c3;font-weight:600">Así le llega a ${(sig || conTel[0]).n.split(' ')[0]}</span>
+        <span style="align-self:flex-end;max-width:92%;border-radius:16px 16px 4px 16px;background:#005c4b;color:#e9fef6;padding:10px 12px;font-size:13.5px;line-height:1.45;white-space:pre-line">${textoRecordar(S, D, sig || conTel[0])}</span></div>`}
+      <div class="tarjeta" style="box-shadow:none;background:var(--fill2);padding:4px 14px"><div class="lista">${conTel.map(x => html`<div class="item" key=${x.id} style="gap:10px">
+        <span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta">${x.n}</b><span class="sub num">${D.m(x.deuda)}</span></span>
+        ${hechos[x.id] ? html`<span class="pildora t-ver"><${Icono} n="check" t=${12} g=${2.8} />Enviado</span>` : html`<button type="button" class="btn2 chico verde toca" onClick=${() => enviar(x)}><${Icono} n="movil" t=${14} />Enviar</button>`}
+      </div>`)}</div></div>
+      ${sinTel.length > 0 && html`<span class="sub faint" style="line-height:1.45">${sinTel.length === 1 ? sinTel[0].n + ' no tiene' : sinTel.length + ' clientes no tienen'} teléfono: agrégalo en su ficha para poder recordarle.</span>`}
+      ${!lista.length && html`<p class="vacio">Nadie te debe. ¡Todo al día!</p>`}`,
+    pie: sig ? html`<button type="button" class="btn wa toca" onClick=${() => enviar(sig)}>${n ? 'Enviar al siguiente' : 'Empezar con ' + sig.n.split(' ')[0]} (${n + 1} de ${conTel.length})</button>`
+      : html`<button type="button" class="btn2 toca" style="min-height:50px;border-radius:25px" onClick=${() => c(() => n && avisar('Listo: recordaste a ' + n + (n === 1 ? ' cliente' : ' clientes')))}>Listo</button>`
+  })} />`;
+}
+
 // ---------- cierre del día ----------
 function Cierre({ d, cerrar }) {
   const { S, P, D, puede, abrir } = useApp();
@@ -546,6 +573,7 @@ function Producto({ d, cerrar }) {
   const [vars, setVars] = useState(() => (p0 && p0.vars ? p0.vars : []).map(v => ({ id: v.id, n: v.n, q: v.q != null ? String(v.q).replace('.', ',') : '', p: v.p ? String(v.p).replace('.', ',') : '', cod: v.cod || '' })));
   const ponVar = (i, o) => setVars(vs => vs.map((v, k) => k === i ? Object.assign({}, v, o) : v));
   const nuevaVar = n => ({ id: 'v' + Math.random().toString(36).slice(2, 8), n: n || '', q: '', p: '', cod: '' });
+  const [crearTC, setCrearTC] = useState(false), [unaPorUna, setUnaPorUna] = useState(false);
   const gen = S.negocio.taxGen != null ? S.negocio.taxGen : P.tax[1];
   const opcionesImp = [{ v: 'gen', n: 'General ' + gen + ' %' }].concat((P.red || []).filter(r => r > 0).map(r => ({ v: r, n: r + ' %' })), [{ v: 0, n: 'Exento' }]);
   const pon = o => setF(x => Object.assign({}, x, o));
@@ -657,7 +685,10 @@ function Producto({ d, cerrar }) {
           <button type="button" class=${'chip chico toca' + (grupoNuevo != null ? ' on' : '')} style="border:1.5px dashed var(--line)" onClick=${() => setGrupoNuevo(grupoNuevo == null ? '' : null)}>+ Nuevo</button></div>
           ${grupoNuevo != null && html`<label class="campo entra"><input type="text" value=${grupoNuevo} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" autocomplete="off" onInput=${e => setGrupoNuevo(e.target.value)} /></label>`}`)}
         ${inv && (!u || FRACCIONES[u]) && (T.mod('variantes') || vars.length > 0) && OpFila('variantes', 'capas', 'Variantes', vars.length ? vars.length + (vars.length === 1 ? ' variante' : ' variantes') : 'Ninguna', html`
-        ${vars.length ? html`<div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:8px 12px;gap:0">${vars.map((v, i) => html`<div class="variante-fila entra" key=${v.id}>
+        ${rejilla(vars) && html`<${RejillaEditor} vars=${vars} setVars=${setVars} nueva=${nuevaVar} inv=${T.inv} />`}
+        ${crearTC && !vars.length && html`<${CrearTallasColores} nueva=${nuevaVar} onListo=${vs => { setVars(vs); setCrearTC(false); }} />`}
+        ${rejilla(vars) && html`<button type="button" class="enlace-tasa toca" style="align-self:flex-start" onClick=${() => setUnaPorUna(!unaPorUna)}>${unaPorUna ? 'Ocultar la lista' : 'Ver una por una (precio y código)'}</button>`}
+        ${vars.length && (!rejilla(vars) || unaPorUna) ? html`<div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:8px 12px;gap:0">${vars.map((v, i) => html`<div class="variante-fila entra" key=${v.id}>
           <div class="fila" style="gap:6px"><input type="text" class="crece" value=${v.n} placeholder="Ej.: M · Rojo" aria-label="Nombre de la variante" autocomplete="off" onInput=${e => ponVar(i, { n: e.target.value })} /><button type="button" class="icono-btn chico toca" style="width:30px;height:30px" aria-label="Quitar variante" onClick=${() => setVars(vars.filter((_, k) => k !== i))}><${Icono} n="cerrar" t=${12} g=${2.6} /></button></div>
           <div class="variante-datos">
             <label><span>Tiene</span><input class="num" type="text" inputmode="numeric" value=${v.q} placeholder="0" aria-label="Existencia de la variante" onInput=${e => ponVar(i, { q: e.target.value })} /></label>
@@ -666,6 +697,7 @@ function Producto({ d, cerrar }) {
           </div>
         </div>`)}</div>` : null}
         <div class="chips"><button type="button" class="chip chico toca" onClick=${() => setVars(vars.concat([nuevaVar()]))}>+ Variante</button>
+          ${!vars.length && html`<button type="button" class=${'chip chico toca' + (crearTC ? ' on' : '')} onClick=${() => setCrearTC(!crearTC)}>Tallas y colores</button>`}
           ${!vars.length && [['S', 'M', 'L', 'XL'], ['Chico', 'Mediano', 'Grande']].map(g => html`<button type="button" class="chip chico toca" onClick=${() => setVars(g.map(nuevaVar))}>${g.join(' · ')}</button>`)}</div>
         ${vars.length > 0 && html`<span class="sub faint" style="font-size:12px">Sin precio, usa el del producto.</span>`}`)}
         ${inv && OpFila('codigo', 'codigo', 'Código de barras', f.cod.trim() || 'Ninguno', html`<label class="campo"><input class="num" type="text" inputmode="numeric" autocomplete="off" value=${f.cod} placeholder="Escanéalo o escríbelo" aria-label="Código de barras" onInput=${e => pon({ cod: e.target.value })} /></label>`)}
