@@ -3,7 +3,7 @@
 // En Venezuela y Argentina cada parte se puede escribir en la otra moneda (Bs o US$).
 import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { Icono, Chips, Interruptor, simbolo } from '../ui.js';
+import { Icono, Chips, Atajo, simbolo } from '../ui.js';
 import { tasaMetodo } from '../datos.js';
 import { CampoOpcion } from '../elegir.js';
 import { esElectronico, esEuro, TASAS_EXTRA } from '../paises.js';
@@ -147,7 +147,8 @@ export function usePagos(totalDe, metodos, inicial, ajuste, mo) {
   const f2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   const montoForma = x => { const v = total * (ajuste ? ajuste(x) : 1); return conEuro && esEuro(x) ? '€ ' + f2(D.aEur(v)) : D.dual && (nombreTasaDe(x) || enOtra(P, x)) ? otra(aOtra(v, x)) : D.m(v); };
   const conMonto = (lista, montoDe) => lista.map(x => { const t = (montoDe && montoDe(x)) || (total > 0 ? montoForma(x) : ''); return { v: x, n: html`<span class="simb"><${Icono} n=${simbolo(x)} t=${15} g=${2.2} /></span><span class="fp-txt"><b>${x}</b>${t && html`<small class="num">${t}</small>`}</span>` }; });
-  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes, montos, montoDe, ocultar } = {}) {
+  // Todas las pantallas de pago se ven como Cobrar: formas en tarjetas con su monto y “Dividir pago” como atajo.
+  function vista({ titulo = 'Forma de pago', desliza, calido, ayuda, sinInterruptor, equivalente = !mo, antes, montos = true, montoDe, ocultar } = {}) {
     // ocultar: formas que no van en la rejilla (se eligen con botones propios, p. ej. “En cuotas” y “Apartar”).
     const enRejilla = ocultar ? metodos.filter(x => !ocultar.includes(x)) : metodos;
     const pagado = Math.min(total, suma), tarjetas = !!montos;
@@ -156,7 +157,7 @@ export function usePagos(totalDe, metodos, inicial, ajuste, mo) {
       ${!varias && equivalente && conEuro && esEuro(m) && total > 0 && html`<span class="sub num entra">Con ${m}: € ${new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(D.aEur(total * (ajuste ? ajuste(m) : 1)))} · tasa euro</span>`}
       ${!varias && equivalente && D.dual && total > 0 && nombreTasaDe(m) && html`<span class="sub num entra">Con ${m}: ${otra(aOtra(total * (ajuste ? ajuste(m) : 1), m))} · ${nombreTasaDe(m)}</span>`}
       ${!varias && pideRef(m) && html`<label class="campo entra"><span>Referencia (opcional)</span><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Últimos números" value=${ref} onInput=${e => setRef(e.target.value.replace(/[^\dA-Za-z]/g, ''))} /></label>`}
-      ${metodos.length > 1 && !sinInterruptor && html`<${Interruptor} on=${varias} onCambio=${setVarias} titulo="Pagar con dos formas" sub=${ayuda || 'Ej.: mitad ' + metodos[0] + ', mitad ' + (metodos[1] || metodos[0])} />`}
+      ${metodos.length > 1 && !sinInterruptor && html`<div class="atajos solo"><${Atajo} n="dividir" t="Dividir pago" on=${varias} onClick=${() => setVarias(!varias)} /></div>`}
       ${varias && html`<div class="pagos-mix entra">
         ${filas.map((f, k) => { const v = valor(f); return html`<div class="pago-fila entra" key=${k} style=${{ '--i': k }}>
           <div class="pago-linea">

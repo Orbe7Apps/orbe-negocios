@@ -103,7 +103,7 @@ export function Agenda() {
   if (!S.citas.length) return html`<div class="pila" style="gap:14px;max-width:560px;margin:24px auto 0">${Vacio}</div>`;
   return html`<div class="pila" style="gap:14px">
     ${FraseAgenda}
-    <div class="fila" style="gap:12px">${Dias}<span style="flex:1"></span><button type="button" class="btn2 lleno toca" data-guia="nueva-cita" onClick=${() => nueva()}>+ Cita</button></div>
+    <div class="fila" style="gap:12px">${Dias}<span style="flex:1"></span><button type="button" class="btn2 chico acento toca" data-guia="nueva-cita" onClick=${() => nueva()}>+ Cita</button></div>
     ${Resumen}
     <div class="agenda-cols" style=${{ gridTemplateColumns: 'repeat(' + Math.min(cols.length, 4) + ', minmax(0, 1fr))' }}>${cols.map((p, k) => { const lista = delDia.filter(c => !p.id || c.pro === p.id); return html`
       <section class="tarjeta entra" key=${p.id} style=${{ '--i': k, padding: '14px' }}>

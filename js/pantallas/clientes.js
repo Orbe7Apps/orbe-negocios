@@ -65,7 +65,7 @@ export function Clientes() {
   const Ninguno = html`<${Vacio} i="personas" e="clientes" t="Todavía no tienes clientes" s=${'Anótalos aquí o al cobrar, con su teléfono para mandarles el recibo' + (fiado ? ', recordarles lo que deben' : '') + ' y avisarles por WhatsApp.'}>${pc && html`<button type="button" class="btn2 lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</${Vacio}>`;
   if (!todos.length) return html`${tel ? html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Clientes</h1><${BotonAyuda} /></div>` : null}${Ninguno}`;
   if (tel) return html`
-    <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Clientes</h1><${BotonAyuda} />${pc && html`<button type="button" class="btn2 chico acento toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</div>
+    <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Clientes</h1>${pc && html`<button type="button" class="btn-cab toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}><${Icono} n="mas1" t=${16} g=${2.4} />Cliente</button>`}<${BotonAyuda} /></div>
     ${!fiado && FraseClientes}
     ${fiado && Resumen}
     ${opciones.length > 1 && html`<${Chips} opciones=${opciones.map(o => ({ v: o, n: html`${o === 'Deben' ? 'Te deben' : o} <span class="faint num">${o === 'Deben' ? deben.length : o === 'Todos' ? todos.length : todos.filter(c => c.tipo === 'empresa').length}</span>` }))} valor=${filtro} onCambio=${setFiltro} chico />`}
