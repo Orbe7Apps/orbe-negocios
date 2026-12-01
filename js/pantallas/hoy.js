@@ -107,7 +107,12 @@ export function Hoy() {
   const yoP = S.perfiles.find(p => p.id === S.ajustes.perfil), nom = yoP ? yoP.n.split(' ')[0] : '';
   const hh = new Date().getHours(), saludoTxt = hh < 12 ? 'Buen día' : hh < 19 ? 'Buenas tardes' : 'Buenas noches';
   const primero = porHacer.find(p => p.go), bajar = t => t.charAt(0).toLowerCase() + t.slice(1);
-  const FraseHoy = html`<${Frase}>${!enLinea ? html`<b class="a">Sin internet.</b> Sigue vendiendo: todo se guarda y se sube solo cuando vuelva.`
+  const accionHoy = p => { if (!p || !p.go) return null;
+    const t = p.i === 'campana' ? 'Recordarles' : p.i === 'caja' ? 'Reponer' : p.i === 'sube' ? 'Actualizar la tasa' : p.i === 'alerta' ? 'Revisar precios' : p.i === 'etiqueta' ? 'Ajustar precios'
+      : p.i === 'check' ? 'Confirmar pagos' : p.i === 'billete' ? 'Abrir la caja' : p.i === 'personas' ? 'Atender' : p.i === 'orden' ? (/^1 orden/.test(p.txt) ? 'Ver la orden' : 'Ver las órdenes')
+      : p.i === 'candado' ? (/PIN/.test(p.txt) ? 'Poner el PIN' : 'Cerrar el día') : p.i === 'calendario' ? (/cita/i.test(p.txt) ? 'Ver la cita' : 'Ver la cuenta') : 'Ver';
+    return { t, fn: p.go }; };
+  const FraseHoy = html`<${Frase} accion=${enLinea ? accionHoy(primero) : null}>${!enLinea ? html`<b class="a">Sin internet.</b> Sigue vendiendo: todo se guarda y se sube solo cuando vuelva.`
     : html`${tel ? saludoTxt + (nom ? ', ' + nom : '') + '. ' : ''}${r.n ? html`Llevas <b class="v num">${D.m(r.total)}</b> en ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}.` : 'Aún no hay ventas hoy.'}${primero ? (primero.txt.includes(':') ? html` <b>${primero.txt}</b>.` : html` Lo primero: <b>${bajar(primero.txt)}</b>.`) : r.n ? ' Todo está al día.' : ''}`}</${Frase}>`;
 
   const nVentas = tel ? 3 : 5;

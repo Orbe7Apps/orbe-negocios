@@ -11,7 +11,8 @@
   --accent-soft: rgba(104,87,245,.12); --in-soft: rgba(18,169,130,.12); --out-soft: rgba(239,73,108,.1); --amber-soft: rgba(230,154,32,.15); --blue-soft: rgba(57,134,216,.12);
   --accent-text: #5443e0; --in-text: #0b8566; --out-text: #d23559; --amber-text: #a86600; --blue-text: #2468b5;
   --c1: #8c7fff; --c2: #2fd3a0; --c3: #f2a93b; --c4: #5aa2ee; --c5: #ff7a90;
-  --shadow: 0 1px 2px rgba(25,23,47,.04), 0 8px 24px rgba(25,23,47,.06);
+  --shadow: 0 1px 2px rgba(25,23,47,.04), 0 10px 26px -12px rgba(60,45,160,.2);
+  --fondo: radial-gradient(1100px 520px at 85% -8%, rgba(123,104,255,.11), transparent 60%), radial-gradient(900px 520px at -10% 30%, rgba(22,227,163,.06), transparent 60%), radial-gradient(900px 600px at 100% 85%, rgba(255,161,20,.05), transparent 60%), var(--bg);
   --spring: cubic-bezier(0.32, 0.72, 0, 1); --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --nav-bg: rgba(255,255,255,.82); --velo: rgba(20,18,40,.38);
   color-scheme: light;
@@ -23,7 +24,7 @@
     --fill: rgba(244,243,255,.08); --fill2: rgba(244,243,255,.045);
     --accent-soft: rgba(140,127,255,.2); --in-soft: rgba(61,220,159,.15); --out-soft: rgba(255,107,139,.15); --amber-soft: rgba(240,174,64,.16); --blue-soft: rgba(90,162,238,.16);
     --accent-text: #c2baff; --in-text: #7ff0c3; --out-text: #ffb0bd; --amber-text: #f6c46e; --blue-text: #9fd0ff;
-    --shadow: 0 0 0 1px rgba(255,255,255,.06); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
+    --shadow: 0 0 0 1px rgba(255,255,255,.06), 0 12px 28px -14px rgba(0,0,0,.6); --fondo: radial-gradient(1100px 520px at 85% -8%, rgba(123,104,255,.12), transparent 60%), radial-gradient(900px 520px at -10% 30%, rgba(22,227,163,.05), transparent 60%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
     color-scheme: dark;
   }
 }
@@ -33,7 +34,7 @@
     --fill: rgba(244,243,255,.08); --fill2: rgba(244,243,255,.045);
     --accent-soft: rgba(140,127,255,.2); --in-soft: rgba(61,220,159,.15); --out-soft: rgba(255,107,139,.15); --amber-soft: rgba(240,174,64,.16); --blue-soft: rgba(90,162,238,.16);
     --accent-text: #c2baff; --in-text: #7ff0c3; --out-text: #ffb0bd; --amber-text: #f6c46e; --blue-text: #9fd0ff;
-    --shadow: 0 0 0 1px rgba(255,255,255,.06); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
+    --shadow: 0 0 0 1px rgba(255,255,255,.06), 0 12px 28px -14px rgba(0,0,0,.6); --fondo: radial-gradient(1100px 520px at 85% -8%, rgba(123,104,255,.12), transparent 60%), radial-gradient(900px 520px at -10% 30%, rgba(22,227,163,.05), transparent 60%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
   color-scheme: dark;
 }
 
@@ -1688,3 +1689,42 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 /* Letra Sora (elegida por el dueño, 1 dic): títulos un poco más juntos. */
 h1, h2, .titulo { letter-spacing: -.02em; }
 .chips-centro > .chips { justify-content: center; }
+
+/* Más vida (pedido del dueño, 1 dic): fondo con luz suave de los colores del logo y tarjetas que flotan. */
+html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; }
+.tel-raiz .app-fondo { background: var(--fondo, var(--bg)); }
+.tchip { box-shadow: var(--shadow); }
+
+/* Datos del negocio (propuesta aprobada 1 dic): grupos en tarjetas y filas que se tocan para escribir. */
+.dn-card { background: var(--surface); border-radius: 20px; padding: 2px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.dn-tit { font-size: 13px; font-weight: 600; color: var(--sub, var(--muted)); margin: 4px 4px -4px; }
+.dn-fila { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; cursor: text; min-width: 0; }
+.dn-nombre { flex-direction: row; align-items: center; gap: 14px; }
+.dn-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dn-k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.dn-fila:focus-within .dn-k { color: var(--accent-text); }
+.dn-card .dn-in { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; margin: 0; min-height: 26px; width: 100%; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--ink); outline: none; border-radius: 0; }
+.dn-card .dn-in.dn-grande { font-size: 18px; font-weight: 700; }
+.dn-card .dn-in::placeholder { color: var(--faint); font-weight: 500; }
+.dn-logo { position: relative; flex: none; }
+.dn-cam { position: absolute; right: -5px; bottom: -5px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); color: var(--accent-text); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(25,23,47,.18); }
+.dn-nota { font-size: 12px; color: var(--faint); }
+.dn-quitar { align-self: flex-start; font-size: 12.5px; color: var(--out-text, var(--out)) !important; padding: 0 !important; min-height: 0 !important; }
+.dn-boton { flex-direction: row; align-items: center; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; width: 100%; }
+.dn-v { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 600; }
+.dn-chev { color: var(--faint); flex: none; display: grid; }
+.dn-inter .opcion { padding-left: 0; padding-right: 0; background: none; box-shadow: none; }
+.dn-pais { cursor: default; }
+.dn-chev { margin-left: auto; }
+.dn-pais .elegido { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 28px; font-size: 15.5px; font-weight: 600; }
+.dn-pais .elegido .elegido-ic { display: none; }
+
+/* Botón de acción dentro de la frase (como la maqueta: “Ver la orden ›”). */
+.frase-viva > span { display: block; }
+.frase-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; min-height: 38px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; box-shadow: 0 6px 16px -8px rgba(104,87,245,.7); }
+.frase-btn:active { transform: scale(.97); }
+.pc .frase-viva { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pc .frase-viva .frase-btn { margin-top: 0; }
+/* El botón va centrado en la burbuja (pedido del dueño): se compensa el espacio del ícono de la izquierda. */
+.frase-btn { display: flex; width: fit-content; margin: 12px auto 0; position: relative; left: -22px; }
+.pc .frase-viva .frase-btn { margin: 0; left: 0; }

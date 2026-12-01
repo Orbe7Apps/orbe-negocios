@@ -39,7 +39,7 @@ export function Equipo() {
   // La frase: cuántos son, quién va vendiendo más hoy y si alguien no tiene PIN.
   const activos = S.perfiles.filter(p => !p.borrado && !p.inactivo), sinPin = activos.filter(p => !p.pin && p.rol !== 'dueno');
   const lider = S.perfiles.filter(p => r.porPersona[p.id]).sort((a, b) => r.porPersona[b.id] - r.porPersona[a.id])[0];
-  const FraseEquipo = html`<${Frase}>${activos.length <= 1 ? 'Por ahora trabajas sin equipo. Agrega a quien te ayuda y elige qué puede hacer.'
+  const FraseEquipo = html`<${Frase} accion=${sinPin.length && puede('equipo') ? { t: 'Ponerle el PIN', fn: () => abrir('perfil', { pid: sinPin[0].id }) } : activos.length <= 1 && puede('equipo') ? { t: 'Agregar a alguien', fn: () => abrir('perfil', {}) } : null}>${activos.length <= 1 ? 'Por ahora trabajas sin equipo. Agrega a quien te ayuda y elige qué puede hacer.'
     : html`Son <b>${activos.length} personas</b>.${lider && puede('ganancias') ? html` Hoy va vendiendo más <b>${lider.n.split(' ')[0]}</b>: <b class="v num">${D.m(r.porPersona[lider.id])}</b>.` : ''}${sinPin.length ? html` <b class="a">${sinPin.length === 1 ? sinPin[0].n.split(' ')[0] + ' no tiene PIN' : sinPin.length + ' no tienen PIN'}</b>: pónselo para saber quién hizo cada venta.` : ''}`}</${Frase}>`;
   const Personas = html`<section class="tarjeta entra" data-guia="personas" style="padding-bottom:6px">
     <div class="lista">${S.perfiles.map((p, i) => p.borrado ? null : (() => { const rr = rolDe(S, p), puedo = p.id === yo.id || puedeEditarRol(yo, p.rol); return html`

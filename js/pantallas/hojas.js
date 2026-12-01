@@ -990,28 +990,34 @@ function Negocio({ d, cerrar }) {
     c(() => avisar('Datos guardados'));
   };
   return html`<${Hoja} titulo=${n.escala === 'empresa' ? 'Datos de la empresa' : 'Datos del negocio'} onCerrar=${cerrar} contenido=${c => ({
+    // Como la propuesta aprobada (1 dic): tres grupos en tarjetas, una sola columna, cada fila se toca para escribir.
     cuerpo: html`
-      <div class="logo-grande fila" style="gap:14px">
-        <label class="toca" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${64} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
-        <span class="crece" style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">Logo del negocio</b><span class="sub" style="line-height:1.4">Sale en Hoy, recibos y PDF</span>
-          ${f.logo && html`<button type="button" class="enlace-tasa toca" style="align-self:flex-start;font-size:13px;color:var(--out-text, var(--out))" onClick=${() => pon({ logo: '' })}>Quitar</button>`}</span>
-        <label class="btn2 chico suave-acc toca" style="cursor:pointer;flex:none"><${Icono} n="camara" t=${15} />${f.logo ? 'Cambiar' : 'Subir'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
+      <div class="dn-card">
+        <div class="dn-fila dn-nombre">
+          <label class="toca dn-logo" style="cursor:pointer" aria-label="Elegir el logo"><span class=${'logo-envuelto' + (latido ? ' cambio' : '')}><${MarcaNegocio} n=${{ nombre: f.nombre || n.nombre, logo: f.logo }} t=${58} /></span><span class="dn-cam"><${Icono} n="camara" t=${13} g=${2.2} /></span><input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
+          <label class="crece dn-col"><span class="dn-k">Nombre</span><input class="dn-in dn-grande" type="text" value=${f.nombre} placeholder="Nombre del negocio" autocomplete="organization" onInput=${e => pon({ nombre: e.target.value })} />
+            ${f.logo ? html`<button type="button" class="enlace-tasa toca dn-quitar" onClick=${e => { e.preventDefault(); pon({ logo: '' }); }}>Quitar el logo</button>` : html`<span class="dn-nota">Toca el cuadro para poner tu logo</span>`}</label>
+        </div>
+        <button type="button" class="dn-fila dn-boton toca" onClick=${() => c(() => abrirH('rubro'))}><span class="crece dn-col"><span class="dn-k">A qué se dedica</span><span class="dn-v"><${Icono} n=${T.icono} t=${17} />${T.n}</span></span><span class="dn-chev"><${Icono} n="sig" t=${16} /></span></button>
       </div>
-      <label class="campo"><span>Nombre</span><input type="text" value=${f.nombre} autocomplete="organization" onInput=${e => pon({ nombre: e.target.value })} /></label>
-      <div class="pila" style="gap:12px">
-        <label class="campo"><span>Teléfono (opcional)</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-000-0000" autocomplete="tel" onInput=${e => pon({ tel: e.target.value })} /></label>
-        <label class="campo"><span>Correo del dueño (para avisos)</span><input type="email" inputmode="email" value=${f.correo} placeholder="tu@correo.com" autocomplete="email" onInput=${e => pon({ correo: e.target.value })} /></label>
-        <label class="campo"><span>Dirección (opcional)</span><input type="text" value=${f.dir} placeholder="Av. Bolívar 12" autocomplete="street-address" onInput=${e => pon({ dir: e.target.value })} /></label>
-      </div>
-      <span class="sub faint" style="margin-top:-6px;font-size:12px">Salen en tus recibos y órdenes.</span>
-      <div class="campo"><span>Tamaño</span><div class="segmento" style="width:100%">${[['negocio', 'Negocio'], ['empresa', 'Empresa']].map(o => html`<button type="button" style="flex:1" class=${f.escala === o[0] ? 'on' : ''} onClick=${() => { if (o[0] === 'negocio' && n.sucursales.length > 1) { avisar('Tienes ' + n.sucursales.length + ' locales: un negocio tiene uno solo'); return; } if (o[0] === 'empresa' && soloUnLocal(N.plan)) { avisar('Para ser empresa con varias sedes, cámbiate al plan Empresa en Más → Mi suscripción'); return; } pon({ escala: o[0] }); }}>${o[1]}</button>`)}</div></div>
-      <div class="pila" style="gap:12px">
-        <label class="campo"><span>Razón social${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input type="text" value=${f.razon} placeholder=${f.nombre + (P2.suf ? ' ' + P2.suf : '')} onInput=${e => pon({ razon: e.target.value })} /></label>
-        <label class="campo"><span>${P2.fiscal[0]}${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input type="text" value=${f.fiscal} placeholder=${P2.fiscal[1] || 'Número fiscal'} onInput=${e => pon({ fiscal: e.target.value })} /></label>
-      </div>
-      <div class="campo"><span>Rubro</span><button type="button" class="btn2 toca" style="justify-content:flex-start;gap:10px;min-height:50px;border-radius:16px" onClick=${() => c(() => abrirH('rubro'))}><${Icono} n=${T.icono} t=${17} /><span class="crece" style="text-align:left">${T.n}</span><span class="acento-txt">Cambiar</span></button></div>
       ${T2.inv !== T.inv && html`<span class="sub entra" style="line-height:1.45">${T2.inv ? 'Ahora vas a llevar inventario: ponle existencia a tus productos en Inventario.' : 'Ahora vendes servicios: se deja de contar el inventario.'}</span>`}
-      <div class="campo"><span>País y moneda</span><${CampoOpcion} valor=${f.pais} titulo="País y moneda" ic="mundo" opciones=${PAISES.filter(x => paisActivo(x.id) || x.id === n.pais).map(x => ({ v: x.id, n: x.n, sub: x.cur, pre: html`<${Bandera} id=${x.id} t=${26} />` }))} onCambio=${v => pon({ pais: v })} /></div>
+      <div class="dn-tit">Sale en tus recibos</div>
+      <div class="dn-card">
+        <label class="dn-fila"><span class="dn-k">Teléfono</span><input class="dn-in" type="tel" inputmode="tel" value=${f.tel} placeholder="Agregar" autocomplete="tel" onInput=${e => pon({ tel: e.target.value })} /></label>
+        <label class="dn-fila"><span class="dn-k">Dirección</span><input class="dn-in" type="text" value=${f.dir} placeholder="Agregar" autocomplete="street-address" onInput=${e => pon({ dir: e.target.value })} /></label>
+      </div>
+      <div class="dn-tit">Facturación</div>
+      <div class="dn-card">
+        <div class="dn-inter"><${Interruptor} on=${f.escala === 'empresa'} titulo="Es una empresa" sub="Con varios locales; pide razón social y ${P2.fiscal[0]}" onCambio=${on => { const o = on ? 'empresa' : 'negocio'; if (o === 'negocio' && n.sucursales.length > 1) { avisar('Tienes ' + n.sucursales.length + ' locales: un negocio tiene uno solo'); return; } if (o === 'empresa' && soloUnLocal(N.plan)) { avisar('Para ser empresa con varias sedes, cámbiate al plan Empresa en Más → Mi suscripción'); return; } pon({ escala: o }); }} /></div>
+        <label class="dn-fila"><span class="dn-k">Razón social${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input class="dn-in" type="text" value=${f.razon} placeholder=${(f.nombre || 'Agregar') + (f.nombre && P2.suf ? ' ' + P2.suf : '')} onInput=${e => pon({ razon: e.target.value })} /></label>
+        <label class="dn-fila"><span class="dn-k">${P2.fiscal[0]}${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input class="dn-in" type="text" value=${f.fiscal} placeholder=${P2.fiscal[1] || 'Agregar'} onInput=${e => pon({ fiscal: e.target.value })} /></label>
+      </div>
+      <div class="dn-tit">Para ti</div>
+      <div class="dn-card">
+        <label class="dn-fila"><span class="dn-k">Correo para avisos</span><input class="dn-in" type="email" inputmode="email" value=${f.correo} placeholder="Agregar" autocomplete="email" onInput=${e => pon({ correo: e.target.value })} /></label>
+        <div class="dn-fila dn-pais"><span class="dn-k">País y moneda</span><${CampoOpcion} valor=${f.pais} titulo="País y moneda" ic="mundo" opciones=${PAISES.filter(x => paisActivo(x.id) || x.id === n.pais).map(x => ({ v: x.id, n: x.n, sub: x.cur, pre: html`<${Bandera} id=${x.id} t=${26} />` }))} onCambio=${v => pon({ pais: v })} /><span class="dn-nota">${P2.cur}</span></div>
+      </div>
+      <span class="sub" style="margin:-4px 6px 0;font-size:12.5px">El correo no sale en los recibos: solo te llegan avisos.</span>
       ${otroPais && html`<div class="tarjeta fila entra" style="background:var(--amber-soft);box-shadow:none;gap:10px;align-items:flex-start"><${Icono} n="alerta" t=${18} c="var(--amber)" /><span class="sub" style="color:var(--ink);line-height:1.45"><b>Ojo:</b> los precios y montos guardados no se convierten. Si cambias de ${P.cur} a ${P2.cur}, el número se queda igual. Las formas de pago pasan a las de ${P2.n}.</span></div>`}`,
     pie: html`<button type="button" class="btn toca" onClick=${() => guardar(c)}>Guardar</button>`
   })} />`;

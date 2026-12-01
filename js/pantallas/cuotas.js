@@ -105,7 +105,7 @@ export function Cuotas() {
   const lista = q.trim() ? buscar(base, q, p => [nombre(p), numeroPlan(p), queEs(p)], true) : base;
   return html`<div class="pila" style="gap:14px">
     ${tel && html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Cuotas</h1><${BotonAyuda} /></div>`}
-    ${planes.length > 0 && html`<${Frase}>${!planes.length ? ''
+    ${planes.length > 0 && html`<${Frase} accion=${atrasados.length ? { t: atrasados.length === 1 ? 'Ver el plan' : 'Ver el más atrasado', fn: () => abrir('plan', { pid: atrasados[0].id }) } : null}>${!planes.length ? ''
       : atrasados.length ? html`<b class="r">${atrasados.length === 1 ? '1 cliente atrasado' : atrasados.length + ' clientes atrasados'}</b> por <b class="num">${D.m(atrasado)}</b>.${semana.length ? html` Esta semana te toca cobrar a <b>${semana.length}</b>.` : ''}`
       : abiertos.length ? html`Te falta cobrar <b class="num">${D.m(porCobrar)}</b> en ${abiertos.length} ${abiertos.length === 1 ? 'plan' : 'planes'}. Nadie está atrasado.${semana.length ? html` Esta semana: <b>${semana.length}</b>.` : ''}`
       : 'Todos los planes están pagados.'}</${Frase}>`}

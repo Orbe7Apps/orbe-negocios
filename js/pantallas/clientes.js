@@ -59,7 +59,7 @@ export function Clientes() {
   const masViejo = deben.filter(c => c.desde).sort((a, b) => a.desde - b.desde)[0];
   const diasDe = c => Math.max(1, Math.floor((Date.now() - c.desde) / 86400000));
   const mesCompran = todos.filter(c => c.ultima > Date.now() - 30 * 86400000).length;
-  const FraseClientes = html`<${Frase}>${fiado && deben.length
+  const FraseClientes = html`<${Frase} accion=${fiado && deben.length ? { t: masViejo && viejo(masViejo) ? 'Ver a ' + masViejo.n.split(' ')[0] : 'Recordarles', fn: () => masViejo && viejo(masViejo) ? abrir('cliente', { cid: masViejo.id }) : abrir('recordatorios') } : null}>${fiado && deben.length
     ? html`${deben.length === 1 ? '1 cliente te debe' : deben.length + ' clientes te deben'} <b class="a num">${D.m(tot)}</b>.${masViejo && viejo(masViejo) ? html` <b>${masViejo.n.split(' ')[0]}</b> ya lleva <b class="r">${diasDe(masViejo)} días</b>.` : ' Nadie lleva más de 15 días.'}`
     : html`Tienes <b>${todos.length} ${todos.length === 1 ? 'cliente' : 'clientes'}</b>${mesCompran ? html`; ${mesCompran} ${mesCompran === 1 ? 'compró' : 'compraron'} este mes` : ''}.${fiado ? ' Nadie te debe.' : ''}`}</${Frase}>`;
   const Ninguno = html`<${Vacio} i="personas" e="clientes" t="Todavía no tienes clientes" s=${'Anótalos aquí o al cobrar, con su teléfono para mandarles el recibo' + (fiado ? ', recordarles lo que deben' : '') + ' y avisarles por WhatsApp.'}>${pc && html`<button type="button" class="btn2 lleno toca" data-guia="nuevo-cliente" onClick=${() => abrir('nuevoCliente')}>+ Cliente</button>`}</${Vacio}>`;
