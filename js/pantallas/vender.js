@@ -3,7 +3,7 @@ import { html, useState, useEffect, useRef } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { BotonAyuda } from '../ayuda.js';
 import { Frase } from '../guias.js';
-import { Icono, avisar, TONOS, hora, FotoProd, CabezaPegada, volarAlCarro } from '../ui.js';
+import { Icono, avisar, TONOS, hora, FotoProd, DibujoProd, CabezaPegada, volarAlCarro } from '../ui.js';
 import { CatalogoVacio } from './empezar.js';
 import { estadoNube, estadoPlan } from '../nube.js';
 import { resumen, inicioDia, listaProductos, sigNumero, porCodigo, promosVigentes, promoAplica, guardarProducto, marcarCotizacion, numeroCot, apartadas } from '../datos.js';
@@ -158,7 +158,7 @@ export function Vender() {
   // Sin productos todavía: la guía para agregarlos (o cobrar un cargo suelto con “+ Servicio o cargo”).
   // Celular (rediseño): tarjeta con un cuadro arriba (la foto o las iniciales en el color suave de su grupo), nombre y precio.
   const cuadro = p => { const g = grupoDe(S, p); return p.foto ? html`<span class="prod-img foto"><img src=${p.foto} alt="" draggable="false" loading="lazy" /></span>`
-    : html`<span class="prod-img" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : null}><b>${p.ab}</b></span>`; };
+    : html`<span class="prod-img" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : null}>${DibujoProd(p, 34, true, g)}</span>`; };
   const detalle = p => [p.dur ? (p.dur >= 60 ? p.dur / 60 + ' h' : p.dur + ' min') : '', p.vars && p.vars.length ? p.vars.length + ' opciones' : '', fraccion(p) && !porPeso(p) ? 'por ' + p.u : ''].filter(Boolean).join(' · ');
   const Grilla = !prods.length ? html`<${CatalogoVacio} donde="vender" />` : html`<div class=${'productos' + (tel ? ' dos' : '')}>${visibles.map((p, i) => { const c = enCarrito(p), ag = T.inv && p.q === 0, det = detalle(p); return html`
     <button type="button" key=${p.id} data-pid=${p.id} data-directo=${!esArmable(p) && !(Array.isArray(p.vars) && p.vars.length) && !porPeso(p) ? '1' : undefined} class=${'prod tarj toca entra' + (c ? ' on' : '') + (ag ? ' agotado' : '')} style=${{ '--i': i, color: 'var(--ink)' }} onClick=${e => { const ok = sumar(p); if (ok && tel) volarAlCarro(e.currentTarget); }} aria-label=${'Agregar ' + p.n + (ag ? ' (agotado)' : '')}>

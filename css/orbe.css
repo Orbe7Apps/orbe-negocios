@@ -1750,3 +1750,32 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 /* El botón va centrado en la burbuja (pedido del dueño): se compensa el espacio del ícono de la izquierda. */
 .frase-btn { display: flex; width: fit-content; margin: 12px auto 0; position: relative; left: -22px; }
 .pc .frase-viva .frase-btn { margin: 0; left: 0; }
+
+/* Cuotas: Anotar abono y Recordar en cada tarjeta (como la maqueta) */
+.plan-accs { gap: 8px; margin-top: 8px; }
+
+/* Caja abierta en tarjeta verde y efectivo por moneda en cuadros (como la maqueta) */
+.caja-abierta { gap: 4px; box-shadow: none; background: var(--in-soft); }
+.caja-monedas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.caja-monedas .tarjeta { box-shadow: none; border: 1px solid var(--line); gap: 2px; }
+/* Agenda en computadora: cuadrícula por horas (como la maqueta) */
+.agenda-pc { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.cuadricula-ag { padding: 14px 14px 18px; }
+.cg-cab { display: grid; gap: 8px; padding-bottom: 10px; font-size: 14px; }
+.cg-scroll { max-height: calc(100vh - 300px); min-height: 360px; overflow-y: auto; padding-top: 8px; scrollbar-width: thin; }
+.cg-cuerpo { display: grid; gap: 8px; position: relative; }
+.cg-horas { position: relative; }
+.cg-horas span { position: absolute; left: 0; transform: translateY(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.cg-horas span:first-child { transform: none; }
+.cg-col { position: relative; border-radius: 14px; background: var(--fill2); cursor: copy; }
+.cg-raya { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); pointer-events: none; }
+.cg-raya:first-child { display: none; }
+.cg-cita { position: absolute; left: 4px; right: 4px; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; padding: 6px 9px; overflow: hidden; border: 0; border-left: 3px solid var(--c); border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cg-cita b { font-size: 13px; }
+.cg-cita span { font-size: 11.5px; color: var(--muted); }
+.cg-cita.chica { flex-direction: row; align-items: center; gap: 6px; padding: 0 9px; }
+.cg-cita.chica span { flex: none; }
+.cg-cita.llego { background: color-mix(in srgb, var(--amber) 18%, var(--surface)); border-left-color: var(--amber); }
+.cg-cita.cerrada { opacity: .55; }
+.cg-ahora { position: absolute; left: 56px; right: 0; height: 2px; background: var(--out); pointer-events: none; z-index: 2; }
+.cg-ahora span { position: absolute; left: -54px; top: -9px; padding: 1px 4px; border-radius: 6px; background: var(--surface); font-size: 10.5px; font-weight: 700; color: var(--out); }

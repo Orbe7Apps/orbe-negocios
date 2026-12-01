@@ -91,7 +91,7 @@ export function planDesdeCobro({ d, partes, cli, suc, op, total, D, igtf }) {
 
 // ---------- sección: todos los planes ----------
 export function Cuotas() {
-  const { S, D, abrir, tel } = useApp();
+  const { S, D, P, abrir, tel } = useApp();
   const [filtro, setFiltro] = useState('abiertos'), [q, setQ] = useState('');
   const ahora = Date.now(), planes = (S.planes || []).slice().reverse();
   const cuentas = new Map(planes.map(p => [p.id, cuentaPlan(p, ahora)])), cu = p => cuentas.get(p.id);
@@ -104,7 +104,7 @@ export function Cuotas() {
   const nombre = p => (S.clientes.find(c => c.id === p.cli) || {}).n || 'Cliente';
   const lista = q.trim() ? buscar(base, q, p => [nombre(p), numeroPlan(p), queEs(p)], true) : base;
   return html`<div class="pila" style="gap:14px">
-    ${tel && html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Cuotas</h1><${BotonAyuda} /></div>`}
+    ${tel && html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Cuotas y apartados</h1><${BotonAyuda} /></div>`}
     ${planes.length > 0 && html`<${Frase} accion=${atrasados.length ? { t: atrasados.length === 1 ? 'Ver el plan' : 'Ver el más atrasado', fn: () => abrir('plan', { pid: atrasados[0].id }) } : null}>${!planes.length ? ''
       : atrasados.length ? html`<b class="r">${atrasados.length === 1 ? '1 cliente atrasado' : atrasados.length + ' clientes atrasados'}</b> por <b class="num">${D.m(atrasado)}</b>.${semana.length ? html` Esta semana te toca cobrar a <b>${semana.length}</b>.` : ''}`
       : abiertos.length ? html`Te falta cobrar <b class="num">${D.m(porCobrar)}</b> en ${abiertos.length} ${abiertos.length === 1 ? 'plan' : 'planes'}. Nadie está atrasado.${semana.length ? html` Esta semana: <b>${semana.length}</b>.` : ''}`
@@ -116,12 +116,15 @@ export function Cuotas() {
     ${planes.length > 3 && html`<label class="buscador"><${Icono} n="buscar" t=${18} /><input type="search" value=${q} placeholder="Buscar cliente o producto" onInput=${e => setQ(e.target.value)} /></label>`}
     <div data-guia="filtros" class=${'chips' + (tel ? ' desliza' : '')}>${FIL.filter(f => f[0] === 'abiertos' || f[0] === filtro || f[2].length).map(f => html`<button type="button" key=${f[0]} class=${'chip chico toca' + (filtro === f[0] ? ' on' : '')} onClick=${() => setFiltro(f[0])}>${f[1]}${f[2].length ? ' ' + f[2].length : ''}</button>`)}</div>`}
     ${lista.length ? html`<div class="pila" style="gap:10px">${lista.map((p, i) => { const c = cu(p), e = estadoTxt(p, c), pct = Math.min(100, Math.round(c.pagado / (p.total || 1) * 100)), rojo = e[1] === 't-ros';
-      return html`<button type="button" key=${p.id} data-guia="plan" class="tarjeta pila toca entra" style=${{ '--i': Math.min(i, 8), gap: '4px', textAlign: 'left', color: 'var(--ink)', border: 0, font: 'inherit' }} onClick=${() => abrir('plan', { pid: p.id })}>
+      const cli = S.clientes.find(x => x.id === p.cli) || {};
+      const recordar = ev => { ev.stopPropagation(); if (!cli.tel) { avisar('Este cliente no tiene teléfono'); return; } window.open(enlaceWA(cli.tel, mensajePlan(p, c, { S, D, P }), P.id), '_blank', 'noopener'); recordadoPlan(p.id); };
+      return html`<div role="button" tabindex="0" key=${p.id} data-guia="plan" class="tarjeta pila toca entra" style=${{ '--i': Math.min(i, 8), gap: '4px', textAlign: 'left', color: 'var(--ink)', cursor: 'pointer' }} onClick=${() => abrir('plan', { pid: p.id })} onKeyDown=${ev => { if (ev.key === 'Enter') abrir('plan', { pid: p.id }); }}>
         <span class="fila" style="justify-content:space-between;gap:8px"><b class="corta">${nombre(p)}</b><span class=${'pildora ' + e[1]}>${e[0]}</span></span>
         <span class="sub corta">${numeroPlan(p)} · ${queEs(p)}</span>
         <span style="height:6px;border-radius:6px;background:var(--fill);overflow:hidden;margin-top:4px"><i style=${{ display: 'block', height: '100%', width: pct + '%', borderRadius: '6px', background: rojo ? 'var(--out)' : p.tipo === 'apartado' ? 'var(--accent)' : 'var(--in)' }}></i></span>
         <span class="fila sub faint num" style="justify-content:space-between;font-size:12px"><span>${D.m(c.pagado)} de ${D.m(p.total)}</span><span>${p.estado !== 'abierto' ? fCorta(p.t) : p.tipo === 'apartado' ? 'Falta ' + D.m(c.falta) : c.atrasado > 0.004 ? 'Debe ' + D.m(c.atrasado) : c.proxima ? 'Próxima: ' + fCorta(c.proxima.f) + ' · ' + D.m(c.proxima.queda) : ''}</span></span>
-      </button>`; })}</div>`
+        ${p.estado === 'abierto' && html`<span class="fila plan-accs"><button type="button" class="btn2 chico acento toca" onClick=${ev => { ev.stopPropagation(); abrir('abonoPlan', { pid: p.id }); }}>Anotar abono</button><button type="button" class="btn2 chico verde toca" onClick=${recordar}><${Icono} n="movil" t=${14} />Recordar</button></span>`}
+      </div>`; })}</div>`
     : html`<div class="tarjeta pila" style="align-items:center;text-align:center;gap:8px;padding:26px 18px">
         ${planes.length ? html`<span class="ic t-vio" style="width:48px;height:48px;border-radius:16px"><${Icono} n="calendario" t=${22} /></span>` : html`<${Escena} e="cuotas" />`}
         <b>${planes.length ? 'Nada por aquí' : 'Todavía no hay cuotas ni apartados'}</b>

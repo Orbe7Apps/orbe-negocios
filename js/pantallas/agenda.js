@@ -1,6 +1,6 @@
 // Agenda de citas (barbería, salón, consultorio…): citas por día y por profesional,
 // recordatorio por WhatsApp y cobro al terminar con los servicios ya puestos.
-import { html, useState } from '../lib/preact-htm.js';
+import { html, useState, useEffect, useRef } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
@@ -11,6 +11,7 @@ import { totales } from './vender.js';
 import { enlaceWA } from '../ordenpdf.js';
 import { horasDelDia, fueraDeHorario } from '../horario.js';
 import { normal } from '../buscar.js';
+import { irATema } from './mas.js';
 
 const COLORES = ['#7b6cff', '#12a37a', '#e8961a', '#3d9be9', '#e8436a', '#a35bf0'];
 const TONO_ESTADO = { pendiente: 't-azu', llego: 't-amb', atendida: 't-ver', cancelada: 't-ros', falto: 't-ros' };
@@ -60,8 +61,41 @@ function ListaDia({ lista, conPro, hoy }) {
   return html`<div class="pila lista-dia">${out}</div>`;
 }
 
+// Recordar una cita por WhatsApp (el mismo mensaje que en la hoja de la cita).
+const recordarCita = (S, P, c) => {
+  if (!c.tel) { avisar('Esta cita no tiene teléfono'); return; }
+  const txt = 'Hola ' + (c.nom || '').split(' ')[0] + ', te recordamos tu cita en ' + S.negocio.nombre + ' el ' + fechaLarga(c.t) + ' a las ' + hora(c.t) + ' (' + serviciosDe(c).map(s => s.n).join(' + ') + '). Si no puedes venir, avísanos. ¡Te esperamos!';
+  window.open(enlaceWA(c.tel, txt, P.id), '_blank', 'noopener');
+};
+
+// Computadora (como la maqueta): cuadrícula por horas con una columna por profesional.
+const ALTO_H = 64;
+function Cuadricula({ dia, cols, lista, hoy }) {
+  const { S, D, abrir } = useApp();
+  const hs = lista.map(c => new Date(c.t).getHours()), fs = lista.map(c => { const x = new Date(c.t + c.dur * 60000); return x.getHours() + (x.getMinutes() ? 1 : 0); });
+  const desde = Math.min(8, ...hs), hasta = Math.max(18, ...fs), horas = Array.from({ length: hasta - desde }, (_, i) => desde + i);
+  const y = t => (t - dia) / 3600000 * ALTO_H - desde * ALTO_H, ahora = Date.now();
+  const nueva = pro => abrir('nuevaCita', { dia, pro });
+  const etiqueta = h => h === 12 ? '12 pm' : h > 12 ? (h - 12) + ' pm' : h + ' am';
+  // Se abre mostrando la hora de ahora (hoy) o la primera cita del día.
+  const caja = useRef(null);
+  useEffect(() => { const el = caja.current; if (!el) return; const pend = lista.filter(citaActiva), ref = hoy ? Math.max(ahora - 3600000, (pend[0] || lista[0] || { t: ahora }).t - 1800000) : (lista[0] || { t: dia + 9 * 3600000 }).t - 1800000; el.scrollTop = Math.max(0, y(ref)); }, [dia]);
+  return html`<section class="tarjeta entra cuadricula-ag" style="--i:2">
+    <div class="cg-cab" style=${{ gridTemplateColumns: '56px repeat(' + cols.length + ', minmax(0, 1fr))' }}><span></span>${cols.map(p => html`<span class="fila" key=${p.id} style="gap:8px"><span class="logo redondo" style=${{ width: '26px', height: '26px', fontSize: '10px', background: colorPro(S, p.id), color: '#fff' }}>${iniciales(p.n)}</span><b class="corta">${p.n.split(' ')[0]}</b></span>`)}</div>
+    <div class="cg-scroll" ref=${caja}><div class="cg-cuerpo" style=${{ gridTemplateColumns: '56px repeat(' + cols.length + ', minmax(0, 1fr))', height: horas.length * ALTO_H + 'px' }}>
+      <div class="cg-horas">${horas.map(h => html`<span key=${h} style=${{ top: (h - desde) * ALTO_H + 'px' }}>${etiqueta(h)}</span>`)}</div>
+      ${cols.map(p => html`<div class="cg-col" key=${p.id} onClick=${e => { if (e.target === e.currentTarget) nueva(p.id); }}>
+        ${horas.map(h => html`<i key=${h} class="cg-raya" style=${{ top: (h - desde) * ALTO_H + 'px' }}></i>`)}
+        ${lista.filter(c => !p.id || c.pro === p.id).map(c => { const ss = serviciosDe(c), alto = Math.max(24, c.dur / 60 * ALTO_H - 4), chica = alto < 42; return html`<button type="button" key=${c.id} class=${'cg-cita toca' + (chica ? ' chica' : '') + (citaActiva(c) ? '' : ' cerrada') + (c.estado === 'llego' ? ' llego' : '')} style=${{ top: y(c.t) + 2 + 'px', height: alto + 'px', '--c': colorPro(S, c.pro) }} title=${hora(c.t) + ' · ' + (c.nom || 'Cliente') + ' · ' + ss.map(x => x.n).join(' + ')} onClick=${() => abrir('cita', { cid: c.id })}>
+          <b class="corta">${c.nom || 'Cliente'}</b><span class="corta">${hora(c.t)}${chica ? '' : ' · ' + ss.map(x => x.n).join(' + ')}</span></button>`; })}
+      </div>`)}
+      ${hoy && ahora > dia + desde * 3600000 && ahora < dia + hasta * 3600000 && html`<div class="cg-ahora" style=${{ top: y(ahora) + 'px' }}><span>${hora(ahora)}</span></div>`}
+    </div></div>
+  </section>`;
+}
+
 export function Agenda() {
-  const { S, D, tel, abrir } = useApp();
+  const { S, D, P, tel, abrir, ir } = useApp();
   const [dia, setDia] = useState(inicioDia(Date.now()));
   const [pro, setPro] = useState('');
   const pros = profesionales(S), dias = Array.from({ length: 14 }, (_, i) => diaMas(i));
@@ -90,28 +124,49 @@ export function Agenda() {
   const nDia = esHoy ? 'hoy' : nombreDia(dia) === 'Mañana' ? 'mañana' : 'el ' + fechaLarga(dia).split(',')[0];
   const FraseAgenda = !activas.length ? null : html`<${Frase} accion=${proxima ? { t: 'Ver la cita', fn: () => abrir('cita', { cid: proxima.id }) } : null}>${!activas.length ? ''
     : html`Tienes <b>${activas.length} ${activas.length === 1 ? 'cita' : 'citas'}</b> ${nDia}${estimado > 0 ? html`, unos <b class="v num">${D.m(estimado)}</b> si vienen todos` : ''}.${proxima ? html` ${proxima.t <= ahora ? 'Ahora' : 'La próxima'}: <b>${(proxima.nom || 'Cliente').split(' ')[0]}</b>${proxima.t <= ahora ? '' : ' a las ' + hora(proxima.t)}.` : esHoy ? ' Ya no quedan por atender.' : ''}`}</${Frase}>`;
+  // Como la maqueta: citas del día y reservas que llegaron por el link.
+  const porLlegar = activas.filter(c => c.estado === 'pendiente' && c.t + c.dur * 60000 > ahora);
+  const web = S.citas.filter(c => c.web && citaActiva(c) && c.t >= inicioDia(ahora));
+  const linkOn = !!(S.negocio.reservas && S.negocio.reservas.activa);
+  const verLink = () => { irATema('reservas'); ir('mas'); };
+  const Cifras = html`<div class="rejilla-2 entra" style="gap:10px">
+    <div class="tarjeta cifra"><span class="sub">Citas ${esHoy ? 'hoy' : nDia}</span><span class="num" style="font-size:22px">${activas.length}</span><span class="sub faint">${porLlegar.length ? porLlegar.length + ' por confirmar' : activas.length ? 'todas confirmadas' : 'día libre'}</span></div>
+    <button type="button" class="tarjeta cifra toca" style="border:0;text-align:left;font:inherit;color:var(--ink)" onClick=${verLink}><span class="sub">Reservas por internet</span><span class="num" style="font-size:22px;color:var(--accent-text)">${web.length}</span><span class="sub faint">${linkOn ? (web.length === 1 ? 'llegó por tu link' : 'llegaron por tu link') : 'activa tu link'}</span></button>
+  </div>`;
+  const PorConfirmar = html`<section class="tarjeta entra" style="--i:3">
+    <div class="tarjeta-tit">Por confirmar<span class="pildora">${porLlegar.length}</span></div>
+    ${porLlegar.length ? html`<div class="pila" style="gap:12px">${porLlegar.slice(0, 5).map(c => html`<div class="pila" key=${c.id} style="gap:6px">
+        <button type="button" class="fila toca" style="gap:10px;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left" onClick=${() => abrir('cita', { cid: c.id })}><span class="ic t-gris-suave" style="width:34px;height:34px;border-radius:11px"><${Icono} n="reloj" t=${16} /></span><span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta">${c.nom || 'Cliente'}</b><span class="sub corta">${hora(c.t)} · ${serviciosDe(c).map(x => x.n).join(' + ')}</span></span></button>
+        ${c.tel && html`<button type="button" class="btn2 chico verde toca" style="align-self:flex-start" onClick=${() => recordarCita(S, P, c)}><${Icono} n="movil" t=${14} />Recordar</button>`}
+      </div>`)}</div>` : html`<p class="vacio" style="padding:8px 0">Nadie por confirmar ${esHoy ? 'hoy' : 'este día'}.</p>`}
+  </section>`;
+  const Reservas = html`<section class="tarjeta entra" style="--i:4">
+    <div class="tarjeta-tit">Reservas por internet${web.length > 0 && html`<span class="pildora t-vio">${web.length} ${web.length === 1 ? 'nueva' : 'nuevas'}</span>`}</div>
+    <p class="sub" style="margin:0 0 12px;line-height:1.45">Tus clientes eligen servicio, día y hora desde tu link. Llegan solas a la agenda.</p>
+    <button type="button" class="btn2 suave-acc toca" style="width:100%;min-height:46px" onClick=${verLink}><${Icono} n="online" t=${16} />${linkOn ? 'Ver mi link' : 'Activar mi link'}</button>
+  </section>`;
   if (tel) return html`
     <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Agenda</h1><button type="button" data-guia="nueva-cita" class="btn-cab toca" aria-label="Nueva cita" onClick=${() => nueva({ pro })}><${Icono} n="mas1" t=${16} g=${2.4} />Cita</button><${BotonAyuda} /></div>
     ${FraseAgenda}
     ${Dias}
+    ${Cifras}
     ${pros.length > 1 && html`<div class="chips desliza" data-guia="pros">${[{ id: '', n: 'Todos' }].concat(pros).map(p => html`<button type="button" key=${p.id} class=${'chip chico toca' + (pro === p.id ? ' on' : '')} onClick=${() => setPro(p.id)}>${p.id && html`<i class="punto-grupo" style=${{ background: colorPro(S, p.id) }}></i>`}${p.id ? p.n.split(' ')[0] : 'Todos'}</button>`)}</div>`}
     ${Resumen}
     ${vistas.length ? html`<${ListaDia} lista=${vistas} conPro=${!pro} hoy=${dia === inicioDia(Date.now())} />` : Vacio}`;
 
-  // Computadora: una columna por profesional.
-  const cols = pros.length ? pros : [{ id: '', n: 'Citas' }];
+  // Computadora (como la maqueta): cuadrícula por horas a la izquierda; por confirmar y reservas a la derecha.
+  const cols = pro ? pros.filter(p => p.id === pro) : pros.length ? pros.slice(0, 5) : [{ id: '', n: 'Citas' }];
   if (!S.citas.length) return html`<div class="pila" style="gap:14px;max-width:560px;margin:24px auto 0">${Vacio}</div>`;
   return html`<div class="pila" style="gap:14px">
     ${FraseAgenda}
-    <div class="fila" style="gap:12px">${Dias}<span style="flex:1"></span><button type="button" class="btn2 chico acento toca" data-guia="nueva-cita" onClick=${() => nueva()}>+ Cita</button></div>
+    <div class="fila" style="gap:12px"><div style="min-width:0;flex:1">${Dias}</div>
+      ${pros.length > 1 && html`<div class="chips" data-guia="pros" style="flex-wrap:nowrap">${[{ id: '', n: 'Todos' }].concat(pros).map(p => html`<button type="button" key=${p.id} class=${'chip chico toca' + (pro === p.id ? ' on' : '')} onClick=${() => setPro(p.id)}>${p.id ? p.n.split(' ')[0] : 'Todos'}</button>`)}</div>`}
+      <button type="button" class="btn2 chico acento toca" style="flex:none;white-space:nowrap" data-guia="nueva-cita" onClick=${() => nueva({ pro })}>+ Cita</button></div>
     ${Resumen}
-    <div class="agenda-cols" style=${{ gridTemplateColumns: 'repeat(' + Math.min(cols.length, 4) + ', minmax(0, 1fr))' }}>${cols.map((p, k) => { const lista = delDia.filter(c => !p.id || c.pro === p.id); return html`
-      <section class="tarjeta entra" key=${p.id} style=${{ '--i': k, padding: '14px' }}>
-        <div class="fila" style="gap:10px;margin-bottom:10px"><span class="logo redondo" style=${{ width: '34px', height: '34px', fontSize: '12px', background: colorPro(S, p.id), color: '#fff' }}>${iniciales(p.n)}</span>
-          <span class="crece" style="display:flex;flex-direction:column"><b style="font-size:14px">${p.n}</b><span class="sub">${lista.filter(citaActiva).length} por atender</span></span>
-          <button type="button" class="icono-btn chico toca" aria-label=${'Nueva cita con ' + p.n} onClick=${() => nueva({ pro: p.id })}><${Icono} n="mas1" t=${15} g=${2.6} /></button></div>
-        ${lista.length ? html`<${ListaDia} lista=${lista} conPro=${false} hoy=${dia === inicioDia(Date.now())} />` : html`<p class="vacio" style="padding:18px 0">Día libre</p>`}
-      </section>`; })}</div>
+    <div class="agenda-pc">
+      <${Cuadricula} dia=${dia} cols=${cols} lista=${delDia} hoy=${esHoy} />
+      <div class="pila" style="gap:14px">${PorConfirmar}${Reservas}</div>
+    </div>
   </div>`;
 }
 
