@@ -1687,3 +1687,4 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 
 /* Letra Sora (elegida por el dueño, 1 dic): títulos un poco más juntos. */
 h1, h2, .titulo { letter-spacing: -.02em; }
+.chips-centro > .chips { justify-content: center; }
