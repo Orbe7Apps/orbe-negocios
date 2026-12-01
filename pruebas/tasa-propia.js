@@ -50,7 +50,7 @@ const PC = process.env.PC === '1';
   // La tasa va como la primera forma de pago: “Tus precios” con Bs 500,00.
   const primera = await p.locator('.hoja [data-guia="formas"] .chips .chip').first().innerText().catch(() => '');
   if (!/Tus precios/.test(primera) || !/Bs 500,00/.test(primera)) mal('Cobrar no trae “Tus precios · Bs 500,00” como primera opción (' + primera.replace(/\n/g, ' ') + ')');
-  if (!/BCV del día/.test(txtC)) mal('Cobrar no deja la BCV del día como dato');
+  if (/BCV/.test(txtC)) mal('Cobrar muestra la BCV con tasa propia (no debe: el dueño la quitó el 1 dic)');
   if (t0 && bcv && txtC.includes(bsDe(t0, bcv))) mal('Cobrar muestra el total a BCV');
   if (/undefined|NaN/.test(txtC)) mal('texto raro al cobrar');
   await p.keyboard.press('Escape'); await p.waitForTimeout(600);

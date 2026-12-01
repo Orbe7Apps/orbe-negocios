@@ -73,7 +73,7 @@ export function VentasDia({ d, cerrar }) {
       <button type="button" class="icono-btn chico toca" aria-label="Día siguiente" disabled=${esHoy} onClick=${() => { setOtro(false); if (!esHoy) ir(dia + DIA); }}><${Icono} n="sig" t=${16} g=${2.4} /></button>
     </div>
     ${elegir && html`<div class="pila entra" style="gap:10px">
-      <${Chips} opciones=${[{ v: 'hoy', n: 'Hoy' }, { v: 'ayer', n: 'Ayer' }, { v: 'otro', n: 'Otro día' }]} valor=${cualChip} onCambio=${v => { setOtro(v === 'otro'); if (v === 'hoy') ir(hoy0); if (v === 'ayer') ir(ayer); }} />
+      <div class="chips-centro"><${Chips} opciones=${[{ v: 'hoy', n: 'Hoy' }, { v: 'ayer', n: 'Ayer' }, { v: 'otro', n: 'Otro día' }]} valor=${cualChip} onCambio=${v => { setOtro(v === 'otro'); if (v === 'hoy') ir(hoy0); if (v === 'ayer') ir(ayer); }} /></div>
       ${otro ? html`<div class="entra"><${CampoFecha} etiqueta="Fecha" titulo="¿Qué día quieres ver?" valor=${dia} hasta=${hoy0} vacio="Elegir el día" onCambio=${x => { if (x) { ir(x); setElegir(false); } }} /></div>`
         : html`<div class="dias-ant">${tira.slice(0, 7).map(x => html`<span key=${'s' + x} class="dias-ant-s">${'DLMMJVS'[new Date(x).getDay()]}</span>`)}
           ${tira.map(x => html`<button type="button" key=${x} class=${'dias-ant-d toca' + (dia === x ? ' on' : '') + (x === hoy0 ? ' hoy-dia' : '')} aria-label=${(x === hoy0 ? 'Hoy, ' : '') + largo(x)} onClick=${() => { setOtro(false); ir(x); setElegir(false); }}>${x === hoy0 ? 'hoy' : new Date(x).getDate()}${conAlgo[diaClave(x)] ? html`<i></i>` : null}</button>`)}</div>

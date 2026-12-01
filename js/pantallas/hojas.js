@@ -170,7 +170,7 @@ function Cobrar({ d, cerrar }) {
         <div class="fila" style="align-items:flex-start"><span class="sub crece" style="padding-top:8px">Total de la venta</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:30px;letter-spacing:-0.02em"><${Monto} v=${total} f=${D.m} /></b>${D.dual && html`<span class="sub faint num">${D.st(total)}</span>`}</span></div>
       </div>`}
       ${!modoPlan && html`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
-        ${D.dual && (D.seg || S.negocio.euro) && html`<span class="sub faint num">${[D.seg ? (P.id === 'VE' ? 'BCV del día ' : 'Oficial ') + fmt2(D.tasa) : '', S.negocio.euro ? '€ ' + (P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.tasaEur) : ''].filter(Boolean).join(' · ')}</span>`}</div>`}
+</div>`}
       ${(!modoPlan || fp.varias) && html`      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
         montoDe: v => v === fiadoN ? 'Queda debiendo' : v === 'Saldo a favor' ? 'Tiene ' + D.m(saldoCli) : v === CUOTAS_M ? 'Paga por partes' : v === APARTADO_M ? 'Lo deja apartado' : '',
         // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
@@ -998,14 +998,14 @@ function Negocio({ d, cerrar }) {
         <label class="btn2 chico suave-acc toca" style="cursor:pointer;flex:none"><${Icono} n="camara" t=${15} />${f.logo ? 'Cambiar' : 'Subir'}<input type="file" accept="image/*" hidden onChange=${elegirLogo} /></label>
       </div>
       <label class="campo"><span>Nombre</span><input type="text" value=${f.nombre} autocomplete="organization" onInput=${e => pon({ nombre: e.target.value })} /></label>
-      <div class="rejilla-2 una-tel" style="gap:10px">
+      <div class="pila" style="gap:12px">
         <label class="campo"><span>Teléfono (opcional)</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-000-0000" autocomplete="tel" onInput=${e => pon({ tel: e.target.value })} /></label>
         <label class="campo"><span>Correo del dueño (para avisos)</span><input type="email" inputmode="email" value=${f.correo} placeholder="tu@correo.com" autocomplete="email" onInput=${e => pon({ correo: e.target.value })} /></label>
         <label class="campo"><span>Dirección (opcional)</span><input type="text" value=${f.dir} placeholder="Av. Bolívar 12" autocomplete="street-address" onInput=${e => pon({ dir: e.target.value })} /></label>
       </div>
       <span class="sub faint" style="margin-top:-6px;font-size:12px">Salen en tus recibos y órdenes.</span>
       <div class="campo"><span>Tamaño</span><div class="segmento" style="width:100%">${[['negocio', 'Negocio'], ['empresa', 'Empresa']].map(o => html`<button type="button" style="flex:1" class=${f.escala === o[0] ? 'on' : ''} onClick=${() => { if (o[0] === 'negocio' && n.sucursales.length > 1) { avisar('Tienes ' + n.sucursales.length + ' locales: un negocio tiene uno solo'); return; } if (o[0] === 'empresa' && soloUnLocal(N.plan)) { avisar('Para ser empresa con varias sedes, cámbiate al plan Empresa en Más → Mi suscripción'); return; } pon({ escala: o[0] }); }}>${o[1]}</button>`)}</div></div>
-      <div class="rejilla-2" style="gap:10px">
+      <div class="pila" style="gap:12px">
         <label class="campo"><span>Razón social${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input type="text" value=${f.razon} placeholder=${f.nombre + (P2.suf ? ' ' + P2.suf : '')} onInput=${e => pon({ razon: e.target.value })} /></label>
         <label class="campo"><span>${P2.fiscal[0]}${f.escala === 'empresa' ? '' : ' (opcional)'}</span><input type="text" value=${f.fiscal} placeholder=${P2.fiscal[1] || 'Número fiscal'} onInput=${e => pon({ fiscal: e.target.value })} /></label>
       </div>

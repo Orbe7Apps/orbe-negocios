@@ -114,7 +114,7 @@ function Registro({ d, cerrar, dia, setDia, t, tasaTxt, setTasaTxt }) {
   if (paso === 'dia') {
     cuerpo = html`<div class="pila entra" key="dia" style="gap:14px">
       <b style="font-size:18px;letter-spacing:-.01em">¿De qué día es?</b>
-      <${Chips} opciones=${[{ v: 'ayer', n: 'Ayer' }, { v: 'antier', n: 'Antier' }, { v: 'otro', n: 'Otro día' }]} valor=${cualChip} onCambio=${v => { setOtro(v === 'otro'); if (v === 'ayer') elegir(ayer); if (v === 'antier') elegir(antier); }} />
+      <div class="chips-centro"><${Chips} opciones=${[{ v: 'ayer', n: 'Ayer' }, { v: 'antier', n: 'Antier' }, { v: 'otro', n: 'Otro día' }]} valor=${cualChip} onCambio=${v => { setOtro(v === 'otro'); if (v === 'ayer') elegir(ayer); if (v === 'antier') elegir(antier); }} /></div>
       ${otro ? html`<div class="entra"><${CampoFecha} etiqueta="Fecha" titulo="¿De qué día es?" valor=${dia} hasta=${ayer} vacio="Elegir el día" onCambio=${x => x && elegir(x)} /></div>`
         : html`<div class="dias-ant" data-guia="ant-dias">${ultimos.slice(0, 7).map(x => html`<span key=${'s' + x} class="dias-ant-s">${'DLMMJVS'[new Date(x).getDay()]}</span>`)}
           ${ultimos.map(x => html`<button type="button" key=${x} class=${'dias-ant-d toca' + (dia === x ? ' on' : '')} aria-label=${nombreLargo(x)} onClick=${() => { setOtro(false); elegir(x); }}>${new Date(x).getDate()}${conAlgo[diaClave(x)] ? html`<i></i>` : null}</button>`)}
