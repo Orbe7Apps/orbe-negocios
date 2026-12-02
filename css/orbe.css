@@ -159,9 +159,12 @@ button.item { width: 100%; background: none; border: 0; text-align: left; }
 
 /* ---------- hojas (teléfono) y ventanas (computadora) ---------- */
 .velo { position: fixed; inset: 0; z-index: 60; background: var(--velo); animation: fadeIn .3s ease both; transition: opacity .28s ease; }
-.velo.sale { opacity: 0; }
-.hoja { position: fixed; left: 0; right: 0; bottom: var(--teclado, 0px); z-index: 61; max-height: 92vh; max-height: 92dvh; max-height: calc(var(--alto-visible, 100dvh) * .92); display: flex; flex-direction: column; background: var(--surface); border-radius: 28px 28px 0 0; animation: hojaSube .45s var(--spring) both; transition: transform .3s var(--spring); touch-action: pan-y; }
-.hoja.sale { transform: translateY(105%); }
+.velo.sale { opacity: 0 !important; transition: opacity .3s ease !important; }
+.hoja-cab { cursor: grab; }
+.pc .hoja-cab { cursor: auto; }
+.hoja { position: fixed; left: 0; right: 0; bottom: var(--teclado, 0px); z-index: 61; max-height: 92vh; max-height: 92dvh; max-height: calc(var(--alto-visible, 100dvh) * .92); display: flex; flex-direction: column; background: var(--surface); border-radius: 28px 28px 0 0; animation: hojaSube .45s var(--spring) backwards; transition: transform .3s var(--spring); touch-action: pan-y; }
+/* Al cerrar (✕, tocar fuera o deslizar hacia abajo) la hoja baja y se va. */
+.hoja.sale { transform: translateY(105%) !important; transition: transform .32s cubic-bezier(.4,0,.8,.4) !important; pointer-events: none; }
 .tel .hoja { will-change: transform; }
 .hoja-cab { padding: 8px 18px 6px; display: flex; flex-direction: column; gap: 6px; touch-action: none; }
 .hoja-cab .rayita { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: var(--line); }
@@ -170,7 +173,8 @@ button.item { width: 100%; background: none; border: 0; text-align: left; }
 .hoja-pie { padding: 12px 18px calc(16px + var(--sa-bottom)); display: flex; flex-direction: column; gap: 8px; }
 .pc .hoja { left: 50%; right: auto; top: 50%; bottom: auto; width: min(480px, calc(100vw - 32px)); max-height: min(86vh, 760px); border-radius: 28px; transform: translate(-50%, -50%); animation: none; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 .pc .hoja > * { animation: dlgEntra .4s var(--spring) both; }
-.pc .hoja.sale { opacity: 0; transform: translate(-50%, -48%) scale(.98); transition: opacity .25s ease, transform .25s var(--spring); }
+.pc .hoja.sale { opacity: 0; transform: translate(-50%, -47%) scale(.96) !important; transition: opacity .24s ease, transform .26s cubic-bezier(.4,0,.8,.4) !important; }
+.pc .hoja.sale > * { animation: none; }
 .pc .hoja-cab .rayita { display: none; }
 .pc .hoja-pie { padding-bottom: 18px; flex-direction: row; }
 .pc .hoja-pie > * { flex: 1; }
@@ -1851,8 +1855,8 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 
 /* ---------- v172: modo oscuro limpio, botones centrados y animaciones más suaves ---------- */
 /* Oscuro como el del iPhone: fondo casi negro con apenas color, burbujas un tono más claras, sin bordes ni anillos. */
-:root[data-theme="dark"] { --line: #2a2742; --tarj: #17152a; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.035); --sombra-tarj: 0 10px 26px -18px rgba(0,0,0,.8); --hoja-bg: #100e1d; --grupo-bg: #1b1930; --grupo-sombra: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line: #2a2742; --tarj: #17152a; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.035); --sombra-tarj: 0 10px 26px -18px rgba(0,0,0,.8); --hoja-bg: #100e1d; --grupo-bg: #1b1930; --grupo-sombra: none; } }
+:root[data-theme="dark"] { --line: #2a2742; --tarj: #1c1a33; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.06); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #221f3c; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.05); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line: #2a2742; --tarj: #1c1a33; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.06); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #221f3c; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.05); } }
 :root[data-theme="dark"] .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); } }
 :root[data-theme="dark"] .hero, :root[data-theme="dark"] .tel .carro-flota { box-shadow: none; outline: 0; }
