@@ -12,7 +12,7 @@
   --accent-text: #5443e0; --in-text: #0b8566; --out-text: #d23559; --amber-text: #a86600; --blue-text: #2468b5;
   --c1: #8c7fff; --c2: #2fd3a0; --c3: #f2a93b; --c4: #5aa2ee; --c5: #ff7a90;
   --shadow: 0 1px 2px rgba(25,23,47,.04), 0 10px 26px -12px rgba(60,45,160,.2);
-  --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.10), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,200,150,.12), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.11), transparent 62%), var(--bg);
+  --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.075), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,200,150,.07), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.06), transparent 62%), var(--bg);
   --spring: cubic-bezier(0.32, 0.72, 0, 1); --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --nav-bg: rgba(255,255,255,.82); --velo: rgba(20,18,40,.38);
   color-scheme: light;
@@ -1795,3 +1795,44 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 /* v167: las burbujas de cifras (Reportes, Inventario, Clientes, Gastos, Órdenes, Cotizaciones, Agenda, Caja…) centradas como las de Hoy */
 .cifra, .kpi-inv { align-items: center; text-align: center; }
 .cifra > *, .kpi-inv > * { max-width: 100%; }
+
+/* ---------- v169: burbujas integradas al fondo y ventanas agrupadas (como las apps del iPhone) ----------
+   Página: fondo con menos color; las burbujas blancas sin borde gris, con un filo de luz y una sombra difusa.
+   Ventanas (hojas): fondo gris muy suave y cada grupo (campos, interruptores, opciones) en blanco, como los Ajustes del iPhone. */
+:root {
+  --tarj: rgba(255,255,255,.86); --tarj-filo: inset 0 0 0 1px rgba(255,255,255,.75);
+  --sombra-tarj: 0 1px 2px rgba(25,23,47,.035), 0 10px 28px -18px rgba(60,45,160,.22);
+  --hoja-bg: #f4f3f9; --grupo-bg: #ffffff; --grupo-sombra: 0 1px 2px rgba(25,23,47,.04);
+}
+:root[data-theme="dark"] { --tarj: var(--surface); --tarj-filo: inset 0 0 0 1px rgba(255,255,255,.05); --sombra-tarj: var(--shadow); --hoja-bg: var(--surface); --grupo-bg: var(--surface2); --grupo-sombra: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tarj: var(--surface); --tarj-filo: inset 0 0 0 1px rgba(255,255,255,.05); --sombra-tarj: var(--shadow); --hoja-bg: var(--surface); --grupo-bg: var(--surface2); --grupo-sombra: none; } }
+
+/* burbujas de las pantallas */
+.tarjeta, .kpi-hoy, .kpi-inv, .tchip, .prod, .orden-tarjeta, .cita-fila, .dia-chip:not(.on), .herr-busca, .vacio-guia, .aj-menu, .dn-card, .herramientas button, .tabla-caja {
+  background: var(--tarj); border-color: transparent; box-shadow: var(--tarj-filo), var(--sombra-tarj); }
+.tchip.pri { border-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), var(--sombra-tarj); }
+.barra-sup .buscador, .ayuda-sup .boton-ayuda, .cab .boton-ayuda, .volver-tel, .volver.volver-tel { border-color: transparent; box-shadow: var(--tarj-filo), var(--sombra-tarj); }
+.grupos-filtro .chip:not(.on), .pedido-cabeza .grupos-filtro .chip:not(.on) { background: var(--tarj); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.buscador input { border-color: transparent; }
+/* dentro de una burbuja, lo de adentro no lleva otra sombra */
+.tarjeta .tarjeta, .hoja .tarjeta .tarjeta { box-shadow: none; }
+
+/* ventanas: fondo agrupado y grupos en blanco */
+.hoja { background: var(--hoja-bg); }
+.pc .hoja { border: 0; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 80px -10px rgba(20,16,60,.35); }
+.hoja .campo input, .hoja .campo select, .hoja .campo textarea, .hoja .buscador input { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.hoja .campo input:focus, .hoja .campo select:focus, .hoja .campo textarea:focus { border-color: var(--accent); }
+.hoja .opcion { background: var(--grupo-bg); border-radius: 18px; padding: 10px 14px; min-height: 58px; box-shadow: var(--grupo-sombra); }
+.hoja .opcion + .opcion { margin-top: 8px; }
+.hoja .chip:not(.on) { background: var(--grupo-bg); box-shadow: var(--grupo-sombra); }
+.hoja .chip.on { box-shadow: none; }
+.hoja .mas-opciones, .hoja .tipo-actual, .hoja .tipo-prod, .hoja .opcion-plan:not(.on), .hoja .campo .dia-chip:not(.on), .hoja .foto-cuadro:not(.con-foto) { background: var(--grupo-bg); box-shadow: var(--grupo-sombra); }
+.hoja .tarjeta { background: var(--grupo-bg); box-shadow: var(--grupo-sombra); }
+/* Más opciones: todas las filas en un solo grupo blanco, como una lista de Ajustes */
+.hoja .op-lista { background: var(--grupo-bg); border-radius: 20px; padding: 4px 12px; box-shadow: var(--grupo-sombra); gap: 0; }
+.hoja .op-lista .op-ic { background: var(--fill2); }
+.hoja .op-lista .op-fila.abierta .op-ic { background: var(--accent-soft); }
+.hoja .op-lista .op-cuerpo .campo input, .hoja .op-lista .op-cuerpo .chip:not(.on) { background: var(--fill2); box-shadow: none; }
+.hoja .op-lista .tarjeta { background: var(--fill2); }
+/* lo de adentro de un grupo blanco vuelve al gris suave, para que se distinga */
+.hoja .tarjeta .campo input, .hoja .tarjeta .chip:not(.on), .hoja .tarjeta .opcion { background: var(--fill2); box-shadow: none; }

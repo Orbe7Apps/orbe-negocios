@@ -658,10 +658,10 @@ function Producto({ d, cerrar }) {
   }) : ({
     cuerpo: html`${!p0 && Invita}
       ${tipos.length > 1 && html`<div class="tipo-actual entra"><span class=${'tipo-ic chico ' + T0.tono}><${Icono} n=${T0.ic} t=${17} /></span><b class="crece">${T0.n}</b><button type="button" class="enlace-cambiar toca" onClick=${() => { setGuia(null); setTipo(null); }}>Cambiar</button></div>`}
-      <div class="fila" style="gap:10px;align-items:flex-end" data-guia="nombre">
+      <div class="campo" data-guia="nombre"><span>Nombre</span><div class="fila" style="gap:10px;align-items:center">
         <label class=${'foto-cuadro mini toca' + (foto ? ' con-foto' : '') + (latido ? ' cambio' : '')} aria-label=${foto ? 'Cambiar la foto' : 'Poner una foto'}>${foto ? html`<img key=${foto.length} src=${foto} alt="" draggable="false" />` : html`<${Icono} n="camara" t=${20} /><small>Foto</small>`}<input type="file" accept="image/*" hidden onChange=${elegirFoto} /></label>
-        <label class="campo crece" style="min-width:0"><span>Nombre</span><input type="text" value=${f.n} placeholder=${'Ej.: ' + nombreEj} onInput=${e => pon({ n: e.target.value })} /></label>
-      </div>
+        <label class="campo crece" style="min-width:0"><input type="text" value=${f.n} placeholder=${'Ej.: ' + nombreEj} aria-label="Nombre" onInput=${e => pon({ n: e.target.value })} /></label>
+      </div></div>
       ${atable && html`<${Interruptor} on=${enDolar} onCambio=${setEnDolar} titulo="Precio atado al dólar" sub=${'Se recalcula solo con el ' + nombreTasa(P, S.tasa).toLowerCase()} />`}
       ${enDolar && atable && html`<label class="campo entra"><span>Precio en dólares</span><input class="num" type="text" inputmode="decimal" value=${f.usd} placeholder="0" onInput=${e => pon({ usd: e.target.value })} /></label>${usd > 0 && html`<span class="sub num">Hoy son ${D.m(p)} (US$ 1 = ${D.m(D.tasa)})</span>`}`}
       <div class="pila" style="gap:8px" data-guia="precio">

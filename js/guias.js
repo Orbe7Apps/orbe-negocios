@@ -30,7 +30,7 @@ const PASOS = {
     const { T, D, puede } = x, hayP = listaProductos().length > 0, cosa = T.inv ? 'producto' : 'servicio';
     if (!hayP) return [
       hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Para vender', texto: 'Primero agrega lo que vendes. Cada ' + cosa + ' aparece aquí como un botón.' },
-      { fin: true, titulo: 'Agrega tu primer ' + cosa, texto: 'Ve a ' + (T.inv ? 'Inventario' : 'Servicios') + ' y toca “+”. La guía de “Nuevo producto” te acompaña.' }
+      { fin: true, titulo: 'Agrega tu primer ' + cosa, texto: 'Ve a ' + (T.inv ? 'Inventario' : 'Servicios') + ' y toca “+ ' + (T.inv ? 'Producto' : 'Servicio') + '”. La guía de “Nuevo producto” te acompaña.' }
     ];
     const fiar = T.mod('fiado') && puede('fiado');
     return [
