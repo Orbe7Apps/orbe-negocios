@@ -1855,8 +1855,8 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 
 /* ---------- v172: modo oscuro limpio, botones centrados y animaciones más suaves ---------- */
 /* Oscuro como el del iPhone: fondo casi negro con apenas color, burbujas un tono más claras, sin bordes ni anillos. */
-:root[data-theme="dark"] { --line: #2a2742; --tarj: #1c1a33; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.06); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #221f3c; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.05); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line: #2a2742; --tarj: #1c1a33; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.06); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #221f3c; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.05); } }
+:root[data-theme="dark"] { --line: #2a2742; --tarj: #23213f; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(255,255,255,.035); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #2a2749; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line: #2a2742; --tarj: #23213f; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(255,255,255,.035); --sombra-tarj: 0 12px 28px -16px rgba(0,0,0,.9); --hoja-bg: #0e0c1a; --grupo-bg: #2a2749; --grupo-sombra: inset 0 1px 0 rgba(255,255,255,.08); } }
 :root[data-theme="dark"] .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); } }
 :root[data-theme="dark"] .hero, :root[data-theme="dark"] .tel .carro-flota { box-shadow: none; outline: 0; }
@@ -1875,3 +1875,6 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .hoja { animation-duration: .5s; }
 .pc .hoja > * { animation-duration: .45s; }
 @media (prefers-reduced-motion: reduce) { .entra, .hoja, .pc .hoja > * { animation-duration: .01s !important; } }
+/* v174: en oscuro, el interruptor apagado se distingue del marco donde está. */
+:root[data-theme="dark"] .inter:not(.on) { background: #45416a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .inter:not(.on) { background: #45416a; } }
