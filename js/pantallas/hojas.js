@@ -1133,11 +1133,11 @@ function Tasa({ d, cerrar }) {
     ${auto && html`<button type="button" class=${'btn2 chico toca' + (leyendo === k ? ' apagado' : '')} style="min-height:48px" aria-label=${'Leer de internet la tasa ' + nomTasa(k)} onClick=${() => { if (k === 'principal') setModo('auto'); leerYa(k); }}><${Icono} n="refrescar" t=${14} />${leyendo === k ? 'Leyendo…' : 'Leer'}</button>`}
   </div>`;
   // Tarjeta de una tasa: la de tus precios va grande y morada; las demás, blancas y más chicas.
-  const Tarjeta = (k, grande) => { const v = valorDe(k), q = quienes(k).filter(m => k !== 'principal' || enOtra.includes(m)), est = estadoDe(k);
+  const Tarjeta = (k, grande) => { const v = valorDe(k), est = estadoDe(k);
     const k2 = segunda(), soloDato = k === 'principal' && k2;
-    const nom = grande ? 'Tus precios' : soloDato ? nomTasa(k) + ' · solo como dato' : nomTasa(k);
-    const det = grande ? [k2 ? 'Tasa ' + nomTasa(k).toLowerCase() : nomTasa(k), q.length ? 'la usan ' + lista(q) : ''].filter(Boolean).join(' · ')
-      : [est[0], soloDato ? 'no se usa en tus precios' : q.length ? 'la usan ' + lista(q) : k === 'euro' && S.negocio.euro ? 'cobrar en euros' : ''].filter(Boolean).join(' · ');
+    // Textos cortos: quién usa cada tasa ya se ve abajo, en cada forma de pago.
+    const nom = grande ? 'Tus precios' : nomTasa(k);
+    const det = grande ? (k2 ? 'Tasa ' + nomTasa(k).toLowerCase() : nomTasa(k)) : soloDato ? 'Solo como dato' : est[0];
     return html`<button type="button" key=${k} class=${'tasa-uso-t toca' + (grande ? ' grande' : '') + (aMano === k ? ' on' : '')} disabled=${!editar} aria-label=${nomTasa(k) + ': ' + (v ? mon + nf.format(v) : 'sin tasa') + (editar ? '. Tocar para escribirla a mano' : '')} onClick=${() => setAMano(aMano === k ? '' : k)}>
       <span class="crece pila" style="gap:2px;min-width:0"><span class="n">${nom}</span>
       <b class="num">${v ? mon + nf.format(v) : '—'}</b>
@@ -1162,7 +1162,6 @@ function Tasa({ d, cerrar }) {
         ${CampoTasa(k, (extras.find(x => x.k === k) || {}).auto)}
       </div>`}
     </div>`; };
-  const todasBCV = S.negocio.pays.every(m => deForma(m) === 'principal');
   // Segunda tasa: la que más usan las formas en Bs, si no es la BCV.
   function segunda() { const c = {}; enOtra.forEach(m => { const k = deForma(m); if (k !== 'principal') c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; }
   const k2 = segunda();
@@ -1175,7 +1174,7 @@ function Tasa({ d, cerrar }) {
   };
   return html`<${Hoja} titulo=${'Tasas de hoy'} onCerrar=${() => { cerrar(); if (d.volver) setTimeout(() => abrir('cobrar', d.volver), 0); }} contenido=${c => ({
     cuerpo: html`
-      ${enOtra.length > 0 && html`<p class="sub" style="margin:0;line-height:1.45">Tus precios en ${ve ? 'bolívares' : P.cur} salen con una sola tasa.${vP ? html` <span class="num">$10 = ${mon + nf.format(10 * vP)}</span>.` : ''}</p>`}
+      ${enOtra.length > 0 && vP > 0 && html`<p class="sub num" style="margin:0">$10 = ${mon + nf.format(10 * vP)}</p>`}
       <div class="tasa-uso" data-guia="tasas-uso">
         ${Tarjeta(kP, true)}
         ${enUso.filter(k => k !== kP).map(k => Tarjeta(k))}
@@ -1187,7 +1186,7 @@ function Tasa({ d, cerrar }) {
       ${P.id === 'AR' && editar && html`<div class="campo"><span>¿Qué dólar muestras?</span><${Chips} opciones=${FUENTES_AR} valor=${fuente} onCambio=${v => { setFuente(v); setModo('auto'); leerYa('principal', v); }} chico /></div>`}
       ${enOtra.length > 0 && html`<span class="tasa-grupo">${editar ? 'Cada forma en ' + (ve ? 'bolívares' : P.cur) : 'Con qué tasa se cobra'}</span>
         <div class="pila" style="gap:14px" data-guia="tasas-formas">${enOtra.map(Forma)}</div>
-        ${editar && todasBCV && html`<span class="sub faint">Lo normal: todo con ${ve ? 'BCV $' : 'la principal'}. Cambia solo la que cobres distinto.</span>`}`}
+`}
       ${editar && enDolar.length > 0 && html`<details class="avanzado"><summary>Formas en ${ve ? 'dólares' : 'otra moneda'}</summary>
         <div class="pila" style="gap:14px;padding-top:10px"><span class="sub">${lista(enDolar)} no se pasan a ${ve ? 'bolívares' : P.cur}: casi nunca necesitan tasa.</span>${enDolar.map(Forma)}</div></details>`}
       ${hist.length > 2 && html`<details class="avanzado">
@@ -1298,21 +1297,26 @@ function Conciliar({ d, cerrar }) {
   const [abierto, setAbierto] = useState(null);
   const [refs, setRefs] = useState({});
   const refDe = x => refs[x.clave] !== undefined ? refs[x.clave] : (x.p.ref || '');
-  const confirmar = x => {
+  // Sin referencia se pregunta antes: confirmar un pago no se deshace.
+  const [seguro, setSeguro] = useState(null);
+  const confirmar = (x, sinRef) => {
     const r = refDe(x).replace(/\s+/g, '');
-    if (!r) { avisar('Escribe el número de referencia'); return; }
-    confirmarPago(x.clave, r); setAbierto(null); avisar('Pago confirmado');
+    if (!r && !sinRef) { setSeguro(x.clave); return; }
+    confirmarPago(x.clave, r); setAbierto(null); setSeguro(null); avisar('Pago confirmado');
   };
+  const abrirFila = k => { setAbierto(k); setSeguro(null); };
   const Fila = x => html`<div class="pila" key=${x.clave} style="gap:8px;padding:8px 0">
     <div class="fila" style="gap:10px"><span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b class="corta" style="font-size:14px;font-weight:600">#${x.v.n} · ${x.p.m}${x.p.ref ? ' · Ref ' + x.p.ref : ''}</b><span class="sub faint">${fechaCorta(x.v.t)} ${hora(x.v.t)}</span></span>
-      <b class="num">${D.m(x.p.v)}</b>${x.p.ok ? html`<span class="pildora t-ver">✓ Confirmado</span>` : abierto === x.clave ? null : html`<button type="button" class="btn2 chico verde toca" onClick=${() => setAbierto(x.clave)}>Confirmar</button>`}</div>
-    ${!x.p.ok && abierto === x.clave && html`<div class="fila entra" style="gap:8px"><label class="campo crece" style="min-width:0"><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Número de referencia" aria-label="Número de referencia" value=${refDe(x)} onInput=${e => setRefs(Object.assign({}, refs, { [x.clave]: e.target.value }))} style="min-height:44px" /></label>
+      <b class="num">${D.m(x.p.v)}</b>${x.p.ok ? html`<span class="pildora t-ver">✓ Confirmado</span>` : abierto === x.clave ? null : html`<button type="button" class="btn2 chico verde toca" onClick=${() => abrirFila(x.clave)}>Confirmar</button>`}</div>
+    ${!x.p.ok && abierto === x.clave && seguro === x.clave ? html`<div class="tarjeta pila entra" style="box-shadow:none;background:var(--amber-soft);gap:10px;padding:12px">
+      <div class="fila" style="gap:10px;align-items:flex-start"><${Icono} n="alerta" t=${18} c="var(--amber)" /><span class="sub" style="color:var(--ink);line-height:1.45"><b>¿Seguro que confirmas este pago sin referencia?</b> Confirmar no se deshace.</span></div>
+      <div class="fila" style="gap:8px;justify-content:center"><button type="button" class="btn2 chico toca" onClick=${() => setSeguro(null)}>Volver</button><button type="button" class="btn2 chico lleno toca" onClick=${() => confirmar(x, true)}>Sí, confirmar</button></div></div>`
+    : !x.p.ok && abierto === x.clave && html`<div class="fila entra" style="gap:8px"><label class="campo crece" style="min-width:0"><input class="num" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Referencia (opcional)" aria-label="Número de referencia" value=${refDe(x)} onInput=${e => setRefs(Object.assign({}, refs, { [x.clave]: e.target.value }))} style="min-height:44px" /></label>
       <button type="button" class="btn2 chico lleno toca" onClick=${() => confirmar(x)}>Confirmar pago</button><button type="button" class="btn2 chico toca" aria-label="Cancelar" onClick=${() => setAbierto(null)}>✕</button></div>`}</div>`;
   return html`<${Hoja} titulo="Pagos por confirmar" onCerrar=${cerrar} contenido=${c => ({
-    cuerpo: html`<span class="sub" style="margin-top:-6px;line-height:1.45">Cuando veas en el banco que llegó un pago, toca “Confirmar” y escribe su número de referencia. Si tienes el estado de cuenta (CSV o TXT), súbelo y Orbe confirma solo los que coincidan.</span>
+    cuerpo: html`<span class="sub" style="margin-top:-6px">Confírmalos cuando los veas en el banco.</span>
       <${Chips} opciones=${[{ v: 1, n: 'Hoy' }, { v: 7, n: '7 días' }, { v: 30, n: '30 días' }]} valor=${dias} onCambio=${setDias} chico />
       <div class="rejilla-3">${[['Confirmados', listos.length, 'var(--in)'], ['Por confirmar', pendientes.length, 'var(--amber)'], ['Sin referencia', sinRef.length, 'var(--muted)']].map(k => html`<div class="tarjeta cifra" style="background:var(--fill2);box-shadow:none;padding:12px"><span class="sub" style="font-size:11px">${k[0]}</span><b class="num" style=${{ color: k[2], fontSize: '20px' }}>${k[1]}</b></div>`)}</div>
-      ${!S.negocio.pedirRef && html`<span class="sub" style="color:var(--amber-text)">Activa “Pedir referencia” en Formas de pago para que el cajero la anote al cobrar.</span>`}
       <div class="lista">${pendientes.concat(listos).slice(0, 40).map(Fila)}${pagos.length ? null : html`<p class="vacio">No hay pagos por transferencia, Pago Móvil o punto en estos días.</p>`}</div>
       <input ref=${archivo} type="file" accept=".csv,.txt,text/csv,text/plain" hidden onChange=${leer} />`,
     pie: html`<button type="button" class="btn2 toca" onClick=${() => archivo.current && archivo.current.click()}><${Icono} n="subir" t=${18} />Subir estado de cuenta</button>`

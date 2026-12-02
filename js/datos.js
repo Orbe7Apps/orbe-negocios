@@ -1097,9 +1097,9 @@ export function verificarPagos(claves) {
 }
 // Confirmar un pago a mano (el dueño lo vio en el banco): guarda la referencia y lo marca como llegado. Mueve dinero: no lleva deshacer.
 export function confirmarPago(clave, ref) {
+  // Sin referencia también se puede (la hoja pregunta antes si está seguro); queda dicho en el registro.
   const r = String(ref || '').replace(/\s+/g, '').slice(0, 20);
-  if (!r) return;
-  cambiar(s => Object.assign({ ventas: s.ventas.map(v => v.pagos.some((p, k) => v.id + ':' + k === clave) ? Object.assign({}, v, { pagos: v.pagos.map((p, k) => v.id + ':' + k === clave ? Object.assign({}, p, { ref: r, ok: Date.now(), aMano: 1 }) : p) }) : v) }, nota(s, 'Confirmó un pago con la referencia ' + r)));
+  cambiar(s => Object.assign({ ventas: s.ventas.map(v => v.pagos.some((p, k) => v.id + ':' + k === clave) ? Object.assign({}, v, { pagos: v.pagos.map((p, k) => v.id + ':' + k === clave ? Object.assign({}, p, r ? { ref: r } : {}, { ok: Date.now(), aMano: 1 }) : p) }) : v) }, nota(s, r ? 'Confirmó un pago con la referencia ' + r : 'Confirmó un pago sin referencia')));
 }
 export async function empezarDeNuevo() {
   await apartar('antes-de-borrar');
