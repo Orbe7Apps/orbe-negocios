@@ -13,7 +13,7 @@
   --c1: #8c7fff; --c2: #2fd3a0; --c3: #f2a93b; --c4: #5aa2ee; --c5: #ff7a90;
   --shadow: 0 1px 2px rgba(25,23,47,.04), 0 10px 26px -12px rgba(60,45,160,.2);
   --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.075), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,200,150,.07), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.06), transparent 62%), var(--bg);
-  --spring: cubic-bezier(0.32, 0.72, 0, 1); --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring: cubic-bezier(0.25, 1, 0.5, 1); --bounce: cubic-bezier(0.34, 1.22, 0.64, 1);
   --nav-bg: rgba(255,255,255,.82); --velo: rgba(20,18,40,.38);
   color-scheme: light;
 }
@@ -24,7 +24,7 @@
     --fill: rgba(244,243,255,.08); --fill2: rgba(244,243,255,.045);
     --accent-soft: rgba(140,127,255,.2); --in-soft: rgba(61,220,159,.15); --out-soft: rgba(255,107,139,.15); --amber-soft: rgba(240,174,64,.16); --blue-soft: rgba(90,162,238,.16);
     --accent-text: #c2baff; --in-text: #7ff0c3; --out-text: #ffb0bd; --amber-text: #f6c46e; --blue-text: #9fd0ff;
-    --shadow: 0 0 0 1px rgba(255,255,255,.06), 0 12px 28px -14px rgba(0,0,0,.6); --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.2), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,227,163,.09), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.06), transparent 62%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
+    --shadow: 0 12px 28px -16px rgba(0,0,0,.65); --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.09), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,227,163,.035), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.025), transparent 62%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
     color-scheme: dark;
   }
 }
@@ -34,7 +34,7 @@
     --fill: rgba(244,243,255,.08); --fill2: rgba(244,243,255,.045);
     --accent-soft: rgba(140,127,255,.2); --in-soft: rgba(61,220,159,.15); --out-soft: rgba(255,107,139,.15); --amber-soft: rgba(240,174,64,.16); --blue-soft: rgba(90,162,238,.16);
     --accent-text: #c2baff; --in-text: #7ff0c3; --out-text: #ffb0bd; --amber-text: #f6c46e; --blue-text: #9fd0ff;
-    --shadow: 0 0 0 1px rgba(255,255,255,.06), 0 12px 28px -14px rgba(0,0,0,.6); --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.2), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,227,163,.09), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.06), transparent 62%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
+    --shadow: 0 12px 28px -16px rgba(0,0,0,.65); --fondo: radial-gradient(1100px 560px at 85% -8%, rgba(104,87,245,.09), transparent 62%), radial-gradient(900px 560px at -10% 30%, rgba(22,227,163,.035), transparent 62%), radial-gradient(900px 620px at 100% 85%, rgba(255,161,20,.025), transparent 62%), var(--bg); --nav-bg: rgba(42,38,69,.88); --velo: rgba(0,0,0,.6);
   color-scheme: dark;
 }
 
@@ -55,17 +55,17 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.02em; font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- movimiento ---------- */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hojaSube { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes dlgEntra { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes pop { 0% { transform: scale(.8); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes crece { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes creceX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes traza { from { stroke-dashoffset: var(--largo, 2000); } to { stroke-dashoffset: 0; } }
-@keyframes elegido { 0% { transform: scale(.94); } 100% { transform: none; } }
+@keyframes elegido { 0% { transform: scale(.97); } 100% { transform: none; } }
 @keyframes latido { from { opacity: .5; transform: scale(.94); } to { opacity: 1; transform: none; } }
-.entra { animation: fadeUp .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 25ms); }
+.entra { animation: fadeUp .55s var(--spring) both; animation-delay: calc(var(--i, 0) * 30ms); }
 .toca { transition: transform .18s var(--spring), background-color .25s ease, border-color .25s ease, color .25s ease, opacity .25s ease; }
 .toca:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
@@ -1839,7 +1839,7 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 
 /* v170: los grupos de opciones (chips) centrados en toda la app, como el resto; las filas que se deslizan siguen a la izquierda */
 .chips:not(.desliza):not(.rejilla-chips) { justify-content: center; }
-.rep-acc .chips, .rep-acc-pc .chips { justify-content: flex-end; }
+.rep-acc-pc .chips { justify-content: flex-end; }
 /* el campo de monto: la moneda (Bs, $) y el número ya no se tocan */
 .hoja .pago-monto input, .hoja .monto-forma input { background: none; box-shadow: none; border: 0; }
 .hoja .monto-forma { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
@@ -1848,3 +1848,26 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 /* v171: también centradas las personas al agendar (si no caben, se deslizan sin cortarse) */
 .pros-cita > :first-child { margin-left: auto; }
 .pros-cita > :last-child { margin-right: auto; }
+
+/* ---------- v172: modo oscuro limpio, botones centrados y animaciones más suaves ---------- */
+/* Oscuro como el del iPhone: fondo casi negro con apenas color, burbujas un tono más claras, sin bordes ni anillos. */
+:root[data-theme="dark"] { --line: #2a2742; --tarj: #17152a; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.035); --sombra-tarj: 0 10px 26px -18px rgba(0,0,0,.8); --hoja-bg: #100e1d; --grupo-bg: #1b1930; --grupo-sombra: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line: #2a2742; --tarj: #17152a; --tarj-filo: inset 0 1px 0 rgba(255,255,255,.035); --sombra-tarj: 0 10px 26px -18px rgba(0,0,0,.8); --hoja-bg: #100e1d; --grupo-bg: #1b1930; --grupo-sombra: none; } }
+:root[data-theme="dark"] .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pc .hoja { box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px -10px rgba(0,0,0,.75); } }
+:root[data-theme="dark"] .hero, :root[data-theme="dark"] .tel .carro-flota { box-shadow: none; outline: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero, :root:not([data-theme="light"]) .tel .carro-flota { box-shadow: none; outline: 0; } }
+:root[data-theme="dark"] .vend { box-shadow: 0 12px 30px -16px rgba(120, 105, 255, .45); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vend { box-shadow: 0 12px 30px -16px rgba(120, 105, 255, .45); } }
+
+/* Botones burbuja centrados: las filas que caben quedan al centro; las que no caben se siguen deslizando sin cortarse. */
+.chips.desliza > :first-child, .rep-acc > :first-child, .rep-acc .chips > :first-child { margin-left: auto; }
+.chips.desliza > :last-child, .rep-acc > :last-child, .rep-acc .chips > :last-child { margin-right: auto; }
+.rep-acc .chips > :first-child, .rep-acc .chips > :last-child { margin-left: 0; margin-right: 0; }
+.cli2-acc { justify-content: center; }
+[data-guia="recordar-todos"] { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
+
+/* Animaciones más suaves: hojas y ventanas entran con más calma */
+.hoja { animation-duration: .5s; }
+.pc .hoja > * { animation-duration: .45s; }
+@media (prefers-reduced-motion: reduce) { .entra, .hoja, .pc .hoja > * { animation-duration: .01s !important; } }
