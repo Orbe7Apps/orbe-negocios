@@ -1836,3 +1836,12 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .hoja .op-lista .tarjeta { background: var(--fill2); }
 /* lo de adentro de un grupo blanco vuelve al gris suave, para que se distinga */
 .hoja .tarjeta .campo input, .hoja .tarjeta .chip:not(.on), .hoja .tarjeta .opcion { background: var(--fill2); box-shadow: none; }
+
+/* v170: los grupos de opciones (chips) centrados en toda la app, como el resto; las filas que se deslizan siguen a la izquierda */
+.chips:not(.desliza):not(.rejilla-chips) { justify-content: center; }
+.rep-acc .chips, .rep-acc-pc .chips { justify-content: flex-end; }
+/* el campo de monto: la moneda (Bs, $) y el número ya no se tocan */
+.hoja .pago-monto input, .hoja .monto-forma input { background: none; box-shadow: none; border: 0; }
+.hoja .monto-forma { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.monto-forma .pago-moneda { margin-left: 8px; }
+.monto-forma .pago-moneda + input { padding-left: 14px; }
