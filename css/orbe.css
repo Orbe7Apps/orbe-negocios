@@ -1845,3 +1845,6 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .hoja .monto-forma { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
 .monto-forma .pago-moneda { margin-left: 8px; }
 .monto-forma .pago-moneda + input { padding-left: 14px; }
+/* v171: también centradas las personas al agendar (si no caben, se deslizan sin cortarse) */
+.pros-cita > :first-child { margin-left: auto; }
+.pros-cita > :last-child { margin-right: auto; }
