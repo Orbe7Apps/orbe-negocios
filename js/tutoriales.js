@@ -53,7 +53,7 @@ export const TUTORIALES = [
     const yo = x.yo, n = x.S.negocio, vende = x.ver('vender') && listaProductos().length > 0;
     return [
       { titulo: 'Hola, ' + yo.n.split(' ')[0], texto: 'Te enseño ' + n.nombre + ' con tus propios dedos: yo te señalo, tú tocas. Son 2 minutos y nada de lo que hagas aquí se guarda.', boton: 'Empezar' },
-      !x.S.ajustes.sinFrases && { sec: 'hoy', sel: '.frase-viva', titulo: 'Así va el día', texto: 'Esta frase te cuenta lo importante de hoy. Cambia sola cada vez que vendes o cobras.' },
+      { sec: 'hoy', sel: '.vend, .frase-viva', titulo: 'Así va el día', texto: 'Aquí ves cuánto llevas vendido hoy y cómo vas contra un día normal. Cambia sola cada vez que vendes o cobras.' },
       ...(vende ? hastaCobrar(x).slice(0, -2).concat(x.D.dual ? [{ sel: '.pedido-tasa, .chip-tasa', titulo: x.D.seg ? 'Tu tasa' : 'La tasa del día', texto: x.D.seg ? 'Tus precios en Bs salen con tu ' + x.D.seg.n + '. Tócala para ver o cambiar las tasas.' : 'Con la tasa BCV del día se pasan tus precios a Bs. Si pones una tasa propia, todos tus Bs salen con ella.' }] : [], hastaCobrar(x).slice(-2), [
         { sel: '[data-guia=formas]', toca: true, titulo: '¿Cómo te pagó?', texto: 'Toca una forma de pago.' + (x.D.dual ? ' Arriba ves el total también en bolívares' + (x.D.seg ? ', con tu ' + x.D.seg.n : '') + '.' : '') },
         practicaCobrar()
@@ -137,7 +137,7 @@ export const TUTORIALES = [
   { id: 'gasto', g: 'Dinero', t: 'Anotar un gasto', d: '1 min', i: 'dinero', req: x => x.puede('gastos'), pasos: x => (x.tel ? llegarAjuste(x, 'gastos', 'Gastos y por pagar') : llegar(x, 'gastos', 'Gastos y por pagar')).concat([
     { sel: '[data-guia=por-pagar]', titulo: 'Lo que debes pagar', texto: 'Alquiler, luz, proveedores… con su fecha. Orbe te avisa en Hoy cuando se acerca.' },
     { sel: '[data-guia=nuevo-gasto]', toca: true, titulo: 'Anotar un gasto', texto: 'Toca “+ Gasto”.' },
-    { sel: '.hoja', titulo: 'Cuánto y cómo', texto: 'Escribes cuánto, en qué y cómo lo pagaste. Si es para después, lo marcas “por pagar” con su fecha.', despues: cerrarHoja },
+    { sel: '.hoja', titulo: 'Cuánto y cómo', texto: 'Escribes cuánto, en qué y cómo lo pagaste. Si es para después, enciendes “Lo pago después” y pones su fecha.', despues: cerrarHoja },
     fin('¡Listo!', 'Anota cada gasto el día que pasa: así tu ganancia es la real.')
   ]) },
   { id: 'cierre', g: 'Dinero', t: 'Hacer el cierre del día', d: '2 min', i: 'candado', req: x => x.puede('cierre'), pasos: x => (x.tel ? llegarAjuste(x, 'cierre', 'Cierre del día') : [{ titulo: 'Cierre del día', texto: 'Te abro el cierre para verlo juntos.', antes: x => x.abrir('cierre') }]).concat([
@@ -180,7 +180,7 @@ export const TUTORIALES = [
   { id: 'herramientas', g: 'Inventario', t: 'Factura con foto y promociones', d: '1 min', i: 'camara', req: x => x.T.inv && x.ver('inventario') && (x.T.mod('compras') || x.T.mod('promos')) && x.puede('productos'), pasos: x => llegar(x, 'inventario', 'Inventario').concat([
     ...(x.tel ? [x.T.mod('promos') && { sel: '[data-tour=promos]', titulo: 'Promociones', texto: 'Este botón, junto al buscador, abre las promos: 2x1 y descuentos que se aplican solos.' },
       x.T.mod('compras') && { sel: '[data-tour=factura]', titulo: 'Factura con foto', texto: 'Con “Cargar factura con foto” le tomas foto a la factura del proveedor y Orbe suma lo que llegó.' }].filter(Boolean)
-    : [{ sel: '[data-tour=escanear]', titulo: 'Tus herramientas', texto: (x.T.mod('compras') ? 'Con “Factura” le tomas foto a la factura del proveedor y Orbe suma lo que llegó. ' : '') + (x.T.mod('promos') ? 'Con “Promos” creas 2x1 y descuentos que se aplican solos.' : '') }]),
+    : [{ sel: '[data-tour=escanear]', titulo: 'Tus herramientas', texto: (x.T.mod('compras') ? 'Con “Factura con foto” le tomas foto a la factura del proveedor y Orbe suma lo que llegó. ' : '') + (x.T.mod('promos') ? 'Con “Promos” creas 2x1 y descuentos que se aplican solos.' : '') }]),
     fin('¡Listo!', 'Revisa siempre lo que Orbe leyó antes de sumar.')
   ]) },
 
