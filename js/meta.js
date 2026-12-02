@@ -42,7 +42,9 @@ const CENTROS = [[35, 39.7], [57, 39.7], [46, 58.7]], GIRO = [-150, -30, 90];
 export const COLORES_ANILLOS = ['#ffffff', '#2fd3a0', '#f2a93b'];
 export function Anillos({ v, t = 80, colores = COLORES_ANILLOS, fondo = 'rgba(255,255,255,.2)' }) {
   return html`<svg class="anis" width=${t} height=${t} style=${{ width: t + 'px', height: t + 'px', flex: 'none' }} viewBox="8 12 76 72" aria-hidden="true">
-    ${CENTROS.map(c => html`<circle cx=${c[0]} cy=${c[1]} r="21" fill="none" stroke=${fondo} stroke-width="6"></circle>`)}
+    ${(() => { // Los anillos de fondo van en un solo grupo transparente: donde se cruzan no se ven más oscuros.
+      const m = /rgba?\(([^,]+),([^,]+),([^,)]+)(?:,([^)]+))?\)/.exec(fondo || ''), trazo = m ? 'rgb(' + m[1] + ',' + m[2] + ',' + m[3] + ')' : fondo, op = m && m[4] != null ? m[4].trim() : '1';
+      return html`<g opacity=${op}>${CENTROS.map(c => html`<circle cx=${c[0]} cy=${c[1]} r="21" fill="none" stroke=${trazo} stroke-width="6"></circle>`)}</g>`; })()}
     ${CENTROS.map((c, i) => v[i] == null ? null : html`<circle cx=${c[0]} cy=${c[1]} r="21" fill="none" stroke=${colores[i]} stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray=${Math.max(0.5, Math.min(100, v[i])) + ' 100'} transform=${'rotate(' + GIRO[i] + ' ' + c[0] + ' ' + c[1] + ')'} style=${{ '--d': i * 0.12 + 's' }}></circle>`)}
   </svg>`;
 }
