@@ -250,24 +250,33 @@ export function Hoja({ titulo, onCerrar, contenido }) {
   const app = useApp(), kAyuda = ayudaHoja;
   const [sale, setSale] = useState(false);
   const hoja = useRef(null), arrastre = useRef(null);
-  const cerrar = despues => { if (sale) return; setSale(true); setTimeout(() => { onCerrar(); if (typeof despues === 'function') despues(); }, 280); };
+  const cerrar = despues => { if (sale) return; setSale(true); setTimeout(() => { onCerrar(); if (typeof despues === 'function') despues(); }, 320); };
   useEffect(() => {
     const tecla = e => { if (e.key === 'Escape') cerrar(); }, atras = () => cerrar();
     window.addEventListener('keydown', tecla); window.addEventListener('orbe-atras', atras);
     return () => { window.removeEventListener('keydown', tecla); window.removeEventListener('orbe-atras', atras); };
   }, [sale]);
   // Arrastrar hacia abajo para cerrar: hace falta un gesto claro (14 px para empezar).
-  const baja = e => { if (document.documentElement.classList.contains('pc') || (e.target.closest && e.target.closest('button, a, input, select, textarea'))) return; arrastre.current = { y: e.clientY, dy: 0, activo: false }; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); };
+  // La hoja sigue al dedo y el fondo se aclara; al soltar se va (si bajó bastante o rápido) o vuelve a su lugar.
+  const velo = () => hoja.current && hoja.current.previousElementSibling;
+  const baja = e => { if (sale || document.documentElement.classList.contains('pc') || (e.target.closest && e.target.closest('button, a, input, select, textarea'))) return; arrastre.current = { y: e.clientY, t: Date.now(), dy: 0, activo: false }; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); };
   const mueve = e => {
     const a = arrastre.current; if (!a) return;
     a.dy = e.clientY - a.y;
-    if (!a.activo && a.dy > 14) a.activo = true;
-    if (a.activo && hoja.current) { hoja.current.style.transition = 'none'; hoja.current.style.transform = 'translateY(' + Math.max(0, a.dy - 14) + 'px)'; }
+    if (!a.activo && a.dy > 8) a.activo = true;
+    if (a.activo && hoja.current) {
+      const d = Math.max(0, a.dy - 8), h = hoja.current.offsetHeight || 600;
+      hoja.current.style.transition = 'none'; hoja.current.style.transform = 'translateY(' + d + 'px)';
+      const v = velo(); if (v) { v.style.transition = 'none'; v.style.opacity = String(Math.max(0, 1 - d / h)); }
+    }
   };
   const suelta = () => {
     const a = arrastre.current; arrastre.current = null; if (!a || !hoja.current) return;
-    hoja.current.style.transition = ''; hoja.current.style.transform = '';
-    if (a.activo && a.dy > 90) cerrar();
+    const rapido = a.dy > 40 && a.dy / Math.max(1, Date.now() - a.t) > 0.5;
+    const v = velo();
+    hoja.current.style.transition = ''; if (v) v.style.transition = '';
+    if (a.activo && (a.dy > 110 || rapido)) { cerrar(); return; }
+    hoja.current.style.transform = ''; if (v) v.style.opacity = '';
   };
   const { cuerpo, pie } = contenido(cerrar);
   return html`<div class=${'velo' + (sale ? ' sale' : '')} onClick=${() => cerrar()}></div>
