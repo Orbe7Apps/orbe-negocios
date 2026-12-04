@@ -62,7 +62,8 @@ export function Vender({ mesa, onListo } = {}) {
   useEffect(() => { const f = () => setCartRaw(carritoGuardado); window.addEventListener('orbe-carrito', f); return () => window.removeEventListener('orbe-carrito', f); }, []);
   const [q, setQ] = useState('');
   const [grupo, setGrupo] = useState('');
-  const [clase, setClase] = useState('prod');
+  // Si solo hay servicios (p. ej. “Otro servicio” con inventario encendido), abre en Servicios.
+  const [clase, setClase] = useState(() => { const ps = listaProductos(), serv = p => p.q == null && !(p.per && T.mod('personalizados')); return ps.length && ps.every(serv) ? 'serv' : 'prod'; });
   const lector = useRef(null);
   // Celular: la tarjeta del carrito queda debajo del catálogo; mientras no se ve, una barra flotante lleva el total y “Cobrar”.
   const tarjetaCarro = useRef(null);

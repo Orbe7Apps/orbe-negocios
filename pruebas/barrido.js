@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 const ahora = () => new Date().toISOString().slice(11, 19);
 const out = __dirname + '/capturas/'; require('fs').mkdirSync(out, { recursive: true });
-const RUBROS = (process.argv[2] || 'Bodega o minimarket,Ferretería,Electrodomésticos,Ropa y calzado,Farmacia,Restaurante o comida rápida,Panadería o cafetería,Barbería,Salón de belleza,Taller o servicio técnico,Venta en línea,Independiente').split(',');
+const RUBROS = (process.argv[2] || 'Bodega o minimarket,Ferretería,Electrodomésticos,Ropa y calzado,Farmacia,Restaurante o comida rápida,Panadería o cafetería,Barbería,Salón de belleza,Taller o servicio técnico,Venta en línea,Independiente,Otro servicio').split(',');
 const MODOS = (process.argv[3] || 'tel,pc').split(',');
 (async () => { const b = await chromium.launch(); const problemas = []; const push0 = problemas.push.bind(problemas); problemas.push = x => { console.log('  ✗ ' + x); return push0(x); };
   for (const modo of MODOS) for (const rub of RUBROS) {

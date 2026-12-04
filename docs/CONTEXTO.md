@@ -36,7 +36,7 @@ Parámetros útiles: `?vista=telefono` / `?vista=pc` fuerzan la distribución; `
 - **Estado** en un objeto `S` guardado en IndexedDB. Se cambia con `cambiar()`; cada cambio importante deja rastro con `nota(s, que)` en el registro (quién hizo qué).
 - **Rutas** por hash (`#hoy`, `#vender`, `#clientes`…). Las secciones y sus permisos están en `SECCIONES`, `PERMISO_SEC` y `MODULO_SEC` de `js/app.js`.
 - **Hojas** (ventanas que suben desde abajo; en PC son ventanas centradas) en el mapa `H` de `js/pantallas/hojas.js`. Contexto común con `useApp()` (`js/ctx.js`).
-- **Rubros y funciones**: `js/rubros.js` define 12 rubros y 17 módulos que se encienden o apagan por negocio (`T.mod('cuotas')`).
+- **Rubros y funciones**: `js/rubros.js` define 13 rubros y 17 módulos que se encienden o apagan por negocio (`T.mod('cuotas')`).
 - **Service worker** (`sw.js`): guarda cada versión completa y abre siempre desde esa copia. **Cada cambio publicado debe subir `VERSION`** (hoy `orbe-negocios-v137`). Desde v109 la versión nueva **no se activa sola**: se baja en silencio y se estrena la próxima vez que se abre la app, mientras se ve la pantalla de carga (app.js `versionLista` le manda `activar` al service worker y recarga una vez; la pantalla de carga sigue quieta, sin volver a empezar). Antes se recargaba sola ya mostrando los perfiles (“carga dos veces”). También se estrena al volver a la app tras más de 10 minutos fuera (el teléfono casi nunca la cierra del todo; v117). Y si la versión en uso es anterior a la v109 (su app no sabe pedir `activar`), la nueva se activa sola al instalarse: sin eso esos teléfonos se quedaban en la v108 (pasó el 27 nov 2026). Los archivos nuevos se agregan a `ARCHIVOS`.
 - **Nube** (`js/nube.js`): Supabase Auth (correo + contraseña, o usuario), tablas por colección, cola sin conexión que sube sola, sincronización entre aparatos.
 
@@ -67,7 +67,9 @@ Parámetros útiles: `?vista=telefono` / `?vista=pc` fuerzan la distribución; `
 
 ## 4. Rubros y funciones
 
-12 rubros: Bodega o minimarket, Ferretería, Electrodomésticos, Ropa y calzado, Farmacia, Restaurante o comida rápida, Panadería o cafetería, Barbería, Salón de belleza, Taller o servicio técnico, Venta en línea, Independiente.
+12 rubros: Bodega o minimarket, Ferretería, Electrodomésticos, Ropa y calzado, Farmacia, Restaurante o comida rápida, Panadería o cafetería, Barbería, Salón de belleza, Taller o servicio técnico, Venta en línea, Independiente, Otro servicio.
+
+**Otro servicio** (id `servicio`, tipo `citas`, v175, pedido del dueño 2 dic 2026): rubro neutral para cualquier negocio de servicios que no está en la lista (lavandería, limpieza, eventos, fletes, fumigación, imprenta…). Sin cosas de tienda; trae Inventario (por si vende algún producto), Servicios, Agenda, Cotizaciones, Órdenes de trabajo, Fiado y Caja, con servicios de ejemplo genéricos (básico, completo, urgente, hora de trabajo, visita a domicilio, traslado). Si lo que escribe la persona no se encuentra, el aviso la manda a “Otro servicio”. **Inventario siempre encendido (v176, decisión del dueño 4 dic 2026):** todos los rubros traen Inventario encendido de fábrica (se puede apagar en Ajustes); solo para negocios creados desde el 4 dic 2026 21:30 UTC (`CORTE_INVENTARIO` en `modulosDe`). En Cobrar, si el catálogo solo tiene servicios, abre en la pestaña Servicios.
 
 17 funciones (Ajustes → Funciones, cada rubro trae las suyas encendidas): inventario, servicios, venta por peso o medida (también “Medio” y “Cuarto”: entero o por partes, cada toque suma ½ o ¼), **personalizados** (encendido en panadería), variantes (tallas/colores), garantía y serial, escáner con cámara, factura del proveedor con foto (OCR), cuidar precios, agenda de citas, comisiones, cotizaciones, órdenes de trabajo, **cuotas y apartados** (encendido en electro), fiado, promociones, caja con fondo y turnos.
 
@@ -174,7 +176,7 @@ Parámetros útiles: `?vista=telefono` / `?vista=pc` fuerzan la distribución; `
 ## 9. Cómo probar
 
 - Servidor local: `python3 -m http.server 8765` en la raíz del repositorio.
-- `pruebas/barrido.js` (Playwright): recorre los 12 rubros en teléfono y PC con la demo, abre todas las pantallas, los temas de Ajustes y las hojas principales, y hace una venta. Anota errores de consola, textos raros (`undefined`, `NaN`) y desbordes. Uso: `node pruebas/barrido.js "Ferretería,Barbería" tel,pc`. Tarda unos 10 min por cada 6 rubros; conviene partirlo en dos mitades.
+- `pruebas/barrido.js` (Playwright): recorre los 13 rubros en teléfono y PC con la demo, abre todas las pantallas, los temas de Ajustes y las hojas principales, y hace una venta. Anota errores de consola, textos raros (`undefined`, `NaN`) y desbordes. Uso: `node pruebas/barrido.js "Ferretería,Barbería" tel,pc`. Tarda unos 10 min por cada 6 rubros; conviene partirlo en dos mitades.
 - `pruebas/contrasenas.js`: avisos de contraseña y de correo sin confirmar, con respuestas de Supabase simuladas. `PC=1` para computadora.
 - `pruebas/teclado.js`: teclado simulado en iPhone, Android y celular chico; cada campo debe quedar a la vista, sin barras encima ni saltos.
 - Último resultado (25 nov 2026): 12 rubros × teléfono y PC, **sin problemas**.
