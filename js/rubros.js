@@ -97,7 +97,15 @@ export const RUBROS = [
     mods: ['inventario', 'servicios', 'variantes', 'promos', 'ordenes'], cat: 'online', nombre: 'Estampa Store' },
   { id: 'indep', t: 'indep', n: 'Independiente', i: 'indep', c: 'azu', ex: 'Diseño, fotos, clases, consultoría',
     kw: ['disen', 'fotograf', 'clase', 'profesor', 'consult', 'asesor', 'freelance', 'abogad', 'contador', 'psicolog', 'entrenador', 'nutricion'],
-    mods: ['cotizaciones', 'servicios', 'agenda', 'fiado', 'ordenes'], cat: 'indep', nombre: 'Ana Ruiz Estudio' }
+    mods: ['cotizaciones', 'servicios', 'agenda', 'fiado', 'ordenes'], cat: 'indep', nombre: 'Ana Ruiz Estudio' },
+  // Neutral: para cualquier negocio de servicios que no está en la lista. Trae inventario por si venden
+  // algún producto, y lo que usa quien atiende clientes: servicios, citas, presupuestos y trabajos por entregar.
+  { id: 'servicio', t: 'citas', n: 'Otro servicio', i: 'orden', c: 'ver', ex: 'Lavandería, limpieza, eventos, fletes',
+    kw: ['servicio', 'lavander', 'tintorer', 'limpieza', 'fumiga', 'mudanz', 'flete', 'evento', 'decorac', 'alquiler', 'imprent', 'agencia', 'academ', 'gimnas', 'transport', 'jardin', 'autolavado', 'lavado', 'turism', 'encomiend', 'cerrajer', 'refrigerac', 'vigilanc', 'mantenim'],
+    mods: ['inventario', 'servicios', 'agenda', 'cotizaciones', 'ordenes', 'fiado', 'caja'], nombre: 'Servicios del Valle', ventas: 6,
+    cat: [['SB', 'Servicio básico', 10, 2, -1, 0, 60, 8], ['SC', 'Servicio completo', 25, 5, -1, 0, 120, 6], ['SU', 'Servicio urgente', 30, 5, -1, 0, 60, 2],
+      ['HT', 'Hora de trabajo', 12, 0, -1, 0, 60, 6], ['VD', 'Visita a domicilio', 15, 3, -1, 0, 60, 5], ['TR', 'Traslado', 5, 2, -1, 0, 0, 4]],
+    grupos: [['Servicios', ['SB', 'SC', 'SU', 'HT']], ['A domicilio', ['VD', 'TR']]] }
 ];
 export const rubro = id => RUBROS.find(r => r.id === id) || null;
 
@@ -120,10 +128,13 @@ export function adivinarRubro(texto) {
 // Funciones encendidas de un negocio: las del rubro (o las de antes) más lo que la persona cambió.
 // “nuevos”: funciones que el rubro trae encendidas de fábrica desde el 1 dic 2026 (pedido del dueño, como la maqueta).
 // Solo para negocios creados desde entonces: los que ya existían siguen igual.
-const CORTE_NUEVOS = Date.UTC(2026, 11, 1, 14, 30);
+const CORTE_NUEVOS = Date.UTC(2026, 11, 1, 14, 30), CORTE_INVENTARIO = Date.UTC(2026, 11, 4, 21, 30);
 export function modulosDe(neg) {
   const r = rubro(neg && neg.rubro), base0 = r ? r.mods : (BASE[(neg && neg.tipo) || 'tienda'] || TODOS);
-  const base = r && r.nuevos && !(neg && neg.creado && neg.creado < CORTE_NUEVOS) ? base0.concat(r.nuevos) : base0;
+  let base = r && r.nuevos && !(neg && neg.creado && neg.creado < CORTE_NUEVOS) ? base0.concat(r.nuevos) : base0;
+  // Inventario encendido de fábrica en todos los rubros (pedido del dueño, 4 dic 2026), por si venden algún producto.
+  // Solo para negocios nuevos: los que ya existían siguen como estaban.
+  if (r && !base.includes('inventario') && !(neg && neg.creado && neg.creado < CORTE_INVENTARIO)) base = ['inventario'].concat(base);
   const m = {}; MODULOS.forEach(x => { m[x.k] = base.includes(x.k); });
   return Object.assign(m, (neg && neg.mods) || {});
 }

@@ -102,7 +102,7 @@ export function Inicio({ tel }) {
       </button>`; };
     cuerpo = html`<div class="pila" style="gap:10px">
       <label class="buscador" style="background:var(--surface);min-height:54px;border-radius:18px"><${Icono} n="buscar" t=${18} c="var(--muted)" /><input type="search" value=${busca} placeholder="Ej.: barbería, vendo neveras, ferretería…" aria-label="A qué se dedica tu negocio" autocomplete="off" onInput=${e => { setBusca(e.target.value); const g = adivinarRubro(e.target.value); if (g.length && g[0].id !== c.rubro) pon({ rubro: g[0].id, tipo: g[0].t, mods: {} }); }} /></label>
-      ${busca.trim().length >= 3 && html`<span class="sub entra" style="padding:0 4px">${sug.length ? 'Te sugerimos:' : 'No lo encontré: elige el más parecido. Todo se ajusta después.'}</span>`}
+      ${busca.trim().length >= 3 && html`<span class="sub entra" style="padding:0 4px">${sug.length ? 'Te sugerimos:' : 'No lo encontré. Elige el más parecido, u “Otro servicio” si lo tuyo es un servicio.'}</span>`}
       ${sug.map(Tarjeta)}
       ${sug.length > 0 && html`<span class="sub" style="padding:6px 4px 0">Otros rubros</span>`}
       ${resto.map((r, k) => Tarjeta(r, k + sug.length))}
@@ -143,7 +143,7 @@ export function Inicio({ tel }) {
   if (paso === 'listo') cuerpo = html`<div class="pila" style="gap:12px">
     <div class="tarjeta" style="padding:14px 16px"><span class="sub" style="display:block;margin-bottom:10px">Siempre incluido</span>
       <div class="chips">${[['carrito', 'Vender y cobrar'], ['personas', 'Clientes'], ['dinero', 'Gastos'], ['candado', 'Cierre del día'], ['grafico', 'Reportes']].map(x => html`<span class="chip chico" style="cursor:default;color:var(--ink)"><${Icono} n=${x[0]} t=${14} c="var(--in)" />${x[1]}</span>`)}</div></div>
-    <${ListaFunciones} on=${mods} reco=${R ? R.mods.concat(R.nuevos || []) : []} rubroN=${R ? R.n : ''} onCambio=${(m, v) => pon({ mods: Object.assign({}, c.mods, { [m.k]: v }) })} />
+    <${ListaFunciones} on=${mods} reco=${R ? ['inventario'].concat(R.mods, R.nuevos || []) : []} rubroN=${R ? R.n : ''} onCambio=${(m, v) => pon({ mods: Object.assign({}, c.mods, { [m.k]: v }) })} />
     ${demo && html`<div class="tarjeta" style="padding:4px 16px"><${Interruptor} on=${ejemplo} onCambio=${setEjemplo} titulo="Llenar con un mes de ventas de ejemplo" sub="Solo para mostrar la app: trae ventas, clientes y dos empleados inventados (Carla, PIN 1111, y Luis, PIN 2222)." /></div>`}
   </div>`;
 
