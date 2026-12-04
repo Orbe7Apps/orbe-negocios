@@ -306,7 +306,11 @@ const ORDENES_EJ = {
     ['Apartado: lavadora 12 kg', 'Paga en 3 partes. Retira al terminar de pagar.', [['Lavadora 12 kg', 380]], 'recibida', 14, 130]],
   ferreteria: [['Encargo: 20 sacos de cemento', 'Para la obra de la calle 5. Entregar en camión.', [['Cemento gris 42,5 kg', 9.8, 20]], 'proceso', 1, 100],
     ['Corte de 6 láminas de vidrio', 'Medidas en la nota del cliente.', [['Corte de vidrio', 4, 6]], 'lista', 0, 0],
-    ['Pedido: cerámica para baño', '18 m² de cerámica 60x60 gris.', [['Cerámica 60x60', 12.5, 18]], 'recibida', 4, 50]]
+    ['Pedido: cerámica para baño', '18 m² de cerámica 60x60 gris.', [['Cerámica 60x60', 12.5, 18]], 'recibida', 4, 50]],
+  servicio: [['Servicio completo — casa de María', 'Dos plantas. Llevar escalera.', [['Servicio completo', 25], ['Traslado', 5]], 'proceso', 0, 10],
+    ['Servicio urgente — oficina centro', 'Lo necesitan antes de las 5.', [['Servicio urgente', 30]], 'lista', 0, 15],
+    ['Visita a domicilio — revisar y presupuestar', '', [['Visita a domicilio', 15]], 'recibida', 1, 0],
+    ['Servicio básico — local comercial', 'Abren a las 9.', [['Servicio básico', 10], ['Hora de trabajo', 12, 2]], 'recibida', 3, 0]]
 };
 // Citas de ejemplo: las de hoy (algunas ya atendidas) y las de los próximos dos días.
 function citasEjemplo(r, productos, clientes, perfiles, hoy0, ahora) {
@@ -425,7 +429,7 @@ function ejemplo(neg, productos, D, perfiles) {
     ventas.sort((a, b) => a.t - b.t); ventas.forEach((v, i) => { v.n = 1001 + i; });
   }
   // Órdenes de ejemplo (se ven si el negocio usa órdenes): una atrasada, una lista y dos recién recibidas.
-  const taller = neg.rubro ? ['taller', 'indep'].includes(neg.rubro) : neg.tipo === 'citas' || neg.tipo === 'indep', hora17 = d => { const x = new Date(hoy0 + d * DIA); x.setHours(17, 0, 0, 0); return x.getTime(); };
+  const taller = neg.rubro ? ['taller', 'indep', 'servicio'].includes(neg.rubro) : neg.tipo === 'citas' || neg.tipo === 'indep', hora17 = d => { const x = new Date(hoy0 + d * DIA); x.setHours(17, 0, 0, 0); return x.getTime(); };
   const ej = !mods.ordenes ? [] : ORDENES_EJ[neg.rubro] ? ORDENES_EJ[neg.rubro]
     : taller
     ? [['Laptop HP 15 — no enciende', 'Con cargador. Rayón en la tapa.', [['Diagnóstico', 15], ['Puerto de carga', 35], ['Mano de obra', 35]], 'proceso', -1, 40],

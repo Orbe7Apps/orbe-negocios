@@ -12,7 +12,7 @@ import { tieneGuia } from './guias.js';
 // img: captura en img/ayuda/<img>.webp (se ve arriba de los pasos).
 const ejemplo = x => { const p = (x.S.productos || []).find(y => !y.borrado); return p ? p.n : x.T.inv ? 'un producto' : 'un servicio'; };
 const conCitas = x => x.T.mod('agenda');
-const esTaller = x => ['taller', 'indep'].includes(x.S.negocio.rubro) || x.T.id === 'citas';
+const esTaller = x => ['taller', 'indep', 'servicio'].includes(x.S.negocio.rubro) || x.T.id === 'citas';
 // Con tasa propia (u otra para cobrar en Bs) todos los Bs salen con esa; la BCV queda solo como dato.
 const conTasaPropia = x => !!(x.D && x.D.seg);
 const nombreSeg = x => conTasaPropia(x) ? x.D.seg.n : '';
