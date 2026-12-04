@@ -59,7 +59,7 @@ export function Hoy() {
   // Caja sin fondo: se sugiere anotar con cuánto efectivo se empieza (no obliga).
   if (T.mod('caja') && !cierre && !cajaAbierta() && puede('vender') && S.negocio.pays.some(m => /Efectivo/.test(m))) pendientes.push({ i: 'billete', t: 't-vio', txt: 'Abre la caja', sub: 'Anota con cuánto efectivo empiezas para que el cierre cuadre', go: () => abrir('movCaja', { tipo: 'fondo' }) });
   // El cierre solo tiene sentido si hubo movimiento hoy (en una cuenta nueva sería ruido).
-  if (puede('cierre') && (r.n > 0 || cajaAbierta() || cierre)) pendientes.push(cierre ? { i: 'check', t: 't-ver', txt: 'Día cerrado', sub: 'Cerraste a las ' + hora(cierre.t), go: null } : { i: 'candado', t: 't-ver', txt: 'Cierre del día', sub: 'Cuenta la caja cuando cierres', go: () => abrir('cierre') });
+  if (puede('cierre') && (r.n > 0 || r.total > 0 || cajaAbierta() || cierre)) pendientes.push(cierre ? { i: 'check', t: 't-ver', txt: 'Día cerrado', sub: 'Cerraste a las ' + hora(cierre.t), go: null } : { i: 'candado', t: 't-ver', txt: 'Cierre del día', sub: 'Cuenta la caja cuando cierres', go: () => abrir('cierre') });
 
   // Órdenes: las atrasadas y las que se entregan hoy van a “Para hacer hoy”.
   if (puede('ordenes') && T.mod('ordenes')) {
@@ -113,7 +113,7 @@ export function Hoy() {
       : p.i === 'candado' ? (/PIN/.test(p.txt) ? 'Poner el PIN' : 'Cerrar el día') : p.i === 'calendario' ? (/cita/i.test(p.txt) ? 'Ver la cita' : 'Ver la cuenta') : 'Ver';
     return { t, fn: p.go }; };
   const FraseHoy = html`<${Frase} accion=${enLinea ? accionHoy(primero) : null}>${!enLinea ? html`<b class="a">Sin internet.</b> Sigue vendiendo: todo se guarda y se sube solo cuando vuelva.`
-    : html`${tel ? saludoTxt + (nom ? ', ' + nom : '') + '. ' : ''}${r.n ? html`Llevas <b class="v num">${D.m(r.total)}</b> en ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}.` : 'Aún no hay ventas hoy.'}${primero ? (primero.txt.includes(':') ? html` <b>${primero.txt}</b>.` : html` Lo primero: <b>${bajar(primero.txt)}</b>.`) : r.n ? ' Todo está al día.' : ''}`}</${Frase}>`;
+    : html`${tel ? saludoTxt + (nom ? ', ' + nom : '') + '. ' : ''}${r.n ? html`Llevas <b class="v num">${D.m(r.total)}</b> en ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}.` : r.total > 0 ? html`Llevas <b class="v num">${D.m(r.total)}</b> en abonos.` : 'Aún no hay ventas hoy.'}${primero ? (primero.txt.includes(':') ? html` <b>${primero.txt}</b>.` : html` Lo primero: <b>${bajar(primero.txt)}</b>.`) : r.n ? ' Todo está al día.' : ''}`}</${Frase}>`;
 
   const nVentas = tel ? 3 : 5;
   const Recientes = html`<div class="tarjeta" style="padding-bottom:6px">
@@ -126,7 +126,7 @@ export function Hoy() {
   const nf2 = new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const conAnillos = !ajustesMeta(S).apagada, metaV = conAnillos ? metaDeHoy(S, suc) : 0;
   const pMeta = metaV > 0 ? Math.round(r.total / metaV * 100) : null;
-  const pGan = r.total ? Math.round(r.ganancia / r.total * 100) : 0, pCob = r.total ? Math.round((r.total - r.fiado) / r.total * 100) : 0;
+  const pGan = r.vendido ? Math.round(r.ganancia / r.vendido * 100) : 0, pCob = r.total ? Math.round((r.total - r.fiado) / r.total * 100) : 0;
   // Contra un día normal: el mismo día de la semana de las 4 semanas anteriores, hasta esta misma hora.
   const hoyDS = diaSemana(Date.now()), hastaAhora = Date.now() - hoy0;
   const previos = serieDias(29, suc).slice(0, -1).filter(d => diaSemana(d.t) === hoyDS && d.total > 0).map(d => resumen(d.t, d.t + hastaAhora, suc).total);
@@ -150,7 +150,7 @@ export function Hoy() {
     : html`<button type="button" class="tchip pri hero-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><small>Tus precios · ${nomT}</small><b class="num">${preT}${nf2.format(D.tasa)}</b></button>`}
   </div>`;
   // Tres cifras que se tocan (según los permisos y funciones del negocio).
-  const pctGan = r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : 'sin ventas todavía';
+  const pctGan = r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : 'sin ventas todavía';
   const promK = ['Promedio', D.m(r.ticket), '', () => abrir('ventasDia'), 'por venta · ' + r.n + (r.n === 1 ? ' venta' : ' ventas')];
   const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', () => abrir('ventasDia'), pctGan] : promK,
     verGan ? promK : T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes'), deben.length + (deben.length === 1 ? ' cliente' : ' clientes')]

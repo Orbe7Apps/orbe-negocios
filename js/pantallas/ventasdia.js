@@ -91,6 +91,7 @@ export function VentasDia({ d, cerrar }) {
         <span class="vend-eti">${otros ? (esHoy ? 'Vendido hoy' : 'Vendido el ' + largo(dia).replace(/\.$/, '')) : 'Vendido hoy'}${E ? ' · ' + (suc || 'Todos los locales') : ''} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
         <b class="num vend-big">${D.m(r.total)}</b>
         ${otraMoneda && html`<span class="vend-bs num">${otraMoneda}</span>`}
+        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos a órdenes y apartados</span>`}
       </section>
       <div class="kpis-hoy" key=${'k' + dia} data-guia="dia-cifras">${cifras.map((k, i) => html`<div class="kpi-hoy entra" style=${{ '--i': i + 1, cursor: 'default' }}><span class="kpi-eti">${k[0]}</span><b class="num" style=${{ color: k[2] || 'var(--ink)' }}>${k[1]}</b></div>`)}</div>
       <section class="tarjeta entra" style="--i:4;box-shadow:none;border:1px solid var(--line)" key=${'g' + dia} data-guia="dia-grafico">
