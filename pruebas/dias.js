@@ -59,7 +59,7 @@ const PC = process.env.PC === '1';
   const cuadra = await p.evaluate(async () => {
     const d = await import('/js/datos.js'), DIA = 86400000, a = d.inicioDia(Date.now()) - 3 * DIA, r = d.resumen(a, a + DIA, '');
     const vs = d.leer().ventas.filter(v => v.t >= a && v.t < a + DIA && !v.anulada).reduce((s, v) => s + v.total, 0);
-    return Math.abs(r.total - vs) < 0.01;
+    return Math.abs(r.vendido - vs) < 0.01;
   });
   if (!cuadra) mal('el total del día no cuadra con las ventas'); else bien('total del día cuadra');
 

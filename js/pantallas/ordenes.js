@@ -175,8 +175,8 @@ export function Orden({ d, cerrar }) {
     const items = o.items.map(it => Object.assign({}, it)), tt = totales(items, S.negocio, P);
     if (!items.length) { avisar('Agrega los trabajos o productos antes de entregar'); return; }
     if (D.redondo(tt.total - ant) <= 0.004) {
-      const venta = vender({ items, pagos: [{ m: 'Anticipo', v: D.redondo(tt.total) }], cli: o.cli, suc: o.suc, total: tt.total });
-      venta.orden = o.id; venta.imp = tt.imp; venta.impTxt = tt.txt;
+      const venta = vender({ items, pagos: [{ m: 'Anticipo', v: D.redondo(tt.total) }], cli: o.cli, suc: o.suc, total: tt.total, orden: o.id });
+      venta.imp = tt.imp; venta.impTxt = tt.txt;
       entregarOrden(o.id, venta.id);
       c(() => { avisar(numeroOrden(o) + ' entregada: ya estaba pagada'); abrir('recibo', { venta, nueva: true }); });
       return;

@@ -135,8 +135,7 @@ function Cobrar({ d, cerrar }) {
       return;
     }
     const items = d.items.map(it => Object.assign({}, it));
-    const venta = vender({ items, pagos: (anticipo > 0 ? [{ m: 'Anticipo', v: anticipo }] : []).concat(total > 0 ? partes : []), cli, suc: suc || S.negocio.sucursales[0], fiado: fiado || usaSaldo > 0, total: total + anticipo, igtf });
-    if (d.orden) venta.orden = d.orden;
+    const venta = vender({ items, pagos: (anticipo > 0 ? [{ m: 'Anticipo', v: anticipo }] : []).concat(total > 0 ? partes : []), cli, suc: suc || S.negocio.sucursales[0], fiado: fiado || usaSaldo > 0, total: total + anticipo, igtf, orden: d.orden });
     if (conPro && pro) guardarAtendio(venta.id, pro);
     // Lo que se ahorró por promociones y descuentos queda en la venta (sale en el recibo).
     const ahorro = D.redondo(items.reduce((a, it) => a + (it.pLista != null ? it.q * (it.pLista - it.p) : 0), 0));
@@ -436,10 +435,10 @@ function Cierre({ d, cerrar }) {
   const turno = !!d.turno, tu = turnoActual();
   const hoy0 = inicioDia(Date.now()), desde = turno ? tu.desde : hoy0;
   const r0 = resumen(desde, Date.now() + 1, '');
-  // Lo que entró: ventas y abonos de clientes, por forma de pago.
+  // Lo que entró: ventas y abonos de clientes, por forma de pago (los de órdenes ya vienen en el resumen).
   const porPago = Object.assign({}, r0.porPago);
-  S.abonos.filter(a => a.t >= desde).forEach(a => pagosDeAbono(a).forEach(p => { porPago[p.m] = (porPago[p.m] || 0) + p.v; }));
-  // Lo que se pagó con el anticipo de una orden ya entró a la caja el día del anticipo.
+  S.abonos.filter(a => a.t >= desde && !a.ord && !a.deOrden).forEach(a => pagosDeAbono(a).forEach(p => { porPago[p.m] = (porPago[p.m] || 0) + p.v; }));
+  // Lo que se pagó con el anticipo de un apartado ya entró a la caja el día del abono.
   delete porPago.Anticipo;
   const r = Object.assign({}, r0, { porPago });
   // El efectivo esperado suma el fondo, los ingresos y los ajustes, y resta retiros y gastos pagados en efectivo.
@@ -476,6 +475,7 @@ function Cierre({ d, cerrar }) {
         <span class="sub">${turno ? 'Vendido en este turno · desde las ' + hora(inicioVisible(desde)) : 'Vendido hoy'} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
         <b class="num cierre-total">${D.m(r.total)}</b>
         ${D.dual && html`<span class="sub num">${D.s(r.total)}</span>`}
+        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos a órdenes</span>`}
         <div class="cierre-cifras">${cifras.map(k => html`<div><span class="sub">${k[0]}</span><b class="num" style=${{ color: k[2] }}>${k[1]}</b></div>`)}</div>
       </div>
 
