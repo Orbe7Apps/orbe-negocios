@@ -2,7 +2,7 @@
 // Regla de Orbe: si algo se daña al cargar, se aparta y nunca se borra.
 import { useState, useEffect } from './lib/preact-htm.js';
 import { pais, tipo, dinero, TASA_VE_RESPALDO, esDivisa, EUR_USD } from './paises.js';
-import { ROLES_BASE, PERMISOS } from './permisos.js';
+import { ROLES_BASE, PERMISOS, ROL_MESONERO } from './permisos.js';
 import { rubro, modulosDe } from './rubros.js';
 import { encadenar, revisar, firmaVenta, firmaRegistro, firmaCierre, sha256 } from './hash.js';
 
@@ -11,7 +11,7 @@ const CLAVE = /[?&]demo\b/.test(location.search) ? 'orbe-negocios-demo' : 'orbe-
 const subs = new Set();
 let S = vacio();
 
-function vacio() { return { v: 2, negocio: null, productos: [], clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], ordenes: [], cotizaciones: [], citas: [], solicitudes: [], movCaja: [], turnos: [], promos: [], planes: [], perfiles: [], roles: ROLES_BASE(), registro: [], ajustes: { tema: 'auto', perfil: '' }, tasa: { modo: 'auto', valor: 0, fuente: 'oficial', fecha: '' }, tasas: {}, historialTasas: [], grupos: [] }; }
+function vacio() { return { v: 2, negocio: null, productos: [], clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], ordenes: [], cotizaciones: [], citas: [], solicitudes: [], movCaja: [], turnos: [], promos: [], planes: [], perfiles: [], roles: ROLES_BASE(), registro: [], ajustes: { tema: 'auto', perfil: '' }, tasa: { modo: 'auto', valor: 0, fuente: 'oficial', fecha: '' }, tasas: {}, historialTasas: [], grupos: [], cuentas: [], comandas: [] }; }
 // Datos guardados con versiones anteriores: se completan sin perder nada.
 function migrar(d) {
   if (!Array.isArray(d.roles) || !d.roles.length) d.roles = ROLES_BASE();
@@ -35,6 +35,9 @@ function migrar(d) {
   if (Array.isArray(d.perfiles) && d.perfiles.some(p => p.pin && !esPinCifrado(p.pin))) d.perfiles = d.perfiles.map(p => p.pin && !esPinCifrado(p.pin) ? Object.assign({}, p, { pin: cifrarPin(p.id, p.pin) }) : p);
   if (!Array.isArray(d.movCaja)) d.movCaja = [];
   if (!Array.isArray(d.promos)) d.promos = [];
+  // Mesas y comandas (restaurante): cuentas abiertas por mesa y comandas a cocina.
+  if (!Array.isArray(d.cuentas)) d.cuentas = [];
+  if (!Array.isArray(d.comandas)) d.comandas = [];
   if (Array.isArray(d.perfiles) && d.perfiles.some(p => !p.id)) d.perfiles = d.perfiles.map(p => p.id ? p : Object.assign({}, p, { id: 'u' + Math.random().toString(36).slice(2, 10) }));
   // Productos guardados sin id por un error anterior: se les da uno (sus ventas los nombran por nombre).
   if (Array.isArray(d.productos) && d.productos.some(p => !p.id)) d.productos = d.productos.map(p => p.id ? p : Object.assign({}, p, { id: 'p' + Math.random().toString(36).slice(2, 10) }));
@@ -225,6 +228,7 @@ export function diaClave(t) { const d = new Date(t); return d.getFullYear() + '-
 export function inicioDia(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
 const DIA = 86400000;
 const id = () => Math.random().toString(36).slice(2, 10);
+export const nuevoId = () => id();
 
 // ---------- catálogos de ejemplo (precios de referencia en dólares) ----------
 // [abreviatura, nombre, precio, costo, existencia, mínimo, minutos, popularidad]
@@ -281,12 +285,13 @@ export function crearNegocio(cfg, conEjemplo) {
   if (conEjemplo) perfiles.push(
     { id: 'u1', n: 'Carla Méndez', rol: 'encargado', pin: cifrarPin('u1', '1111'), sucs: [], creado: Date.now() },
     { id: 'u2', n: 'Luis Pino', rol: 'cajero', pin: cifrarPin('u2', '2222'), sucs: sucursales.length > 1 ? [sucursales[0]] : [], creado: Date.now() });
+  if (conEjemplo && T.id === 'comida') perfiles.push({ id: 'u3', n: 'Pedro Rojas', rol: 'mesonero', pin: cifrarPin('u3', '3333'), sucs: [], creado: Date.now() });
   // Cuenta nueva: vacía. Los productos y grupos del rubro solo se cargan con el ejemplo
   // (sin ejemplo, se ofrecen como sugerencias para agregar con un toque).
   if (!conEjemplo) { productos.length = 0; gruposEj = []; }
   const grupos = gruposEj.map((g, i) => ({ id: 'g' + i, n: g[0], c: i }));
   productos.forEach(p => { const i = gruposEj.findIndex(g => g[1].includes(p.ab)); if (i >= 0) p.g = 'g' + i; });
-  const cT = S.tasa.valor || (P.id === 'VE' ? TASA_VE_RESPALDO : P.r), base = { grupos, negocio, productos: productos.map(({ pop, ...p }) => Object.assign(p, { cT })), clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], perfiles, roles: ROLES_BASE(), registro: [], ajustes: Object.assign({}, S.ajustes, { perfil: 'u0' }) };
+  const cT = S.tasa.valor || (P.id === 'VE' ? TASA_VE_RESPALDO : P.r), base = { grupos, negocio, productos: productos.map(({ pop, ...p }) => Object.assign(p, { cT })), clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], perfiles, roles: ROLES_BASE().concat(T.id === 'comida' ? [ROL_MESONERO()] : []), registro: [], cuentas: [], comandas: [], ajustes: Object.assign({}, S.ajustes, { perfil: 'u0' }) };
   // Países con moneda inestable sin fuente automática: la tasa arranca con la de referencia y se escribe a mano.
   if (P.usd2 && P.id !== 'AR') base.tasa = { modo: 'manual', valor: P.r, fuente: 'oficial', fecha: diaClave(Date.now()) };
   if (conEjemplo) Object.assign(base, ejemplo(negocio, productos, D, perfiles));
@@ -973,7 +978,7 @@ export function cerrarDia(contado, resumen) {
   const hoy = S.ventas.filter(v => v.t >= inicioDia(Date.now()));
   const z = { id: id(), n, t: Date.now(), dia: diaClave(Date.now()), contado, resumen, por: S.ajustes.perfil || '',
     desde: hoy.length ? hoy[0].n : 0, hasta: hoy.length ? hoy[hoy.length - 1].n : 0, anuladas: hoy.filter(v => v.anulada).length,
-    impuestos: hoy.filter(v => !v.anulada).reduce((a, v) => a + (v.imp || 0), 0), igtf: hoy.filter(v => !v.anulada).reduce((a, v) => a + (v.igtf || 0), 0) };
+    impuestos: hoy.filter(v => !v.anulada).reduce((a, v) => a + (v.imp || 0), 0), igtf: hoy.filter(v => !v.anulada).reduce((a, v) => a + (v.igtf || 0), 0), prop: hoy.filter(v => !v.anulada).reduce((a, v) => a + (v.prop || 0), 0) };
   cambiar(s => ({ cierres: s.cierres.concat([z]) }));
   return z;
 }

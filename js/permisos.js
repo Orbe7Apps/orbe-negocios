@@ -7,6 +7,7 @@ export const PERMISOS = [
   { k: 'fiado', n: 'Fiar o vender a crédito', g: 'Ventas', i: 'reloj' },
   { k: 'descuentos', n: 'Dar descuentos y cambiar precios al vender', g: 'Ventas', i: 'porciento', delicado: 'puede bajar precios y dar descuentos al vender' },
   { k: 'ordenes', n: 'Órdenes de trabajo y pedidos', g: 'Ventas', i: 'lista' },
+  { k: 'mesas', n: 'Tomar pedidos en mesas y mandarlos a cocina', g: 'Ventas', i: 'mesa' },
   { k: 'clientes', n: 'Agregar clientes y anotar abonos', g: 'Clientes', i: 'personas' },
   { k: 'ganancias', n: 'Ver ganancias, costos y reportes', g: 'Dinero', i: 'grafico', delicado: 've cuánto ganas, tus costos y todos los reportes' },
   { k: 'gastos', n: 'Anotar gastos y pagar cuentas', g: 'Dinero', i: 'dinero' },
@@ -20,13 +21,16 @@ export const PERMISOS = [
   { k: 'equipo', n: 'Crear perfiles y dar permisos', g: 'Administración', i: 'escudo', principal: true, delicado: 'puede crear perfiles y dar permisos (incluso a sí mismo)' }
 ];
 
+// Rol Mesonero (restaurantes): toma pedidos en las mesas y los manda a cocina; cobrar es aparte.
+export const ROL_MESONERO = () => ({ id: 'mesonero', n: 'Mesonero', p: con(['mesas']) });
+
 const todo = v => PERMISOS.reduce((o, p) => (o[p.k] = v, o), {});
 const con = ks => PERMISOS.reduce((o, p) => (o[p.k] = ks.includes(p.k), o), {});
 export const ROLES_BASE = () => [
   { id: 'dueno', n: 'Dueño', fijo: true, p: todo(true) },
   { id: 'admin', n: 'Administrador', p: todo(true) },
-  { id: 'encargado', n: 'Encargado', p: con(['vender', 'anular', 'fiado', 'descuentos', 'ordenes', 'clientes', 'gastos', 'cierre', 'reponer']) },
-  { id: 'cajero', n: 'Cajero', p: con(['vender']) }
+  { id: 'encargado', n: 'Encargado', p: con(['vender', 'mesas', 'anular', 'fiado', 'descuentos', 'ordenes', 'clientes', 'gastos', 'cierre', 'reponer']) },
+  { id: 'cajero', n: 'Cajero', p: con(['vender', 'mesas']) }
 ];
 
 // En un aparato del equipo (cuenta propia del aparato, no la del dueño) nadie administra el equipo ni los permisos:
@@ -43,6 +47,8 @@ export function puede(S, perfil, k) {
   const r = rolDe(S, perfil);
   // Confirmar pagos es nuevo: los roles guardados antes lo heredan de “Cambiar los ajustes del negocio”.
   if (k === 'confirmar' && r && r.p.confirmar === undefined) return !!r.p.ajustes;
+  // Mesas es nuevo: los roles guardados antes lo heredan de “Vender y cobrar”.
+  if (k === 'mesas' && r && r.p.mesas === undefined) return !!r.p.vender;
   return !!(r && r.p[k]);
 }
 // Qué puede tocar quien administra: el dueño todo; un administrador no cambia al dueño ni a otros administradores,

@@ -40,6 +40,7 @@ export function lineasRecibo(v, { S, P, D }) {
   if (n.dir) L.push({ t: n.dir, c: 1 });
   if (n.tel) L.push({ t: 'Tel. ' + n.tel, c: 1 });
   L.push({ sep: '-' }, { a: (v.dev ? 'DEVOLUCION' : 'RECIBO') + ' #' + v.n, b: fecha, n: 1 });
+  if (v.mesa) L.push({ t: v.mesa });
   if (v.anulada) L.push({ t: '*** ANULADA ***', c: 1, n: 1 });
   if (cli) L.push({ t: 'Cliente: ' + cli.n });
   if (at) L.push({ t: 'Atendió: ' + at.n.split(' ')[0] + (n.sucursales.length > 1 ? ' · ' + v.suc : '') });
@@ -57,8 +58,9 @@ export function lineasRecibo(v, { S, P, D }) {
   L.push({ a: 'TOTAL', b: D.m(v.total), g: 1, n: 1 });
   if (D.dual) { const l = D.bs(v.total); l.forEach(x => L.push({ a: l.length > 1 ? (x.n[0].toUpperCase() + x.n.slice(1)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('€', 'EUR') : '', b: x.t })); }
   if (v.igtf > 0) L.push({ a: 'IGTF 3% (divisas)', b: D.m(v.igtf) });
+  if (v.prop > 0) L.push({ a: 'Propina', b: D.m(v.prop) });
   v.pagos.forEach(p => L.push({ a: p.m + (p.ref ? ' Ref ' + p.ref : ''), b: D.m(p.v) }));
-  if (v.recibido > 0 && !v.vueltoSaldo) L.push({ a: 'Recibido', b: D.m(v.recibido) }, { a: 'Vuelto', b: D.m(v.recibido - v.total - (v.igtf || 0)) });
+  if (v.recibido > 0 && !v.vueltoSaldo) L.push({ a: 'Recibido', b: D.m(v.recibido) }, { a: 'Vuelto', b: D.m(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0)) });
   if (v.vueltoSaldo > 0) L.push({ a: 'Vuelto a favor', b: D.m(v.vueltoSaldo) });
   L.push({ sep: '-' }, { t: '¡Gracias por tu compra!', c: 1 }, { t: 'COMPROBANTE NO FISCAL', c: 1 });
   if (v.h) L.push({ t: 'Firma ' + v.h.slice(0, 16), c: 1 });
@@ -79,6 +81,7 @@ export function lineasZ(z, { S, P, D }) {
   L.push({ sep: '-' });
   if (z.impuestos) L.push({ a: P.tax[0] + ' cobrado', b: D.m(z.impuestos) });
   if (z.igtf) L.push({ a: 'IGTF', b: D.m(z.igtf) });
+  if (z.prop) L.push({ a: 'Propinas (aparte)', b: D.m(z.prop) });
   L.push({ a: 'TOTAL', b: D.m(z.resumen ? z.resumen.total : 0), g: 1, n: 1 });
   const dif = z.resumen && z.resumen.dif;
   L.push({ a: dif ? (dif < 0 ? 'Faltante en caja' : 'Sobrante en caja') : 'Caja', b: dif ? D.m(Math.abs(dif)) : 'cuadra' });

@@ -14,8 +14,8 @@ export function Equipo() {
   const { S, D, E, T, tel, abrir, yo, puede } = useApp();
   const N = useNube();
   // Si una función está apagada (fiado, órdenes, inventario), su permiso sale apagado con el aviso de dónde encenderla.
-  const DEP = { fiado: 'fiado', ordenes: 'ordenes', reponer: 'inventario' }, visible = pm => pm.k !== 'tasas' || D.dual;
-  const NOM_FUN = { fiado: 'Fiado y cuentas por cobrar', ordenes: 'Órdenes', inventario: 'Inventario' };
+  const DEP = { fiado: 'fiado', ordenes: 'ordenes', reponer: 'inventario', mesas: 'mesas' }, visible = pm => pm.k !== 'tasas' || D.dual;
+  const NOM_FUN = { fiado: 'Fiado y cuentas por cobrar', ordenes: 'Órdenes', inventario: 'Inventario', mesas: 'Mesas y comandas' };
   const falta = pm => DEP[pm.k] && !T.mod(DEP[pm.k]) ? 'Primero enciende “' + NOM_FUN[DEP[pm.k]] + '” en Ajustes → Funciones' : pm.k === 'confirmar' && !S.negocio.pedirRef ? 'Se usa con “Pedir referencia” encendido (Ajustes → Formas de pago)' : '';
   const roles = S.roles;
   const editables = roles.filter(r => !r.fijo);

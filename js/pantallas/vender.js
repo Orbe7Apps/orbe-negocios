@@ -6,8 +6,9 @@ import { Frase } from '../guias.js';
 import { Icono, avisar, TONOS, hora, FotoProd, DibujoProd, CabezaPegada, volarAlCarro } from '../ui.js';
 import { CatalogoVacio } from './empezar.js';
 import { estadoNube, estadoPlan } from '../nube.js';
-import { resumen, inicioDia, listaProductos, sigNumero, porCodigo, promosVigentes, promoAplica, guardarProducto, marcarCotizacion, numeroCot, apartadas } from '../datos.js';
+import { leer, resumen, inicioDia, listaProductos, sigNumero, porCodigo, promosVigentes, promoAplica, guardarProducto, marcarCotizacion, numeroCot, apartadas } from '../datos.js';
 import { nuevoCarrito, lineasDe, cuantos, porPeso, fraccion, verQ, existencia } from '../carrito.js';
+import { guardarCarritoMesa, nombreCuenta } from './mesas.js';
 import { FilaVenta } from './hojas.js';
 import { ChipTasa } from './tasas.js';
 import { FiltroGrupos, filtrarGrupo, textosProducto, grupoDe, colorGrupo, suaveGrupo, iniciales2, tonoProd } from './grupos.js';
@@ -47,11 +48,17 @@ function carritoConPrecios(cart, prods) {
   return JSON.parse(JSON.stringify(Object.assign({}, cart, { meta })));
 }
 
-export function Vender() {
+// mesa: la cuenta de una mesa (restaurante). Se usa la misma pantalla de Pedido para agregar a la mesa:
+// el carrito es el de la mesa (se guarda en ella), sin cotizar ni vaciar; “Listo” vuelve a la mesa.
+export function Vender({ mesa, onListo } = {}) {
   const { S, P, T, D, tel, abrir, ir, suc, puede } = useApp();
-  const [cart, setCartRaw] = useState(carritoGuardado);
-  const setCart = c => { carritoGuardado = c; setCartRaw(c); };
-  const vaciar = () => { cotEnVenta = null; setCart(nuevoCarrito()); };
+  const [cartNormal, setCartRaw] = useState(carritoGuardado);
+  const deMesa = () => { const cu = mesa && (leer().cuentas || []).find(x => x.id === mesa.id); return (cu && cu.cart) || nuevoCarrito(); };
+  // El carrito más reciente (el escáner suma entre lecturas; en la mesa puede cambiar desde la hoja de notas).
+  const actual = () => mesa ? deMesa() : carritoGuardado;
+  const cart = mesa ? deMesa() : cartNormal;
+  const setCart = c => { if (mesa) { guardarCarritoMesa(mesa.id, c); return; } carritoGuardado = c; setCartRaw(c); };
+  const vaciar = () => { if (mesa) return; cotEnVenta = null; setCart(nuevoCarrito()); };
   useEffect(() => { const f = () => setCartRaw(carritoGuardado); window.addEventListener('orbe-carrito', f); return () => window.removeEventListener('orbe-carrito', f); }, []);
   const [q, setQ] = useState('');
   const [grupo, setGrupo] = useState('');
@@ -74,14 +81,16 @@ export function Vender() {
   const cantEn = (c, k) => (c.q[k] || 0);
   // Cambiar la cantidad de una línea (siempre sobre el carrito más reciente: el escáner suma entre lecturas).
   const ponCant = (k, x) => {
-    const c0 = carritoGuardado, qs = Object.assign({}, c0.q), meta = Object.assign({}, c0.meta);
+    const c0 = actual(), qs = Object.assign({}, c0.q), meta = Object.assign({}, c0.meta);
+    // En la mesa: lo que ya se mandó a cocina solo lo quita quien puede anular (sale como anulado en la próxima comanda).
+    if (mesa) { const cu = (leer().cuentas || []).find(y => y.id === mesa.id), e = cu && cu.env ? cu.env[k] || 0 : 0; if (x < e - 1e-9 && !puede('anular')) { avisar('Ya se mandó a cocina. Quitarlo necesita el permiso de anular'); return; } }
     if (x > 0) qs[k] = Math.round(x * 1000) / 1000; else { delete qs[k]; delete meta[k]; }
     setCart(Object.assign({}, c0, { q: qs, meta }));
   };
   // Sumar: si tiene variantes se elige cuál; si se vende por peso se pide cuánto.
   // Personalizado (torta de varios pisos, arreglo…): se arma en su hoja y entra como una línea con sus piezas.
   const armar = p => abrir('armar', { pid: p.id, onAgregar: linea => {
-    const k = 'libre:' + Date.now().toString(36), c0 = carritoGuardado;
+    const k = 'libre:' + Date.now().toString(36), c0 = actual();
     setCart(Object.assign({}, c0, { q: Object.assign({}, c0.q, { [k]: 1 }), libres: Object.assign({}, c0.libres || {}, { [k]: linea }) }));
   } });
   const esArmable = p => p && p.per && T.mod('personalizados');
@@ -89,7 +98,7 @@ export function Vender() {
     if (!p) return false;
     if (d > 0 && esArmable(p)) { armar(p); return false; }
     if (d > 0 && Array.isArray(p.vars) && p.vars.length && !vid) { abrir('variante', { pid: p.id, onElegir: v => sumar(p, 1, v) }); return false; }
-    const k = vid ? p.id + '~' + vid : p.id, ya = cantEn(carritoGuardado, k);
+    const k = vid ? p.id + '~' + vid : p.id, ya = cantEn(actual(), k);
     if (d > 0 && porPeso(p) && cant == null) { abrir('cantidad', { pid: p.id, vid, q: ya, onListo: x => ponCant(k, x) }); return false; }
     // Sin inventario (servicios, independientes): la existencia no frena la venta.
     const suma = cant != null ? cant : fraccion(p) ? d * fraccion(p) : d, hay0 = T.inv && T.mod('inventario') ? existencia(p, vid) : null;
@@ -103,14 +112,15 @@ export function Vender() {
   const sumarEscaneado = (p, vid, peso) => sumar(p, 1, vid, peso != null ? peso : (porPeso(p) ? undefined : 1));
   // Servicio o cargo: uno guardado, uno nuevo que se guarda en la lista o uno solo para esta venta.
   const cargo = () => abrir('cargo', {
-    onProducto: (p, precio) => { const ok = sumar(p, 1); if (ok && precio != null) { const c0 = carritoGuardado; setCart(Object.assign({}, c0, { meta: Object.assign({}, c0.meta, { [p.id]: { pm: precio } }) })); } },
+    onProducto: (p, precio) => { const ok = sumar(p, 1); if (ok && precio != null) { const c0 = actual(); setCart(Object.assign({}, c0, { meta: Object.assign({}, c0.meta, { [p.id]: { pm: precio } }) })); } },
     onNuevo: (nombre, precio, guardar) => {
-      if (guardar) { const pid = guardarProducto({ n: nombre, ab: iniciales2(nombre), p: precio, c: 0, q: null, min: 0, dur: 0 }); const c0 = carritoGuardado; setCart(Object.assign({}, c0, { q: Object.assign({}, c0.q, { [pid]: 1 }) })); avisar(nombre + ' guardado y agregado'); return; }
-      const k = 'libre:' + Date.now().toString(36), c0 = carritoGuardado;
+      if (guardar) { const pid = guardarProducto({ n: nombre, ab: iniciales2(nombre), p: precio, c: 0, q: null, min: 0, dur: 0 }); const c0 = actual(); setCart(Object.assign({}, c0, { q: Object.assign({}, c0.q, { [pid]: 1 }) })); avisar(nombre + ' guardado y agregado'); return; }
+      const k = 'libre:' + Date.now().toString(36), c0 = actual();
       setCart(Object.assign({}, c0, { q: Object.assign({}, c0.q, { [k]: 1 }), libres: Object.assign({}, c0.libres || {}, { [k]: { n: nombre, p: precio } }) }));
     }
   });
   const cobrar = () => {
+    if (mesa) { onListo && onListo(); return; }
     if (!n) return;
     // Suscripción vencida: la venta no se guardaría en la nube. Se manda a pagar.
     const ep = S.negocio.nubeId ? estadoPlan(estadoNube().plan) : null;
@@ -126,7 +136,7 @@ export function Vender() {
       if (document.querySelector('.hoja')) return;
       if (e.key === 'F12') { e.preventDefault(); cobrar(); }
       if (e.key === 'F1') { e.preventDefault(); lector.current && lector.current.focus(); }
-      if (e.key === 'Escape' && n) { vaciar(); avisar('Venta vaciada'); }
+      if (e.key === 'Escape' && n && !mesa) { vaciar(); avisar('Venta vaciada'); }
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
@@ -170,7 +180,7 @@ export function Vender() {
       <span class="prod-pr num">${esArmable(p) ? html`<small>Precio variable</small>` : D.m(p.p)}${porPeso(p) ? html` <small>/ ${p.u}</small>` : ''}</span>
     </button>`; })}</div>`;
 
-  const editar = it => abrir('linea', { k: it.k, it, onCant: x => ponCant(it.k, x), onMeta: m => { const c0 = carritoGuardado; setCart(Object.assign({}, c0, { meta: Object.assign({}, c0.meta, { [it.k]: m }) })); } });
+  const editar = it => mesa ? abrir('mesaNota', { id: mesa.id, k: it.k }) : abrir('linea', { k: it.k, it, onCant: x => ponCant(it.k, x), onMeta: m => { const c0 = actual(); setCart(Object.assign({}, c0, { meta: Object.assign({}, c0.meta, { [it.k]: m }) })); } });
   const Lineas = html`<div class="lista lineas" style="min-height:${tel ? 0 : 120}px">${items.length ? items.map(it => { const p0 = prods.find(p => p.id === it.pid); return html`<div class="item entra" key=${it.k}>
     <button type="button" class="crece linea-btn" onClick=${() => editar(it)} aria-label=${'Cambiar ' + it.n}><b class="corta" style="font-size:14px;font-weight:600">${it.n}</b>
       <span class="sub faint num">${it.pLista != null ? html`<s>${D.m(it.pLista)}</s> ` : ''}${D.m(it.p)}${it.u ? ' / ' + it.u : ' c/u'}${it.promo ? html` · <span class="promo-txt">${it.promo}</span>` : it.desc ? html` · <span class="promo-txt">-${it.desc} %</span>` : ''}</span></button>
@@ -188,13 +198,13 @@ export function Vender() {
     <span class="crece" style="display:flex;flex-direction:column;gap:1px"><span class="sub">Total · ${n} ${n === 1 ? (T.inv ? 'producto' : 'servicio') : (T.inv ? 'productos' : 'servicios')}</span><b class="num" style="font-size:28px;letter-spacing:-0.02em">${D.m(total)}</b>
       ${D.dual && n ? D.bs(total).map((x, i, a) => html`<span class=${'sub num' + (i ? ' faint' : '')} key=${x.n}>${x.t}${a.length > 1 ? html` <span class="bs-n">${i ? x.n : 'con ' + x.n}</span>` : ''}</span>`) : null}${tt.txt && n ? html`<span class="sub faint num">${tt.txt}: ${D.m(tt.imp)}</span>` : null}
       ${ahorro > 0.004 && n ? html`<span class="sub num in entra" style="font-weight:600">Ahorra ${D.m(ahorro)}${descGlobal > 0 ? ' · descuento ' + (descTxt || D.m(descGlobal)) : ''}</span>` : null}</span>
-    ${n ? html`<span class="fila" style="gap:6px">${puede('descuentos') && html`<button type="button" class=${'btn2 chico toca' + (cart.desc ? ' acento' : '')} onClick=${() => abrir('descuento', { desc: cart.desc, sub: items.reduce((a, it) => a + it.q * it.p, 0) + descGlobal, onListo: dd => setCart(Object.assign({}, carritoGuardado, { desc: dd })) })}><${Icono} n="porciento" t=${13} />Descuento</button>`}<button type="button" class="btn2 chico toca" onClick=${vaciar}>Vaciar${tel ? '' : html` <span class="tecla">Esc</span>`}</button></span>` : null}
+    ${n ? html`<span class="fila" style="gap:6px">${puede('descuentos') && html`<button type="button" class=${'btn2 chico toca' + (cart.desc ? ' acento' : '')} onClick=${() => abrir('descuento', { desc: cart.desc, sub: items.reduce((a, it) => a + it.q * it.p, 0) + descGlobal, onListo: dd => setCart(Object.assign({}, actual(), { desc: dd })) })}><${Icono} n="porciento" t=${13} />Descuento</button>`}${!mesa && html`<button type="button" class="btn2 chico toca" onClick=${vaciar}>Vaciar${tel ? '' : html` <span class="tecla">Esc</span>`}</button>`}</span>` : null}
   </div>`;
 
-  const BotonCobrar = html`<button type="button" data-tour="cobrar" class=${'btn toca crece' + (n ? '' : ' apagado')} onClick=${cobrar}>${n ? 'Cobrar ' + D.m(total) : 'Agrega ' + (T.inv ? 'productos' : 'servicios')}${!tel && n ? html` <span class="tecla" style="color:#fff;border-color:rgba(255,255,255,.4)">F12</span>` : null}</button>`;
+  const BotonCobrar = mesa ? html`<button type="button" class="btn toca crece" onClick=${cobrar}><${Icono} n="check" t=${18} g=${2.6} />Listo · volver a ${nombreCuenta(mesa)}</button>` : html`<button type="button" data-tour="cobrar" class=${'btn toca crece' + (n ? '' : ' apagado')} onClick=${cobrar}>${n ? 'Cobrar ' + D.m(total) : 'Agrega ' + (T.inv ? 'productos' : 'servicios')}${!tel && n ? html` <span class="tecla" style="color:#fff;border-color:rgba(255,255,255,.4)">F12</span>` : null}</button>`;
   // Con cotizaciones: “Cotizar” al lado de cobrar (guarda la lista con precios para mandarla al cliente).
   const Boton = html`${cotActual && html`<div class="aviso-plan ambar entra"><${Icono} n="doc" t=${16} /><span class="crece">Vendiendo la cotización ${numeroCot(cotActual)}</span><button type="button" class="btn2 chico toca" onClick=${vaciar}>Quitar</button></div>`}
-    ${T.mod('cotizaciones') && n > 0 && !cotActual ? html`<div class="fila" style="gap:8px"><button type="button" data-guia="cotizar" class="btn2 toca" style="min-height:56px;border-radius:28px;padding:0 18px;flex:none" onClick=${cotizar}><${Icono} n="doc" t=${16} />Cotizar</button>${BotonCobrar}</div>` : BotonCobrar}`;
+    ${T.mod('cotizaciones') && n > 0 && !cotActual && !mesa ? html`<div class="fila" style="gap:8px"><button type="button" data-guia="cotizar" class="btn2 toca" style="min-height:56px;border-radius:28px;padding:0 18px;flex:none" onClick=${cotizar}><${Icono} n="doc" t=${16} />Cotizar</button>${BotonCobrar}</div>` : BotonCobrar}`;
 
   // La frase de arriba: cuánto llevas hoy o, con algo en la venta, cuánto va esta.
   const hoyR = resumen(inicioDia(Date.now()), Date.now() + 1, suc), cosa = T.inv ? 'producto' : 'servicio';
@@ -208,8 +218,9 @@ export function Vender() {
   const Pista = !prods.length ? null : html`<p class="pedido-pista entra">${n ? html`<span>En ${T.vender === 'Pedido' ? 'este pedido' : 'esta venta'}: <b>${n} ${n === 1 ? cosa : cosa + 's'}</b> por <b class="num">${D.m(total)}</b>.</span>` : html`<span>Toca lo que se lleva.</span>`}
     ${D.dual && html`<button type="button" class="pedido-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}>Tus precios · <span class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + nf2(D.seg ? D.seg.v : D.tasa)}</span></button>`}</p>`;
   if (tel) return html`
-    <div class="fila entra"><h1 class="titulo crece">${T.vender === 'Pedido' ? 'Nuevo pedido' : T.vender === 'Cobrar' ? 'Cobrar' : 'Nueva venta'}</h1><${BotonAyuda} /></div>
-    <${CarroFlotante} n=${n} total=${total} cosa=${T.inv ? 'producto' : 'servicio'} visible=${!carroVisto} onVer=${() => tarjetaCarro.current && tarjetaCarro.current.scrollIntoView({ behavior: 'smooth', block: 'center' })} onCobrar=${cobrar} />
+    ${mesa ? html`<div class="fila entra cab-tel"><button type="button" class="volver-tel toca" aria-label="Volver a la mesa" onClick=${onListo}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece corta">${nombreCuenta(mesa)}</h1><span class="pildora acento">Agregar</span></div>`
+      : html`<div class="fila entra"><h1 class="titulo crece">${T.vender === 'Pedido' ? 'Nuevo pedido' : T.vender === 'Cobrar' ? 'Cobrar' : 'Nueva venta'}</h1><${BotonAyuda} /></div>`}
+    <${CarroFlotante} n=${n} total=${total} cosa=${T.inv ? 'producto' : 'servicio'} visible=${!carroVisto} onVer=${() => tarjetaCarro.current && tarjetaCarro.current.scrollIntoView({ behavior: 'smooth', block: 'center' })} onCobrar=${cobrar} boton=${mesa ? 'Listo' : 'Cobrar'} />
     <${CabezaPegada}>
     <div class="pedido-cabeza">
     <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${prods.length ? (T.mod('escaner') ? 'Buscar producto o código' : 'Buscar entre ' + prods.length) : 'Buscar'} aria-label="Buscar producto" /></label>
@@ -221,7 +232,7 @@ export function Vender() {
     ${Pista}
     ${Sugerencias}
     ${conServ && !q.trim() && !deClase.length ? html`<div class="pila entra" style="align-items:center;gap:12px;padding:18px 0"><p class="vacio" style="margin:0">${clase === 'serv' ? 'Todavía no tienes servicios: instalación, envío, mano de obra…' : 'Todavía no tienes productos con existencia.'}</p>${puede('productos') && html`<button type="button" class="btn2 toca inv-accion" style="align-self:stretch" onClick=${() => abrir('producto', clase === 'serv' ? { svc: true } : {})}><${Icono} n="mas1" t=${16} g=${2.4} />${clase === 'serv' ? 'Nuevo servicio' : 'Nuevo producto'}</button>`}</div>` : Grilla}
-    <div class="tarjeta pila entra carro-en-pagina" ref=${tarjetaCarro}>${n ? html`<div class="tarjeta-tit" style="margin:0">Tu ${T.vender === 'Pedido' ? 'pedido' : 'venta'}<span class="sub">toca una línea para cambiarla</span></div>` : null}${n ? Lineas : null}${BotonCargo}${Total}</div>
+    <div class="tarjeta pila entra carro-en-pagina" ref=${tarjetaCarro}>${n ? html`<div class="tarjeta-tit" style="margin:0">${mesa ? nombreCuenta(mesa) : 'Tu ' + (T.vender === 'Pedido' ? 'pedido' : 'venta')}<span class="sub">${mesa ? 'toca una línea para la nota de cocina' : 'toca una línea para cambiarla'}</span></div>` : null}${n ? Lineas : null}${BotonCargo}${Total}</div>
     ${Boton}`;
 
   // Panel “Hoy en esta caja”: aprovecha el espacio debajo de los productos con lo que el cajero necesita a mano.
@@ -256,11 +267,11 @@ export function Vender() {
       ${Clases}${(!conServ || deClase.some(p => p.g)) && html`<${FiltroGrupos} valor=${grupo} onCambio=${setGrupo} lista=${deClase} />`}
       ${Sugerencias}
       ${Grilla}
-      ${HoyCaja()}
+      ${mesa ? null : HoyCaja()}
       <div class="chips sub">${[['F1', 'Buscar'], ['Enter', 'Agregar'], ['F12', 'Cobrar'], ['Esc', 'Vaciar']].map(k => html`<span class="fila" style="gap:6px"><span class="tecla">${k[0]}</span>${k[1]}</span>`)}</div>
     </div>
     <div class="tarjeta pila ticket">
-      <div class="tarjeta-tit" style="margin:0">Venta #${sigNumero()}<span class="sub">${S.negocio.escala === 'empresa' ? 'Caja 1' : ''}</span></div>
+      <div class="tarjeta-tit" style="margin:0">${mesa ? nombreCuenta(mesa) : 'Venta #' + sigNumero()}<span class="sub">${mesa ? 'agregando' : S.negocio.escala === 'empresa' ? 'Caja 1' : ''}</span></div>
       ${Lineas}
       ${BotonCargo}
       <div style="padding-top:12px">${Total}</div>
@@ -271,13 +282,13 @@ export function Vender() {
 
 // Celular: barra del carrito encima de la barra de abajo. Lleva cuántos, el total (que salta al cambiar) y “Cobrar”.
 // Tocar la parte izquierda baja hasta el carrito para cambiar cantidades.
-function CarroFlotante({ n, total, cosa, visible, onVer, onCobrar }) {
+function CarroFlotante({ n, total, cosa, visible, onVer, onCobrar, boton = 'Cobrar' }) {
   const { D } = useApp();
   const on = n > 0 && visible;
   return html`<div class=${'carro-flota' + (on ? ' on' : '')} aria-hidden=${on ? 'false' : 'true'}>
     <button type="button" class="carro-ver toca" tabindex=${on ? 0 : -1} onClick=${onVer} aria-label=${'Ver la venta: ' + n + ' ' + (n === 1 ? cosa : cosa + 's')}>
       <span class="carro-tot"><b class="num" key=${'t' + total}>${D.m(total)}</b><small class="num" key=${'n' + n}>${n} ${n === 1 ? cosa : cosa + 's'}${D.dual ? D.bs(total).map(x => ' · ' + x.t).join('') : ''} · ver</small></span>
     </button>
-    <button type="button" class="carro-cobrar toca" tabindex=${on ? 0 : -1} onClick=${onCobrar}>Cobrar</button>
+    <button type="button" class="carro-cobrar toca" tabindex=${on ? 0 : -1} onClick=${onCobrar}>${boton}</button>
   </div>`;
 }
