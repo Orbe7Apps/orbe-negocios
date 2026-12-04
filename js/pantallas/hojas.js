@@ -1,7 +1,7 @@
 // Todas las hojas (teléfono) o ventanas (computadora) de la app.
 import { html, useState, useEffect, useRef, useErrorBoundary } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave } from '../datos.js';
+import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave, abonoGenera } from '../datos.js';
 import { rolDe, puedeEditarRol, PERMISOS } from '../permisos.js';
 import { paisActivo, telInternacional, PAISES, TIPOS, pais, tipo, leerTasa, nombreTasa, FUENTES_AR, TASAS_EXTRA, esDivisa, esElectronico, monedaEfectivo, billetesDe } from '../paises.js';
 import { ponerAyudaHoja, Hoja, Icono, Interruptor, Atajo, MasOpciones, Pista, Chips, avisar, iniciales, TONOS, hora, fechaCorta, hace, simbolo, Bandera, MarcaNegocio, achicarImagen, FotoProd, avisarDeshacer } from '../ui.js';
@@ -435,11 +435,9 @@ function Cierre({ d, cerrar }) {
   const turno = !!d.turno, tu = turnoActual();
   const hoy0 = inicioDia(Date.now()), desde = turno ? tu.desde : hoy0;
   const r0 = resumen(desde, Date.now() + 1, '');
-  // Lo que entró: ventas y abonos de clientes, por forma de pago (los de órdenes ya vienen en el resumen).
+  // Lo que entró: ventas y abonos de clientes, por forma de pago (los de órdenes y apartados ya vienen en el resumen).
   const porPago = Object.assign({}, r0.porPago);
-  S.abonos.filter(a => a.t >= desde && !a.ord && !a.deOrden).forEach(a => pagosDeAbono(a).forEach(p => { porPago[p.m] = (porPago[p.m] || 0) + p.v; }));
-  // Lo que se pagó con el anticipo de un apartado ya entró a la caja el día del abono.
-  delete porPago.Anticipo;
+  S.abonos.filter(a => a.t >= desde && !abonoGenera(a)).forEach(a => pagosDeAbono(a).forEach(p => { porPago[p.m] = (porPago[p.m] || 0) + p.v; }));
   const r = Object.assign({}, r0, { porPago });
   // El efectivo esperado suma el fondo, los ingresos y los ajustes, y resta retiros y gastos pagados en efectivo.
   const caja = turno ? cajaEntre(tu.desde, Date.now() + 1, tu.base) : cajaEntre(hoy0, Date.now() + 1);
@@ -475,7 +473,7 @@ function Cierre({ d, cerrar }) {
         <span class="sub">${turno ? 'Vendido en este turno · desde las ' + hora(inicioVisible(desde)) : 'Vendido hoy'} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
         <b class="num cierre-total">${D.m(r.total)}</b>
         ${D.dual && html`<span class="sub num">${D.s(r.total)}</span>`}
-        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos a órdenes</span>`}
+        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos a órdenes y apartados</span>`}
         <div class="cierre-cifras">${cifras.map(k => html`<div><span class="sub">${k[0]}</span><b class="num" style=${{ color: k[2] }}>${k[1]}</b></div>`)}</div>
       </div>
 

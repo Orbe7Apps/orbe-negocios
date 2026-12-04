@@ -46,6 +46,27 @@ const { chromium } = require('playwright');
     d.cambiar(s => ({ abonos: s.abonos.map(a => a.ord === o5.id ? Object.assign({}, a, { t: ayer0 + 16 * 3600000 }) : a) }));
     d.cancelarOrden(o5.id, '', 'saldo');
     ok(cerca(ayer().total - a1.total, 10) && cerca(hoy().total - r4.total, -10), 'saldo a favor: ayer +10, hoy −10');
+    // 7) Apartados: igual que las órdenes.
+    const r5 = hoy(), ap = d.crearApartado({ items: it(90), cli, total: 90, pagos: [{ m, v: 20 }], dias: 30 });
+    ok(cerca(hoy().total - r5.total, 20), 'el abono inicial del apartado cuenta hoy (+20): ' + (hoy().total - r5.total));
+    d.abonarPlan(ap.id, [{ m: m2, v: 30 }]);
+    ok(cerca(hoy().total - r5.total, 50), 'el abono del apartado cuenta hoy (+50)');
+    d.cambiar(s => ({ abonos: s.abonos.map(a => a.plan === ap.id && a.v === 20 ? Object.assign({}, a, { t: ayer0 + 10 * 3600000 }) : a) }));
+    const a2 = ayer(), r6 = hoy(); d.abonarPlan(ap.id, [{ m, v: 40 }]); d.entregarApartado(ap.id);
+    ok(cerca(hoy().total - r6.total, 40), 'al entregar el apartado no cuenta doble (+40 del último abono): ' + (hoy().total - r6.total));
+    ok(cerca(hoy().ganancia - r6.ganancia, 54), 'la ganancia del apartado es de la venta (+54): ' + (hoy().ganancia - r6.ganancia));
+    // Apartado que pasa a cuotas: lo abonado antes cuenta su día; la venta cuenta lo que se financia; las cuotas después no.
+    const r7 = hoy(), ap2 = d.crearApartado({ items: it(100), cli, total: 100, pagos: [{ m, v: 25 }], dias: 30 });
+    d.apartadoACuotas(ap2.id, { n: 3, cada: 'mes', recargoPct: 0 });
+    ok(cerca(hoy().total - r7.total, 100), 'apartado a cuotas: 25 abonado + 75 financiado = +100: ' + (hoy().total - r7.total));
+    const r8 = hoy(); d.abonarPlan(ap2.id, [{ m, v: 25 }]);
+    ok(cerca(hoy().total, r8.total), 'la cuota después de pasar a cuotas no se cuenta otra vez');
+    // Liberar: devolver o saldo a favor dejan el día igual.
+    const r9 = hoy(), ap3 = d.crearApartado({ items: it(50), cli, total: 50, pagos: [{ m, v: 15 }], dias: 30 }); d.liberarApartado(ap3.id, 'devolver');
+    const ap4 = d.crearApartado({ items: it(50), cli, total: 50, pagos: [{ m, v: 12 }], dias: 30 }); d.liberarApartado(ap4.id, 'saldo');
+    ok(cerca(hoy().total, r9.total), 'liberar devolviendo o con saldo a favor deja el día igual: ' + (hoy().total - r9.total));
+    const ap5 = d.crearApartado({ items: it(50), cli, total: 50, pagos: [{ m, v: 8 }], dias: 30 }); d.liberarApartado(ap5.id, 'retener');
+    ok(cerca(hoy().total - r9.total, 8), 'liberar quedándose con lo abonado: sigue contando (+8)');
     return out;
   });
   res.forEach(x => console.log('  ' + x)); res.filter(x => x[0] === '✗').forEach(x => problemas.push(x));

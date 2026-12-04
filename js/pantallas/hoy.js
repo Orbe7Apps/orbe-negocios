@@ -113,7 +113,7 @@ export function Hoy() {
       : p.i === 'candado' ? (/PIN/.test(p.txt) ? 'Poner el PIN' : 'Cerrar el día') : p.i === 'calendario' ? (/cita/i.test(p.txt) ? 'Ver la cita' : 'Ver la cuenta') : 'Ver';
     return { t, fn: p.go }; };
   const FraseHoy = html`<${Frase} accion=${enLinea ? accionHoy(primero) : null}>${!enLinea ? html`<b class="a">Sin internet.</b> Sigue vendiendo: todo se guarda y se sube solo cuando vuelva.`
-    : html`${tel ? saludoTxt + (nom ? ', ' + nom : '') + '. ' : ''}${r.n ? html`Llevas <b class="v num">${D.m(r.total)}</b> en ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}.` : r.total > 0 ? html`Llevas <b class="v num">${D.m(r.total)}</b> en abonos a órdenes.` : 'Aún no hay ventas hoy.'}${primero ? (primero.txt.includes(':') ? html` <b>${primero.txt}</b>.` : html` Lo primero: <b>${bajar(primero.txt)}</b>.`) : r.n ? ' Todo está al día.' : ''}`}</${Frase}>`;
+    : html`${tel ? saludoTxt + (nom ? ', ' + nom : '') + '. ' : ''}${r.n ? html`Llevas <b class="v num">${D.m(r.total)}</b> en ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}.` : r.total > 0 ? html`Llevas <b class="v num">${D.m(r.total)}</b> en abonos.` : 'Aún no hay ventas hoy.'}${primero ? (primero.txt.includes(':') ? html` <b>${primero.txt}</b>.` : html` Lo primero: <b>${bajar(primero.txt)}</b>.`) : r.n ? ' Todo está al día.' : ''}`}</${Frase}>`;
 
   const nVentas = tel ? 3 : 5;
   const Recientes = html`<div class="tarjeta" style="padding-bottom:6px">
