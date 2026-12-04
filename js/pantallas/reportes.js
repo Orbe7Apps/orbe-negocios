@@ -93,7 +93,7 @@ export function Reportes() {
   </div>`;
 
   const fv = flecha(tot(r), tot(ant)), fg = flecha(gan(r), gan(ant)), fgs = flecha(gastos, gastosAnt, true), fr = flecha(real, gan(ant) - gastosAnt);
-  const Cifras = [['Ventas', tot(r), fv[0], 'var(--ink)', fv[1], 'sube'], ['Ganancia bruta', gan(r), fg[0] || (r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : ''), 'var(--in)', fg[1], 'dinero'], ['Gastos', gastos, fgs[0] || 'alquiler, sueldos, servicios…', 'var(--out)', fgs[1], 'rayo'], ['Ganancia real', real, fr[0] || 'lo que de verdad te queda', real >= 0 ? 'var(--in)' : 'var(--out)', fr[1], 'check']];
+  const Cifras = [['Ventas', tot(r), fv[0], 'var(--ink)', fv[1], 'sube'], ['Ganancia bruta', gan(r), fg[0] || (r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : ''), 'var(--in)', fg[1], 'dinero'], ['Gastos', gastos, fgs[0] || 'alquiler, sueldos, servicios…', 'var(--out)', fgs[1], 'rayo'], ['Ganancia real', real, fr[0] || 'lo que de verdad te queda', real >= 0 ? 'var(--in)' : 'var(--out)', fr[1], 'check']];
 
   // Comisiones: lo que vendió (o atendió) cada persona y lo que le toca según su porcentaje.
   const porPro = {};

@@ -101,7 +101,7 @@ export async function pdfReporte(per, suc, { S, P, D, E }) {
   const cambio = ant.total ? Math.round((r.total / ant.total - 1) * 100) : null;
   pp.cifras([
     ['Vendido', D.m(r.total), cambio == null ? r.n + (r.n === 1 ? ' venta' : ' ventas') : (cambio > 0 ? '+' : cambio < 0 ? '−' : '') + Math.abs(cambio) + ' % que antes'],
-    ['Ganancia bruta', D.m(r.ganancia), r.total ? Math.round(r.ganancia / r.total * 100) + ' % de lo vendido' : ''],
+    ['Ganancia bruta', D.m(r.ganancia), r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : ''],
     ['Gastos', D.m(gastos), gs.length + (gs.length === 1 ? ' gasto' : ' gastos')],
     ['Te queda', D.m(real), D.dual ? 'Hoy: ' + D.s(real) : '']
   ]);
