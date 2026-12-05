@@ -36,6 +36,7 @@ import { Recordatorios, AjustesRecHoja } from '../recordatorios.js';
 import { VentasDia } from './ventasdia.js';
 import { MetaDia } from '../meta.js';
 import { rejilla, RejillaEditor, CrearTallasColores } from '../tallas.js';
+import { MesaNota, MesaMas, MesaMover, ParaLlevar, DividirCuenta, confMesas, nombreCuenta } from './mesas.js';
 
 const CATS = ['Mercancía', 'Alquiler', 'Servicios', 'Sueldos', 'Transporte', 'Otro'];
 const VENCE = [{ v: 7, n: 'En 7 días' }, { v: 15, n: 'En 15 días' }, { v: 30, n: 'En 30 días' }];
@@ -65,7 +66,7 @@ function Confirmar({ d, cerrar }) {
 }
 
 export function HojaActual({ hoja, cerrar }) {
-  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, recordarTodos: RecordarTodos, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores }[hoja.t];
+  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, recordarTodos: RecordarTodos, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores, mesaNota: MesaNota, mesaMas: MesaMas, mesaMover: MesaMover, paraLlevar: ParaLlevar, dividirCuenta: DividirCuenta }[hoja.t];
   // Si algo de la hoja falla al dibujarse, se cierra y se avisa: nunca queda la pantalla achicada y sin hoja.
   const [fallo] = useErrorBoundary(e => { console.error('Hoja ' + hoja.t, e); setTimeout(cerrar, 0); avisar('No se pudo abrir. Intenta otra vez'); });
   useEffect(() => { if (!H) cerrar(); }, []);
@@ -83,7 +84,11 @@ function Cobrar({ d, cerrar }) {
   const anticipo = D.redondo(d.anticipo || 0);
   const clientes = deudores(), cliObj = clientes.find(x => x.id === cli), saldoCli = cliObj ? cliObj.saldo : 0;
   // Cuotas y apartados: solo en ventas nuevas (no al entregar una orden) y con permiso de vender a crédito.
-  const conPlanes = T.mod('cuotas') && puede('fiado') && !d.orden && !(d.anticipo > 0);
+  const conPlanes = T.mod('cuotas') && puede('fiado') && !d.orden && !(d.anticipo > 0) && !d.mesa;
+  // Mesas (restaurante): propina aparte de la venta (no es ganancia del negocio) y “Dividir cuenta”.
+  const cm = d.mesa ? confMesas(S) : null, conPropina = !!(cm && cm.propina);
+  const [prop, setProp] = useState(conPropina ? cm.pct : 0);
+  const [propOtra, setPropOtra] = useState('');
   const metodos = S.negocio.pays.concat(puede('fiado') && T.mod('fiado') ? [fiadoN] : [], conPlanes ? [CUOTAS_M, APARTADO_M] : [], saldoCli > 0 ? ['Saldo a favor'] : []);
   const [op, setOp] = useState({ n: 4, cada: 'quin', rec: '', dias: 30, acuerdo: 'saldo' });
   // Quién atendió (barbería, salón, taller…): para la comisión de cada uno.
@@ -91,9 +96,12 @@ function Cobrar({ d, cerrar }) {
   const [pro, setPro] = useState(d.pro || (pros.some(p => p.id === S.ajustes.perfil) ? S.ajustes.perfil : (pros[0] || {}).id || ''));
   const verAtendio = conPro && pros.length > 1, [verPro, setVerPro] = useState(false);
   const total = D.redondo(d.tt.total - anticipo);
+  const propina = !conPropina ? 0 : prop === 'otra' ? D.redondo(Math.max(0, numero(propOtra))) : D.redondo(total * prop / 100);
+  // Lo que se cobra: la venta más la propina.
+  const cobra = D.redondo(total + propina);
   // Ya viene marcada la forma con que se cobró la última venta (casi siempre se repite).
   const ultimaForma = (() => { for (let i = S.ventas.length - 1; i >= 0 && i >= S.ventas.length - 30; i--) { const v = S.ventas[i]; if (v.anulada || !v.pagos || !v.pagos.length) continue; const m0 = v.pagos[0].m; return S.negocio.pays.includes(m0) ? m0 : undefined; } })();
-  const fp = usePagos(total, metodos, ultimaForma, m => P.id === 'VE' && S.negocio.igtf && esDivisa(m) ? 1.03 : 1);
+  const fp = usePagos(cobra, metodos, ultimaForma, m => P.id === 'VE' && S.negocio.igtf && esDivisa(m) ? 1.03 : 1);
   const [recibe, setRecibe] = useState(0);
   const [vueltoElegido, setVueltoEn] = useState(null);
   const [comoSaldo, setComoSaldo] = useState(false);
@@ -103,7 +111,9 @@ function Cobrar({ d, cerrar }) {
   const conIgtf = P.id === 'VE' && S.negocio.igtf;
   const partes = conIgtf ? partes0.map(p => esDivisa(p.m) ? Object.assign({}, p, { v: D.redondo(p.v * 1.03) }) : p) : partes0;
   const igtf = conIgtf ? D.redondo(partes.reduce((a, p) => a + p.v, 0) - partes0.reduce((a, p) => a + p.v, 0)) : 0;
-  const totalCobrar = D.redondo(total + igtf);
+  const totalCobrar = D.redondo(cobra + igtf);
+  // En partes iguales: cada parte con su forma de pago (se puede cambiar cada una).
+  useEffect(() => { if (d.partes > 1) { const n = d.partes, v = D.redondo(cobra / n); fp.preparar(Array.from({ length: n }, (_, i) => [S.negocio.pays[0], i === n - 1 ? D.redondo(cobra - v * (n - 1)) : v])); } }, [propina]);
   const fiado = partes.some(p => p.m === 'Fiado'), parteFiada = partes.reduce((a, p) => a + (p.m === 'Fiado' ? p.v : 0), 0);
   const usaSaldo = partes.reduce((a, p) => a + (p.m === 'Saldo a favor' ? p.v : 0), 0);
   const efectivo = fp.efectivo;
@@ -136,6 +146,8 @@ function Cobrar({ d, cerrar }) {
     }
     const items = d.items.map(it => Object.assign({}, it));
     const venta = vender({ items, pagos: (anticipo > 0 ? [{ m: 'Anticipo', v: anticipo }] : []).concat(total > 0 ? partes : []), cli, suc: suc || S.negocio.sucursales[0], fiado: fiado || usaSaldo > 0, total: total + anticipo, igtf, orden: d.orden });
+    if (propina > 0) venta.prop = propina;
+    if (d.mesa) { const cu = (S.cuentas || []).find(x => x.id === d.mesa); if (cu) { venta.mesa = nombreCuenta(cu); if (cu.ln) venta.ln = cu.ln; if (cu.por && cu.por !== venta.por) venta.mesonero = cu.por; } }
     if (conPro && pro) guardarAtendio(venta.id, pro);
     // Lo que se ahorró por promociones y descuentos queda en la venta (sale en el recibo).
     const ahorro = D.redondo(items.reduce((a, it) => a + (it.pLista != null ? it.q * (it.pLista - it.p) : 0), 0));
@@ -150,7 +162,7 @@ function Cobrar({ d, cerrar }) {
   const textoBoton = !fp.ok ? (fp.falta > 0 ? 'Falta ' + D.m(fp.falta) : 'Sobran ' + D.m(-fp.falta))
     : enCuotas > 0 ? (hoyPaga > 0 ? 'Cobrar ' + D.m(hoyPaga) + ' y crear plan' : 'Crear plan de cuotas')
     : apartar > 0 ? (hoyPaga > 0 ? 'Cobrar ' + D.m(hoyPaga) + ' y apartar' : 'Apartar sin abono')
-    : fiado && parteFiada >= total - 0.001 ? 'Anotar ' + D.m(total) + (cliObj ? ' a ' + cliObj.n.split(' ')[0] : '')
+    : fiado && parteFiada >= cobra - 0.001 ? 'Anotar ' + D.m(cobra) + (cliObj ? ' a ' + cliObj.n.split(' ')[0] : '')
     : 'Cobrar ' + D.m(totalCobrar) + (fiado ? ' · ' + D.m(parteFiada) + ' fiado' : '');
   const fmt2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   // Como en la maqueta: al tocar “En cuotas” o “Apartar” la hoja pasa a “Cobrar en cuotas” / “Apartar”, con el total,
@@ -170,13 +182,16 @@ function Cobrar({ d, cerrar }) {
         <div class="segmento" style="width:100%" role="tablist" aria-label="Cómo paga">${[[CUOTAS_M, 'En cuotas'], [APARTADO_M, 'Apartado']].map(o => html`<button type="button" key=${o[0]} role="tab" aria-selected=${tipoPlan === o[0] ? 'true' : 'false'} style="flex:1" class=${tipoPlan === o[0] ? 'on' : ''} onClick=${() => cambiarTipo(o[0])}>${o[1]}</button>`)}</div>
         <div class="fila" style="align-items:flex-start"><span class="sub crece" style="padding-top:8px">Total de la venta</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:30px;letter-spacing:-0.02em"><${Monto} v=${total} f=${D.m} /></b>${D.dual && html`<span class="sub faint num">${D.st(total)}</span>`}</span></div>
       </div>`}
-      ${!modoPlan && html`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
+      ${!modoPlan && html`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 6px"><b style="font-size:40px;letter-spacing:-0.02em"><${Monto} v=${totalCobrar} f=${D.m} /></b>${propina > 0 && html`<span class="sub num">Consumo ${D.m(total)} + propina ${D.m(propina)}</span>`}${anticipo > 0 && html`<span class="sub num">Total ${D.m(total + anticipo)} · ya adelantó ${D.m(anticipo)}</span>`}${D.dual && D.bs(totalCobrar).map((x, i, a) => html`<span class=${'sub num monto-bs' + (i ? ' faint' : '')} key=${fp.m + x.n} style=${a.length > 1 && !i ? 'font-size:17px;font-weight:600;color:var(--ink)' : ''}>${x.t}${a.length > 1 ? ' ' + (i ? 'con ' + x.n : 'con ' + x.n) : ''}${!i && S.negocio.euro ? ' · ' + D.e(totalCobrar) : ''}</span>`)}${d.tt.txt && html`<span class="sub faint num">${d.tt.txt}: ${D.m(d.tt.imp)}</span>`}${igtf > 0 && html`<span class="sub num entra" style="color:var(--amber-text)">Incluye IGTF 3 % por pago en divisas: ${D.m(igtf)}</span>`}
 </div>`}
+      ${conPropina && html`<div class="campo entra" data-guia="propina"><span>Propina</span><${Chips} opciones=${[{ v: 0, n: 'Sin propina' }].concat([cm.pct, 15].filter((x, i, a) => a.indexOf(x) === i).map(v => ({ v, n: v + ' %' })), [{ v: 'otra', n: 'Otra' }])} valor=${prop} onCambio=${setProp} />
+        ${prop === 'otra' && html`<input class="num entra" type="text" inputmode="decimal" autocomplete="off" value=${propOtra} placeholder=${'Monto en ' + P.s} aria-label="Propina" onInput=${e => setPropOtra(e.target.value)} />`}</div>`}
       ${(!modoPlan || fp.varias) && html`      <div data-guia="formas">${fp.vista({ desliza: tel, calido: v => v === fiadoN || v === 'Saldo a favor', sinInterruptor: true, montos: true, ocultar: conPlanes ? [CUOTAS_M, APARTADO_M] : null,
         montoDe: v => v === fiadoN ? 'Queda debiendo' : v === 'Saldo a favor' ? 'Tiene ' + D.m(saldoCli) : v === CUOTAS_M ? 'Paga por partes' : v === APARTADO_M ? 'Lo deja apartado' : '',
         // La tasa va como una forma más, la primera: “Tus precios” y la tasa con que salen en Bs. Tocarla abre Tasas.
         antes: D.dual && html`<button type="button" class="chip toca chip-tus-precios" aria-label=${'Tus precios en ' + (P.id === 'VE' ? 'Bs' : P.s) + ': ' + (D.seg ? D.seg.n : nombreTasa(P, S.tasa)) + ' ' + fmt2(D.seg ? D.seg.v : D.tasa) + '. Tocar para cambiar'} onClick=${() => c(() => abrir('tasa', { volver: d }))}><span class="simb"><${Icono} n="grafico" t=${13} g=${2.2} /></span><span class="ctp-txt"><b>Tus precios</b><small class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + fmt2(D.seg ? D.seg.v : D.tasa)}</small></span></button>` })}</div>`}
-      ${(modoPlan ? verAtendio : (metodos.length > 1 || verAtendio || !pideCli)) && html`<div class="atajos">
+      ${(modoPlan ? verAtendio : (metodos.length > 1 || verAtendio || !pideCli || d.mesa)) && html`<div class="atajos">
+        ${d.mesa && !d.parte && !d.partes && html`<${Atajo} n="personas" t="Dividir cuenta" onClick=${() => c(() => abrir('dividirCuenta', { id: d.mesa }))} />`}
         ${!modoPlan && metodos.length > 1 && html`<${Atajo} n="dividir" t="Dividir pago" on=${fp.varias} onClick=${() => fp.setVarias(!fp.varias)} />`}
         ${verAtendio && html`<${Atajo} n="persona" t=${'Atendió: ' + ((pros.find(x => x.id === pro) || {}).n || '').split(' ')[0]} on=${verPro} onClick=${() => setVerPro(!verPro)} />`}
         ${!pideCli && html`<${Atajo} n="clienteMas" t="Cliente" onClick=${() => setVerCli(true)} />`}
@@ -201,7 +216,7 @@ function Cobrar({ d, cerrar }) {
       ${verAtendio && verPro && html`<div class="campo entra"><span>Atendió</span><div class="chips">${pros.map((x, i) => html`<button type="button" key=${x.id} class=${'chip chico toca' + (pro === x.id ? ' on' : '')} aria-pressed=${pro === x.id ? 'true' : 'false'} onClick=${() => { setPro(x.id); setVerPro(false); }}><span class=${'logo redondo ' + TONOS[i % 5]} style="width:22px;height:22px;font-size:9px;margin-left:-4px">${iniciales(x.n)}</span>${x.n.split(' ')[0]}</button>`)}</div></div>`}
       ${!modoPlan && BloqueCli}
       ${modoPlan && html`<button type="button" class="enlace-tasa toca" style="align-self:center;min-height:44px" onClick=${salirPlan}>Mejor paga todo hoy</button>`}`,
-    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= total - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${fp.ok && !(fiado && parteFiada >= total - 0.001) ? html`<${Icono} n="check" t=${18} g=${2.6} />` : null}${textoBoton}</button>`
+    pie: html`<button type="button" data-guia="cobrar-listo" class=${'btn toca' + (fiado && parteFiada >= cobra - 0.001 ? ' ambar' : '') + (fp.ok ? '' : ' apagado')} onClick=${() => listo(c)}>${fp.ok && !(fiado && parteFiada >= cobra - 0.001) ? html`<${Icono} n="check" t=${18} g=${2.6} />` : null}${textoBoton}</button>`
   }; }} />`;
 }
 
@@ -216,7 +231,7 @@ export function textoRecibo(v, S, D, P) {
   const cli = S.clientes.find(c => c.id === v.cli);
   return [S.negocio.nombre + (S.negocio.razon ? ' · ' + S.negocio.razon : ''), S.negocio.fiscal ? P.fiscal[0] + ' ' + S.negocio.fiscal : '', 'Recibo #' + v.n + ' · ' + new Date(v.t).toLocaleString('es'), 'COMPROBANTE NO FISCAL', (S.perfiles || []).find(p => p.id === (v.pro || v.por)) ? 'Te atendió ' + S.perfiles.find(p => p.id === (v.pro || v.por)).n.split(' ')[0] : '', '',
     ...v.items.map(it => it.q + ' x ' + it.n + ': ' + D.m(it.q * it.p) + (garantiaTxt(v, it) ? '\n   ' + garantiaTxt(v, it) : '')), '', 'Total: ' + D.m(v.total) + (D.dual ? ' (' + D.st(v.total) + ')' : ''),
-    v.igtf > 0 ? 'IGTF 3 %: ' + D.m(v.igtf) : '',
+    v.igtf > 0 ? 'IGTF 3 %: ' + D.m(v.igtf) : '', v.prop > 0 ? 'Propina: ' + D.m(v.prop) : '',
     ...v.pagos.map(p => p.m + (p.ref ? ' (ref ' + p.ref + ')' : '') + ': ' + D.m(p.v)), cli ? 'Cliente: ' + cli.n : '', '', '¡Gracias por tu compra!'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 function Recibo({ d, cerrar }) {
@@ -233,7 +248,7 @@ function Recibo({ d, cerrar }) {
   const formas = v.pagos.map(p => p.m).filter((x, i, a) => a.indexOf(x) === i).join(' + ') || (v.fiado ? 'Fiado' : '');
   const nf2 = n => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const fl = (izq, der, st) => html`<div class="fila" style=${'justify-content:space-between;gap:10px;' + (st || '')}><span class="crece">${izq}</span><span class="num" style="flex:none">${der}</span></div>`;
-  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0))) : '';
+  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0))) : '';
   const verPagos = v.pagos.length > 1 || v.pagos.some(p => p.ref) || vuelto || v.vueltoSaldo > 0;
   return html`<${Hoja} titulo=${v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
@@ -254,6 +269,7 @@ function Recibo({ d, cerrar }) {
         ${v.imp > 0 && !v.impDesglose && fl(v.impTxt, D.m(v.imp), 'color:var(--muted);font-size:13px')}
         ${v.impDesglose && v.impDesglose.map(x => fl(x.r ? P.tax[0] + ' ' + x.r + ' % sobre ' + D.m(x.base) : 'Exento: ' + D.m(x.base), x.r ? D.m(x.imp) : '', 'color:var(--muted);font-size:13px'))}
         ${v.igtf > 0 && fl('IGTF 3 % (divisas)', D.m(v.igtf), 'color:var(--muted);font-size:13px')}
+        ${v.prop > 0 && fl('Propina (aparte de la venta)', D.m(v.prop), 'color:var(--muted);font-size:13px')}
         <div class="fila recibo-tot"><span class="sub crece">Total</span><b class="num">${D.m(v.total)}</b></div>
         ${D.dual && html`<span class="sub num" style="text-align:right">${D.bs(v.total).map(x => x.t + (D.bs(v.total).length > 1 ? ' ' + x.n : '')).join(' · ')}${D.bs(v.total).length === 1 ? ' · tasa ' + nf2(D.tasaBs) : ''}</span>`}
         ${verPagos && html`<div class="recibo-pagos">${v.pagos.map(p => fl(p.m + (p.ref ? ' · Ref ' + p.ref : '') + (p.ok ? ' ✓' : ''), D.m(p.v), 'color:var(--muted);font-size:13px'))}
@@ -1374,6 +1390,7 @@ function CierreZ({ d, cerrar }) {
       <span style="height:4px"></span>
       ${z.impuestos ? linea(P.tax[0] + ' cobrado', D.m(z.impuestos)) : null}
       ${z.igtf ? linea('IGTF', D.m(z.igtf)) : null}
+      ${z.prop ? linea('Propinas (aparte)', D.m(z.prop)) : null}
       ${linea('TOTAL', D.m(z.resumen ? z.resumen.total : 0), true)}
       ${z.resumen && z.resumen.dif ? linea(z.resumen.dif < 0 ? 'Faltante en caja' : 'Sobrante en caja', D.m(Math.abs(z.resumen.dif))) : linea('Caja', 'cuadra')}
       ${(() => { const cj = (z.resumen && z.resumen.caja) || {}, suma = k => Object.keys(cj).reduce((a, m) => a + (cj[m][k] || 0), 0);

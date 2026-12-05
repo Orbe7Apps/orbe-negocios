@@ -21,6 +21,7 @@ export const MODULOS = [
   { k: 'cuotas', g: 'Clientes y atención', i: 'calendario', n: 'Cuotas y apartados', c: 'Cuotas', d: 'Vende en cuotas o aparta un producto con un abono.' },
   { k: 'fiado', g: 'Clientes y atención', i: 'tarjeta', n: 'Fiado y cuentas por cobrar', c: 'Fiado', d: 'Vende a crédito y anota los abonos de cada cliente.' },
   { k: 'promos', g: 'Ventas y caja', i: 'porciento', n: 'Promociones', c: 'Promociones', d: '2x1, porcentajes y precio por cantidad.' },
+  { k: 'mesas', g: 'Ventas y caja', i: 'mesa', n: 'Mesas y comandas', c: 'Mesas', d: 'Toma pedidos por mesa, mándalos a cocina y cobra con propina.' },
   { k: 'caja', g: 'Ventas y caja', i: 'billete', n: 'Caja con fondo y turnos', c: 'Caja y turnos', d: 'Abre la caja con un fondo y cuenta el dinero al cerrar.' }
 ];
 const TODOS = ['inventario', 'servicios', 'medidas', 'variantes', 'escaner', 'compras', 'precios', 'promos', 'fiado', 'ordenes', 'caja'];
@@ -65,10 +66,10 @@ export const RUBROS = [
     grupos: [['Medicinas', ['AC', 'IB', 'SU']], ['Cuidado personal', ['AL', 'VC']], ['Bebés', ['PA']], ['Servicios', ['TA']]] },
   { id: 'restaurante', t: 'comida', n: 'Restaurante o comida rápida', i: 'comida', c: 'amb', ex: 'Hamburguesas, pizzas, arepas, food truck',
     kw: ['restaur', 'comida', 'hamburgues', 'pizz', 'perro', 'arepa', 'food', 'sushi', 'pollo', 'empanad', 'parrilla', 'lunch', 'menu'],
-    mods: ['inventario', 'servicios', 'promos', 'ordenes', 'caja'], cat: 'comida', nombre: 'Sabor Express' },
+    mods: ['inventario', 'servicios', 'promos', 'ordenes', 'caja'], conMesas: true, cat: 'comida', nombre: 'Sabor Express' },
   { id: 'panaderia', t: 'comida', n: 'Panadería o cafetería', i: 'taza', c: 'amb', ex: 'Pan, tortas por encargo, café',
     kw: ['panader', 'pasteler', 'reposter', 'cafe', 'cafeter', 'torta', 'dulce', 'postre', 'heladeri'],
-    mods: ['inventario', 'servicios', 'medidas', 'personalizados', 'promos', 'ordenes', 'caja'], nuevos: ['escaner', 'compras', 'precios', 'fiado'], nombre: 'Panadería La Espiga', ventas: 40,
+    mods: ['inventario', 'servicios', 'medidas', 'personalizados', 'promos', 'ordenes', 'caja'], nuevos: ['escaner', 'compras', 'precios', 'fiado'], conMesas: true, nombre: 'Panadería La Espiga', ventas: 40,
     cat: [['PC', 'Pan canilla', 0.8, 0.35, 60, 20, 0, 9], ['PD', 'Pan dulce', 1, 0.45, 40, 15, 0, 6], ['CJ', 'Cachito de jamón', 1.5, 0.7, 30, 10, 0, 7], ['TP', 'Torta (porción)', 2.5, 1, 16, 6, 0, 4],
       ['QS', 'Queso blanco', 5.5, 4.1, 8, 3, 0, 5, { u: 'kg' }], ['CL', 'Café con leche', 1.2, 0.4, -1, 0, 0, 8], ['TE', 'Torta personalizada', 0, 0, -1, 0, 0, 0, { per: 1 }],
       ['T2', 'Torta base 2 kg', 32, 14, 2, 1, 0, 0, { pz: 1 }], ['T1', 'Torta base 1 kg', 18, 8, 6, 2, 0, 1, { pz: 1 }], ['TM', 'Torta base ½ kg', 10, 4.5, 4, 2, 0, 1, { pz: 1 }],
@@ -129,12 +130,16 @@ export function adivinarRubro(texto) {
 // “nuevos”: funciones que el rubro trae encendidas de fábrica desde el 1 dic 2026 (pedido del dueño, como la maqueta).
 // Solo para negocios creados desde entonces: los que ya existían siguen igual.
 const CORTE_NUEVOS = Date.UTC(2026, 11, 1, 14, 30), CORTE_INVENTARIO = Date.UTC(2026, 11, 4, 21, 30);
+const CORTE_MESAS = Date.UTC(2026, 11, 4, 21, 0);
 export function modulosDe(neg) {
   const r = rubro(neg && neg.rubro), base0 = r ? r.mods : (BASE[(neg && neg.tipo) || 'tienda'] || TODOS);
   let base = r && r.nuevos && !(neg && neg.creado && neg.creado < CORTE_NUEVOS) ? base0.concat(r.nuevos) : base0;
   // Inventario encendido de fábrica en todos los rubros (pedido del dueño, 4 dic 2026), por si venden algún producto.
   // Solo para negocios nuevos: los que ya existían siguen como estaban.
   if (r && !base.includes('inventario') && !(neg && neg.creado && neg.creado < CORTE_INVENTARIO)) base = ['inventario'].concat(base);
+  // Mesas y comandas: encendida de fábrica en restaurante y panadería o cafetería, solo en negocios creados desde que salió
+  // (4 dic 2026). Los que ya existían la encienden en Ajustes › Funciones si la quieren.
+  if (r && r.conMesas && !(neg && neg.creado && neg.creado < CORTE_MESAS)) base = base.concat(['mesas']);
   const m = {}; MODULOS.forEach(x => { m[x.k] = base.includes(x.k); });
   return Object.assign(m, (neg && neg.mods) || {});
 }

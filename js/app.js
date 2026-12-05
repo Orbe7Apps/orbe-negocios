@@ -22,6 +22,7 @@ import { iniciarNube, useNube, quitarAvisoEnlace, haySesionGuardada, quitarConfi
 import { ClaveNueva, EntrarDeNuevo, pedirCerrarSesion, AceptarTerminos, CuentaSuspendida, PreguntaAparato } from './pantallas/cuenta.js';
 import { BotonOrbe, BotonNuevo } from './pantallas/menuorbe.js';
 import { Vender } from './pantallas/vender.js';
+import { Mesas, Cocina } from './pantallas/mesas.js';
 import { Clientes } from './pantallas/clientes.js';
 import { Inventario } from './pantallas/inventario.js';
 import { Gastos } from './pantallas/gastos.js';
@@ -42,6 +43,8 @@ const esTelefono = () => {
 const SECCIONES = {
   hoy: { n: 'Hoy', npc: 'Panel', i: 'inicio', C: Hoy },
   vender: { n: 'Vender', npc: 'Caja', i: 'carrito', C: Vender },
+  mesas: { n: 'Mesas', i: 'mesa', C: Mesas },
+  cocina: { n: 'Cocina', i: 'cocina', C: Cocina },
   agenda: { n: 'Agenda', i: 'calendario', C: Agenda },
   ordenes: { n: 'Órdenes', i: 'orden', C: Ordenes },
   cotizaciones: { n: 'Cotizaciones', i: 'doc', C: Cotizaciones },
@@ -55,9 +58,9 @@ const SECCIONES = {
   mas: { n: 'Más', npc: 'Ajustes', i: 'mas', ipc: 'ajustes', C: Mas }
 };
 // Secciones que necesitan un permiso para verse.
-const PERMISO_SEC = { cuotas: 'fiado', vender: 'vender', gastos: 'gastos', reportes: 'ganancias', equipo: 'equipo', ordenes: 'ordenes', agenda: 'vender', cotizaciones: 'vender' };
+const PERMISO_SEC = { cuotas: 'fiado', vender: 'vender', gastos: 'gastos', reportes: 'ganancias', equipo: 'equipo', ordenes: 'ordenes', agenda: 'vender', cotizaciones: 'vender', mesas: 'mesas', cocina: 'mesas' };
 // Secciones que dependen de una función que se puede apagar.
-const MODULO_SEC = { cuotas: 'cuotas', ordenes: 'ordenes', agenda: 'agenda', cotizaciones: 'cotizaciones' };
+const MODULO_SEC = { mesas: 'mesas', cocina: 'mesas', cuotas: 'cuotas', ordenes: 'ordenes', agenda: 'agenda', cotizaciones: 'cotizaciones' };
 
 function aplicarTema(tema) {
   const r = document.documentElement;
@@ -171,7 +174,7 @@ function App() {
   const Tour = tour ? html`<${CorrerTutorial} key=${tour.n} id=${tour.id} onFin=${finTour} />` : null;
   const nombreSec = s => s === 'vender' ? (tel || T.vender === 'Cobrar' ? T.vender : 'Caja') : s === 'inventario' && !T.inv ? 'Servicios' : tel ? SECCIONES[s].n : (SECCIONES[s].npc || SECCIONES[s].n);
   const Pantalla = SECCIONES[valida].C;
-  const cuenta = { clientes: deudores().filter(c => c.deuda > 0).length, inventario: bajoMinimo().length, gastos: porPagar().length, ordenes: S.ordenes.filter(o => ordenAtrasada(o)).length, agenda: T.mod('agenda') ? citasPendientesHoy(S) : 0 };
+  const cuenta = { clientes: deudores().filter(c => c.deuda > 0).length, inventario: bajoMinimo().length, gastos: porPagar().length, ordenes: S.ordenes.filter(o => ordenAtrasada(o)).length, agenda: T.mod('agenda') ? citasPendientesHoy(S) : 0, mesas: (S.cuentas || []).filter(c => c.pide).length, cocina: (S.comandas || []).filter(c => !c.listo).length };
 
   // Negocio suspendido por Orbe: no se usa hasta que se reactive (nada se borra).
   if (S.negocio.nubeId && N.plan && N.plan.suspendido_en) return html`<${Ctx.Provider} value=${ctx}><${CuentaSuspendida} /><${Avisos} /></${Ctx.Provider}>`;
@@ -179,7 +182,8 @@ function App() {
     // Barra de abajo: cuatro secciones y, en el centro, el botón Orbe con lo demás (crear y otras secciones).
     // Negocios con citas (barbería, salón…): la agenda ocupa el lugar de inventario; inventario queda en el botón Orbe.
     const cuarta = permitida('agenda') && (['citas', 'indep'].includes(T.id) || !T.inv) ? 'agenda' : 'inventario';
-    const tabs = ['hoy', 'vender', cuarta, 'mas'].filter(permitida);
+    // Restaurante con mesas: “Mesas” toma el lugar de Pedido (Pedido sigue en el botón +).
+    const tabs = ['hoy', permitida('mesas') ? 'mesas' : 'vender', cuarta, 'mas'].filter(permitida);
     const mitad = Math.ceil(tabs.length / 2);
     const Tab = t => html`<button type="button" key=${t} data-nav=${t} class=${'toca' + (t === valida ? ' on' : '')} aria-current=${t === valida ? 'page' : 'false'} onClick=${() => ir(t)}>
             <${Icono} n=${t === 'inventario' && !T.inv ? 'lista' : SECCIONES[t].i} t=${22} /><span>${nombreSec(t)}</span></button>`;
@@ -203,8 +207,8 @@ function App() {
     </${Ctx.Provider}>`;
   }
 
-  const grupos = [['Día a día', ['hoy', 'vender', 'agenda', 'ordenes', 'cotizaciones', 'cuotas', 'clientes']], ['Operación', ['inventario', 'gastos']], ['Gestión', ['reportes', 'equipo', 'tutoriales']]].map(g => [g[0], g[1].filter(permitida)]).filter(g => g[1].length);
-  const colores = { agenda: 'var(--c2)', clientes: 'var(--c3)', inventario: 'var(--c3)', gastos: 'var(--c5)', ordenes: 'var(--c5)', cotizaciones: 'var(--c4)' };
+  const grupos = [['Día a día', ['hoy', 'mesas', 'vender', 'cocina', 'agenda', 'ordenes', 'cotizaciones', 'cuotas', 'clientes']], ['Operación', ['inventario', 'gastos']], ['Gestión', ['reportes', 'equipo', 'tutoriales']]].map(g => [g[0], g[1].filter(permitida)]).filter(g => g[1].length);
+  const colores = { mesas: 'var(--amber)', cocina: 'var(--c1)', agenda: 'var(--c2)', clientes: 'var(--c3)', inventario: 'var(--c3)', gastos: 'var(--c5)', ordenes: 'var(--c5)', cotizaciones: 'var(--c4)' };
   return html`<${Ctx.Provider} value=${ctx}>
     <div class="marco-pc">
       <aside class="lateral" aria-label="Menú">
@@ -260,6 +264,8 @@ function subtitulo(s, { S, E, suc, T }) {
   return {
     hoy: f.charAt(0).toUpperCase() + f.slice(1) + ' · ' + donde,
     vender: 'Escanea o toca los productos · F12 para cobrar',
+    mesas: (l => l.length ? l.length + (l.length === 1 ? ' mesa o pedido abierto' : ' mesas o pedidos abiertos') : 'Todas las mesas libres')(S.cuentas || []),
+    cocina: (n => n ? n + ' por hacer' : 'Nada por hacer')((S.comandas || []).filter(c => !c.listo).length),
     ordenes: 'Arrastra entre columnas para cambiar el estado',
     cotizaciones: (n => n ? n + (n === 1 ? ' espera respuesta' : ' esperan respuesta') : 'Listas con precios para tus clientes')((S.cotizaciones || []).filter(c => estadoCot(c) === 'pendiente').length),
     clientes: s === 'clientes' ? (l => l.length + (l.length === 1 ? ' cliente' : ' clientes') + (T.mod('fiado') ? ' · ' + l.filter(c => c.deuda > 0).length + ' te deben' : ''))(deudores()) : '',

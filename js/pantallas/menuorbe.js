@@ -31,6 +31,7 @@ export function BotonOrbe({ seccion, tabs = [] }) {
     puede('vender') && T.mod('caja') && ['caja', 'billete', 'Caja', () => abrir('caja')]
   ].filter(Boolean).slice(0, 6);
   const irA = [
+    ver('cocina') && ['cocina', 'cocina', 'Cocina', (S.comandas || []).filter(c => !c.listo).length],
     ver('agenda') && !tabs.includes('agenda') && ['agenda', 'calendario', 'Agenda', 0],
     ver('inventario') && !tabs.includes('inventario') && ['inventario', T.inv ? 'caja' : 'lista', T.inv ? 'Inventario' : 'Servicios', 0],
     ver('clientes') && ['clientes', 'personas', 'Clientes', 0],

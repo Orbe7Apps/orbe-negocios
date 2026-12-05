@@ -17,6 +17,7 @@ import { CuentaTema, Suscripcion, pedirCerrarSesion } from './cuenta.js';
 import { AjustesRecordatorios } from '../recordatorios.js';
 import { horarioDe, textoHorario, EditorHorario } from '../horario.js';
 import { LinkReservas } from './reservas.js';
+import { AjustesMesas, confMesas, mesasDe } from './mesas.js';
 import { useNube, estadoPlan } from '../nube.js';
 import { MODULOS } from '../rubros.js';
 import { ajustesImpresora, hayBluetooth, conectarBluetooth, olvidarBluetooth, conectada, nombreImpresora, imprimir } from '../impresora.js';
@@ -111,6 +112,7 @@ function useTemas() {
     (puede('vender') || puede('clientes')) && { k: 'recordatorios', g: 'Ventas y cobro', i: 'movil', c: 't-ver', n: 'Recordatorios por WhatsApp', r: 'Citas, fiado, órdenes y cotizaciones', cuerpo: () => html`<${AjustesRecordatorios} />` },
     aj && T.mod('agenda') && { k: 'reservas', g: 'Tu negocio', i: 'online', c: 't-azu', n: 'Link de reservas', r: S.negocio.reservas && S.negocio.reservas.activa ? 'Activo · ' + S.negocio.reservas.slug : 'Tus clientes agendan solos', cuerpo: () => html`<${LinkReservas} />` },
     aj && T.mod('agenda') && { k: 'horario', g: 'Tu negocio', i: 'reloj', c: 't-azu', n: 'Horario de atención', r: textoHorario(horarioDe(S, '')), cuerpo: () => html`<p class="sub" style="margin:0 0 10px;line-height:1.45">La agenda solo ofrece estas horas. Cada profesional puede tener el suyo y sus vacaciones (Equipo → su perfil).</p><${EditorHorario} h=${horarioDe(S, '')} onCambio=${h => cambiarNegocio({ horario: h })} />` },
+    aj && T.mod('mesas') && { k: 'mesas', g: 'Ventas y cobro', i: 'mesa', c: 't-amb', n: 'Mesas y comandas', r: (cm => cm.zonas.reduce((x, z) => x + mesasDe(z).length, 0) + ' mesas' + (cm.imprimir ? ' · imprime en cocina' : '') + (cm.propina ? ' · propina ' + cm.pct + ' %' : ''))(confMesas(S)), cuerpo: () => html`<${AjustesMesas} />` },
     aj && T.mod('ordenes') && { k: 'ordenes', g: 'Ventas y cobro', i: 'orden', c: 't-azu', n: 'Órdenes de trabajo', r: 'Condiciones del PDF', cuerpo: () => html`
       <p class="sub" style="margin:0 0 8px;line-height:1.45">Siempre activas: las creas desde el botón Orbe o desde Órdenes.</p>
       <label class="campo"><span>Condiciones que salen en la orden impresa y en el PDF</span><textarea rows="4" value=${n.condOrden != null ? n.condOrden : COND_ORDEN} onChange=${e => cambiarNegocio({ condOrden: e.target.value.trim() })}></textarea></label>
@@ -146,7 +148,7 @@ const enGrupo = (temas, g) => temas.filter(x => grupoDe(x) === g).sort((a, b) =>
 const COLOR_ZONA = { '': 't-vio', Dinero: 't-ver', 'Tu negocio': 't-azu', 'Ventas y cobro': 't-amb', 'La app': 't-gris' };
 const TOUR = { perfil: 'perfil', copias: 'copias', funciones: 'funciones', reservas: 'reservas', recordatorios: 'recordatorios-ajustes', ayuda: 'ayuda', suscripcion: 'suscripcion' };
 // Palabras con que la gente busca cada ajuste (además del nombre y la línea de abajo).
-const PALABRAS = { perfil: 'nombre pin clave mi perfil', cuenta: 'nube internet sincronizar correo sesion aparato usuario', suscripcion: 'plan pago precio orbe pagar', gastos: 'gasto pagar cuentas alquiler',
+const PALABRAS = { mesas: 'mesa mesas comanda cocina propina mesonero restaurante zona salon terraza barra', perfil: 'nombre pin clave mi perfil', cuenta: 'nube internet sincronizar correo sesion aparato usuario', suscripcion: 'plan pago precio orbe pagar', gastos: 'gasto pagar cuentas alquiler',
   caja: 'efectivo fondo turno retiro', verdias: 'ayer antier historial registros pasado dia anterior fecha consultar ver ventas viejas semana', anteriores: 'cuaderno libro ayer antier atrasado pasado fecha anterior registrar olvide anotar dias', cierre: 'cerrar dia cuadre contar', reportes: 'ventas ganancia grafico', funciones: 'fiado agenda ordenes cuotas inventario encender apagar modulos cotizaciones',
   equipo: 'empleado cajero cajera perfil permiso rol pin trabajador', pagos: 'pago movil zelle efectivo tarjeta transferencia binance usdt punto forma de pago', impuesto: 'iva impuesto factura',
   impresora: 'ticket recibo imprimir bluetooth cajon papel', recordatorios: 'whatsapp mensaje cobrar deuda cita aviso', reservas: 'link citas instagram agendar', horario: 'hora abrir cerrar vacaciones',

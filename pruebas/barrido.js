@@ -16,7 +16,7 @@ const MODOS = (process.argv[3] || 'tel,pc').split(',');
       await p.goto('http://localhost:8765/?demo=elegir&prueba' + (modo === 'pc' ? '&vista=pc' : '')); await p.waitForTimeout(1300);
       await t('Empezar'); await t('Venezuela'); await t('Continuar'); await p.locator('.rubro-op', { hasText: rub }).first().click(); await p.waitForTimeout(300); await t('Continuar'); await t('Continuar'); await t('Continuar');
       await p.locator('button', { hasText: /Abrir mi/ }).click(); await p.waitForTimeout(1800);
-      const secs = ['hoy', 'vender', 'agenda', 'ordenes', 'cotizaciones', 'cuotas', 'clientes', 'inventario', 'gastos', 'reportes', 'equipo', 'mas'];
+      const secs = ['hoy', 'vender', 'mesas', 'cocina', 'agenda', 'ordenes', 'cotizaciones', 'cuotas', 'clientes', 'inventario', 'gastos', 'reportes', 'equipo', 'mas'];
       for (const s of secs) {
         await p.evaluate(x => { location.hash = x; }, s); await p.waitForTimeout(700);
         const h = await p.evaluate(() => location.hash.slice(1));

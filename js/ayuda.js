@@ -143,7 +143,7 @@ export function Volver() {
   const app = useApp();
   if (!app || !app.tel) return null;
   const cuarta = app.ver('agenda') && (['citas', 'indep'].includes(app.T.id) || !app.T.inv) ? 'agenda' : 'inventario';
-  if (['hoy', 'vender', 'mas', cuarta, cuarta === 'inventario' ? 'servicios' : ''].includes(app.sec)) return null;
+  if (['hoy', 'vender', 'mesas', 'mas', cuarta, cuarta === 'inventario' ? 'servicios' : ''].includes(app.sec)) return null;
   return html`<button type="button" class="volver-tel toca" aria-label="Volver a Más" onClick=${() => app.ir('mas')}><${Icono} n="atras" t=${20} /></button>`;
 }
 
