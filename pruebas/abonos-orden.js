@@ -1,4 +1,4 @@
-// Prueba: los abonos y anticipos de órdenes cuentan en lo vendido el día que se cobran, y al entregar solo cuenta
+// Prueba: los abonos de órdenes, apartados y cuotas cuentan en lo vendido el día que se cobran, y al entregar solo cuenta
 // lo que faltaba (sin contar doble). Cancelar con saldo a favor o devolver deja el día en cero.
 // Uso: node pruebas/abonos-orden.js   (con python3 -m http.server 8765 abierto)
 const { chromium } = require('playwright');
@@ -58,9 +58,19 @@ const { chromium } = require('playwright');
     // Apartado que pasa a cuotas: lo abonado antes cuenta su día; la venta cuenta lo que se financia; las cuotas después no.
     const r7 = hoy(), ap2 = d.crearApartado({ items: it(100), cli, total: 100, pagos: [{ m, v: 25 }], dias: 30 });
     d.apartadoACuotas(ap2.id, { n: 3, cada: 'mes', recargoPct: 0 });
-    ok(cerca(hoy().total - r7.total, 100), 'apartado a cuotas: 25 abonado + 75 financiado = +100: ' + (hoy().total - r7.total));
+    ok(cerca(hoy().total - r7.total, 25), 'apartado a cuotas: solo cuenta lo abonado (+25), lo financiado no: ' + (hoy().total - r7.total));
     const r8 = hoy(); d.abonarPlan(ap2.id, [{ m, v: 25 }]);
-    ok(cerca(hoy().total, r8.total), 'la cuota después de pasar a cuotas no se cuenta otra vez');
+    ok(cerca(hoy().total - r8.total, 25), 'la cuota después de pasar a cuotas cuenta el día que se paga (+25)');
+    // 8) Venta a cuotas: cuenta la inicial; cada cuota el día que se paga; la ganancia es de la venta.
+    const r10 = hoy(), vc = d.vender({ items: it(200), pagos: [{ m, v: 50 }, { m: 'Cuotas', v: 150 }], cli, total: 200, sinStock: true });
+    const pc = d.crearPlanCuotas(vc, { inicial: 50, financiado: 150, n: 3, cada: 'mes', recargo: 0, recargoPct: 0 });
+    ok(cerca(hoy().total - r10.total, 50), 'venta a cuotas: cuenta solo la inicial (+50): ' + (hoy().total - r10.total));
+    ok(cerca(hoy().ganancia - r10.ganancia, 120), 'la ganancia es la de la venta completa (+120)');
+    ok(!hoy().porPago.Cuotas || cerca(hoy().porPago.Cuotas, r10.porPago.Cuotas || 0), '“Cuotas” no sale como forma de pago');
+    const r11 = hoy(); d.abonarPlan(pc.id, [{ m: m2, v: 50 }]);
+    ok(cerca(hoy().total - r11.total, 50), 'el pago de una cuota cuenta hoy (+50)');
+    d.cambiar(s => ({ abonos: s.abonos.map(a => a.plan === pc.id ? Object.assign({}, a, { t: ayer0 + 11 * 3600000 }) : a) }));
+    ok(cerca(hoy().total - r11.total, 0), 'si la cuota se pagó ayer, cuenta ayer y no hoy');
     // Liberar: devolver o saldo a favor dejan el día igual.
     const r9 = hoy(), ap3 = d.crearApartado({ items: it(50), cli, total: 50, pagos: [{ m, v: 15 }], dias: 30 }); d.liberarApartado(ap3.id, 'devolver');
     const ap4 = d.crearApartado({ items: it(50), cli, total: 50, pagos: [{ m, v: 12 }], dias: 30 }); d.liberarApartado(ap4.id, 'saldo');
@@ -77,7 +87,7 @@ const { chromium } = require('playwright');
     const t = await p.locator('.hoja').last().innerText().catch(() => '');
     if (/Ayer, /.test(t)) { await p.locator('.chip', { hasText: 'Hoy' }).first().click(); await p.waitForTimeout(500); }
     const t2 = await p.locator('.hoja').last().innerText().catch(() => '');
-    if (!/abonos a órdenes/.test(t2)) problemas.push('la hoja del día no dice “abonos a órdenes”'); else console.log('  ✓ la hoja del día dice “Incluye … de abonos a órdenes”');
+    if (!/abonos \(órdenes/.test(t2)) problemas.push('la hoja del día no dice cuánto fue de abonos'); else console.log('  ✓ la hoja del día dice “Incluye … de abonos (órdenes, apartados y cuotas)”');
   } else problemas.push('no encontré el botón de ventas del día');
   console.log(problemas.length ? '\n' + problemas.length + ' problema(s):\n' + problemas.join('\n') : '\nTodo bien');
   await b.close(); process.exit(problemas.length ? 1 : 0);

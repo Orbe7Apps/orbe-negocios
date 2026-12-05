@@ -452,7 +452,7 @@ function Cierre({ d, cerrar }) {
   const turno = !!d.turno, tu = turnoActual();
   const hoy0 = inicioDia(Date.now()), desde = turno ? tu.desde : hoy0;
   const r0 = resumen(desde, Date.now() + 1, '');
-  // Lo que entró: ventas y abonos de clientes, por forma de pago (los de órdenes y apartados ya vienen en el resumen).
+  // Lo que entró: ventas y abonos de clientes, por forma de pago (los de órdenes, apartados y cuotas ya vienen en el resumen).
   const porPago = Object.assign({}, r0.porPago);
   S.abonos.filter(a => a.t >= desde && !abonoGenera(a)).forEach(a => pagosDeAbono(a).forEach(p => { porPago[p.m] = (porPago[p.m] || 0) + p.v; }));
   const r = Object.assign({}, r0, { porPago });
@@ -490,7 +490,7 @@ function Cierre({ d, cerrar }) {
         <span class="sub">${turno ? 'Vendido en este turno · desde las ' + hora(inicioVisible(desde)) : 'Vendido hoy'} · ${r.n} ${r.n === 1 ? 'venta' : 'ventas'}</span>
         <b class="num cierre-total">${D.m(r.total)}</b>
         ${D.dual && html`<span class="sub num">${D.s(r.total)}</span>`}
-        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos a órdenes y apartados</span>`}
+        ${Math.abs(r.abonosOrden) > 0.004 && html`<span class="sub num">Incluye ${D.m(r.abonosOrden)} de abonos (órdenes, apartados y cuotas)</span>`}
         <div class="cierre-cifras">${cifras.map(k => html`<div><span class="sub">${k[0]}</span><b class="num" style=${{ color: k[2] }}>${k[1]}</b></div>`)}</div>
       </div>
 
