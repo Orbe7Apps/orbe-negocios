@@ -11,7 +11,7 @@ const CLAVE = /[?&]demo\b/.test(location.search) ? 'orbe-negocios-demo' : 'orbe-
 const subs = new Set();
 let S = vacio();
 
-function vacio() { return { v: 2, negocio: null, productos: [], clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], ordenes: [], cotizaciones: [], citas: [], solicitudes: [], movCaja: [], turnos: [], promos: [], planes: [], perfiles: [], roles: ROLES_BASE(), registro: [], ajustes: { tema: 'auto', perfil: '' }, tasa: { modo: 'auto', valor: 0, fuente: 'oficial', fecha: '' }, tasas: {}, historialTasas: [], grupos: [], cuentas: [], comandas: [] }; }
+function vacio() { return { v: 2, negocio: null, productos: [], clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], ordenes: [], cotizaciones: [], citas: [], solicitudes: [], movCaja: [], turnos: [], promos: [], planes: [], perfiles: [], roles: ROLES_BASE(), registro: [], ajustes: { tema: 'auto', perfil: '' }, tasa: { modo: 'auto', valor: 0, fuente: 'oficial', fecha: '' }, tasas: {}, historialTasas: [], grupos: [], cuentas: [], comandas: [], reservasMesa: [] }; }
 // Datos guardados con versiones anteriores: se completan sin perder nada.
 function migrar(d) {
   if (!Array.isArray(d.roles) || !d.roles.length) d.roles = ROLES_BASE();
@@ -38,6 +38,7 @@ function migrar(d) {
   // Mesas y comandas (restaurante): cuentas abiertas por mesa y comandas a cocina.
   if (!Array.isArray(d.cuentas)) d.cuentas = [];
   if (!Array.isArray(d.comandas)) d.comandas = [];
+  if (!Array.isArray(d.reservasMesa)) d.reservasMesa = [];
   if (Array.isArray(d.perfiles) && d.perfiles.some(p => !p.id)) d.perfiles = d.perfiles.map(p => p.id ? p : Object.assign({}, p, { id: 'u' + Math.random().toString(36).slice(2, 10) }));
   // Productos guardados sin id por un error anterior: se les da uno (sus ventas los nombran por nombre).
   if (Array.isArray(d.productos) && d.productos.some(p => !p.id)) d.productos = d.productos.map(p => p.id ? p : Object.assign({}, p, { id: 'p' + Math.random().toString(36).slice(2, 10) }));
@@ -291,7 +292,7 @@ export function crearNegocio(cfg, conEjemplo) {
   if (!conEjemplo) { productos.length = 0; gruposEj = []; }
   const grupos = gruposEj.map((g, i) => ({ id: 'g' + i, n: g[0], c: i }));
   productos.forEach(p => { const i = gruposEj.findIndex(g => g[1].includes(p.ab)); if (i >= 0) p.g = 'g' + i; });
-  const cT = S.tasa.valor || (P.id === 'VE' ? TASA_VE_RESPALDO : P.r), base = { grupos, negocio, productos: productos.map(({ pop, ...p }) => Object.assign(p, { cT })), clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], perfiles, roles: ROLES_BASE().concat(T.id === 'comida' ? [ROL_MESONERO()] : []), registro: [], cuentas: [], comandas: [], ajustes: Object.assign({}, S.ajustes, { perfil: 'u0' }) };
+  const cT = S.tasa.valor || (P.id === 'VE' ? TASA_VE_RESPALDO : P.r), base = { grupos, negocio, productos: productos.map(({ pop, ...p }) => Object.assign(p, { cT })), clientes: [], ventas: [], abonos: [], gastos: [], cierres: [], perfiles, roles: ROLES_BASE().concat(T.id === 'comida' ? [ROL_MESONERO()] : []), registro: [], cuentas: [], comandas: [], reservasMesa: [], ajustes: Object.assign({}, S.ajustes, { perfil: 'u0' }) };
   // Países con moneda inestable sin fuente automática: la tasa arranca con la de referencia y se escribe a mano.
   if (P.usd2 && P.id !== 'AR') base.tasa = { modo: 'manual', valor: P.r, fuente: 'oficial', fecha: diaClave(Date.now()) };
   if (conEjemplo) Object.assign(base, ejemplo(negocio, productos, D, perfiles));
@@ -456,7 +457,16 @@ function ejemplo(neg, productos, D, perfiles) {
   ordenes.forEach((o, i) => { const a = abonos.find(x => x.ord === o.id); if (a) a.nota = 'Anticipo ' + (o.tipo === 'pedido' ? 'PED-' : 'OT-') + String(i + 1).padStart(4, '0'); });
   // Lo vendido sale del inventario, pero el ejemplo arranca con lo que hay ahora.
   const citas = mods.agenda ? citasEjemplo(r, productos, clientes, perfiles, hoy0, ahora) : [];
-  return { clientes, ventas, abonos, gastos, cierres: [], historialTasas, ordenes, citas, planes };
+  // Reservas de mesa: una dentro de un rato con anticipo (la mesa ya sale reservada) y otra en la noche sin anticipo.
+  const reservasMesa = [];
+  if (mods.mesas) {
+    const enRato = Math.ceil((ahora + 40 * 60000) / (15 * 60000)) * 15 * 60000, noche = Math.max(hoy0 + 21 * 3600000, enRato + 2 * 3600000);
+    reservasMesa.push({ id: 'r' + id(), nom: 'Familia Pérez', tel: '0414-555-2147', cli: '', t: enRato, pers: 4, mesa: '3', nota: 'Cumpleaños', est: 'pend', creado: ahora - 2 * DIA, por: perfiles[0].id, suc: neg.sucursales[0], usado: 0 },
+      { id: 'r' + id(), nom: 'José Rivas', tel: '', cli: '', t: noche, pers: 2, mesa: '', nota: '', est: 'pend', creado: ahora - DIA, por: perfiles[0].id, suc: neg.sucursales[0], usado: 0 });
+    const v = D.precio(15);
+    abonos.push({ id: id(), t: ahora - 2 * DIA, cli: '', v, m: neg.pays[0], pagos: [{ m: neg.pays[0], v }], nota: 'Anticipo de reserva · Familia Pérez', res: reservasMesa[0].id });
+  }
+  return { clientes, ventas, abonos, gastos, cierres: [], historialTasas, ordenes, citas, planes, reservasMesa };
 }
 
 // ---------- acciones ----------
@@ -1153,6 +1163,8 @@ const costo = v => v.items.reduce((a, it) => a + it.q * it.c, 0);
 // La ganancia, el costo, lo vendido por producto y la venta promedio siguen siendo de la venta, el día que se entrega.
 // Abono que cuenta como generado: de una orden, o de un apartado mientras fue apartado. Devuelve dónde va (sucursal).
 export function abonoGenera(a) {
+  // Anticipo de una reserva de mesa: cuenta el día que se cobra (y su devolución resta ese día).
+  if (a.res) { const r = (S.reservasMesa || []).find(x => x.id === a.res); return { suc: (r && r.suc) || S.negocio.sucursales[0] }; }
   if (a.ord || a.deOrden) { const o = S.ordenes.find(x => x.id === (a.ord || a.deOrden)); return { suc: (o && o.suc) || S.negocio.sucursales[0] }; }
   const pid = a.plan || a.dePlan, p = pid && (S.planes || []).find(x => x.id === pid); if (!p) return null;
   if (p.tipo === 'apartado') return { suc: p.suc };

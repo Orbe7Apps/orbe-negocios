@@ -14,6 +14,7 @@ import { imprimir, ajustesImpresora } from '../impresora.js';
 import { numero } from './pagos.js';
 import { normal } from '../buscar.js';
 import { ROL_MESONERO } from '../permisos.js';
+import { ReservasMesa, reservaEnMesa, pendientesHoy, disponibleRes, usarAnticipo } from './reservasmesa.js';
 
 const MIN = 60000;
 // ---------- configuración y datos ----------
@@ -111,7 +112,8 @@ function useReloj(cada) { const [, f] = useState(0); useEffect(() => { const i =
 // La mesa abierta y si se está agregando: viven fuera de la pantalla para no perderse al cambiar de sección.
 let abierta = { id: null, agregar: false };
 const ponAbierta = o => { abierta = Object.assign({}, abierta, o); window.dispatchEvent(new Event('orbe-mesa')); };
-export const abrirMesa = id => ponAbierta({ id, agregar: false });
+export const abrirMesa = id => ponAbierta({ id, agregar: false, reservas: false });
+export const verReservas = () => ponAbierta({ id: null, agregar: false, reservas: true });
 function useAbierta() { const [x, f] = useState(abierta); useEffect(() => { const g = () => f(abierta); window.addEventListener('orbe-mesa', g); return () => window.removeEventListener('orbe-mesa', g); }, []); return x; }
 
 // ---------- pantalla Mesas ----------
@@ -121,6 +123,7 @@ export function Mesas() {
   useEffect(() => { if (a.id && !cu) ponAbierta({ id: null, agregar: false }); }, [a.id, !!cu]);
   if (cu && a.agregar) return html`<${Vender} mesa=${cu} onListo=${() => ponAbierta({ agregar: false })} />`;
   if (cu) return html`<${MesaAbierta} cu=${cu} />`;
+  if (a.reservas) return html`<${ReservasMesa} volver=${() => ponAbierta({ reservas: false })} />`;
   return html`<${Sala} />`;
 }
 
@@ -134,13 +137,14 @@ function Sala() {
   const llevar = cuentas.filter(x => !x.mesa).sort((a, b) => a.t - b.t);
   const totalDe = cu => D.redondo(totales(lineasDe(cu.cart, prods).items, S.negocio, P).total);
   const ocupadas = cuentas.filter(x => x.mesa), piden = ocupadas.filter(x => x.pide), listas = cuentas.filter(x => listoSinVer(S, x));
-  const tocar = m => { const cu = deMesa(m); if (cu) { abrirMesa(cu.id); return; } const id = abrirCuenta({ mesa: m }); ponAbierta({ id, agregar: true }); };
+  const resHoy = pendientesHoy(S), resDe = m => !deMesa(m) && reservaEnMesa(S, m);
+  const tocar = m => { const cu = deMesa(m); if (cu) { abrirMesa(cu.id); return; } const r = resDe(m); if (r) { abrir('reservaMesa', { rid: r.id, desdeMesa: true }); return; } const id = abrirCuenta({ mesa: m }); ponAbierta({ id, agregar: true }); };
   const nuevaLlevar = () => abrir('paraLlevar');
   const FraseSala = html`<${Frase} accion=${piden.length ? { t: 'Ver la ' + piden[0].mesa, fn: () => abrirMesa(piden[0].id) } : listas.length ? { t: 'Ver la ' + (listas[0].mesa || '#' + listas[0].ln), fn: () => abrirMesa(listas[0].id) } : null}>${!cuentas.length ? 'Todas las mesas libres. Toca una para tomar el pedido.'
     : html`<b>${ocupadas.length} ${ocupadas.length === 1 ? 'mesa ocupada' : 'mesas ocupadas'}</b>${llevar.length ? html` y <b>${llevar.length} para llevar</b>` : ''}${piden.length ? html` · <b class="amber">${piden.length === 1 ? 'la ' + piden[0].mesa + ' pidió la cuenta' : piden.length + ' piden la cuenta'}</b>` : ''}${listas.length ? html` · <b class="v">${listas.length === 1 ? '1 plato listo' : listas.length + ' platos listos'}</b>` : ''}.`}</${Frase}>`;
-  const Ficha = (m, i) => { const cu = deMesa(m), sinVer = cu && listoSinVer(S, cu);
-    return html`<button type="button" key=${m} data-mesa=${m} class=${'mesa-f toca entra' + (cu ? ' ocu' : '') + (cu && cu.pide ? ' cta' : '') + (sinVer ? ' listo' : '')} style=${{ '--i': i }} onClick=${() => tocar(m)} aria-label=${'Mesa ' + m + (cu ? ', ocupada' : ', libre')}>
-      <b>${m}</b>${cu ? html`<span class="num mesa-tot">${D.m(totalDe(cu))}</span><small>${cu.pide ? 'Pide la cuenta' : sinVer ? html`<i class="punto-v"></i>Listo` : textoMin(cu.t)}</small>` : html`<small>Libre</small>`}
+  const Ficha = (m, i) => { const cu = deMesa(m), sinVer = cu && listoSinVer(S, cu), r = resDe(m);
+    return html`<button type="button" key=${m} data-mesa=${m} class=${'mesa-f toca entra' + (cu ? ' ocu' : '') + (cu && cu.pide ? ' cta' : '') + (sinVer ? ' listo' : '') + (r ? ' res' : '')} style=${{ '--i': i }} onClick=${() => tocar(m)} aria-label=${'Mesa ' + m + (cu ? ', ocupada' : r ? ', reservada' : ', libre')}>
+      <b>${m}</b>${r ? html`<span class="mesa-res corta">${r.nom.split(' ')[0]}${r.pers ? ' · ' + r.pers : ''}</span><small>Reservada ${hora(r.t)}</small>` : cu ? html`<span class="num mesa-tot">${D.m(totalDe(cu))}</span><small>${cu.pide ? 'Pide la cuenta' : sinVer ? html`<i class="punto-v"></i>Listo` : textoMin(cu.t)}</small>` : html`<small>Libre</small>`}
     </button>`; };
   const Llevar = llevar.length ? html`<div class="pila" style="gap:8px">${llevar.map((cu, i) => html`<button type="button" key=${cu.id} class="tarjeta fila toca entra llevar-f" style=${{ '--i': i }} onClick=${() => abrirMesa(cu.id)}>
       <span class="ic t-gris-suave" style="width:36px;height:36px;border-radius:50%"><${Icono} n="bolsa" t=${17} /></span>
@@ -148,13 +152,15 @@ function Sala() {
       <span class=${'pildora ' + (minutos(cu.t) >= 15 ? 'ambar' : 'gris')}>${textoMin(cu.t)}</span></button>`)}</div>` : null;
   const Zonas = conf.zonas.length > 1 ? html`<div class="chips centro-chips"><${Chips} opciones=${conf.zonas.map(x => ({ v: x.id, n: x.n + ((n => n ? ' · ' + n : '')(cuentas.filter(c => mesasDe(x).includes(c.mesa)).length)) }))} valor=${z.id} onCambio=${setZona} /></div>` : null;
   const Rejilla = html`<div class="sala" data-tour="sala">${z ? mesasDe(z).map(Ficha) : null}</div>`;
-  const Leyenda = cuentas.length ? html`<div class="leyenda-sala"><span><i style="background:var(--primary)"></i>Ocupada</span><span><i style="background:var(--amber)"></i>Pide la cuenta</span><span><i style="background:var(--in)"></i>Plato listo</span></div>` : null;
+  const hayRes = z && mesasDe(z).some(resDe);
+  const Leyenda = cuentas.length || hayRes ? html`<div class="leyenda-sala"><span><i style="background:var(--primary)"></i>Ocupada</span>${hayRes ? html`<span><i class="res"></i>Reservada</span>` : null}<span><i style="background:var(--amber)"></i>Pide la cuenta</span><span><i style="background:var(--in)"></i>Plato listo</span></div>` : null;
+  const BotonRes = html`<button type="button" class="chip toca" data-guia="reservas" onClick=${verReservas}><${Icono} n="calendario" t=${15} />Reservas${resHoy.length ? html`<span class="pildora acento" style="margin-left:4px;padding:1px 7px">${resHoy.length}</span>` : null}</button>`;
   const BotonCocina = ver('cocina') ? html`<button type="button" class="enlace-tasa toca" style="align-self:center;min-height:44px" onClick=${() => ir('cocina')}><${Icono} n="cocina" t=${15} /> Pantalla Cocina</button>` : null;
   if (tel) return html`
     <div class="fila entra cab-tel"><h1 class="titulo crece">Mesas</h1><button type="button" class="btn-cab toca" onClick=${nuevaLlevar}><${Icono} n="mas1" t=${16} g=${2.4} />Para llevar</button><${BotonAyuda} /></div>
-    ${FraseSala}${Zonas}${Rejilla}${Leyenda}${Llevar}${BotonCocina}`;
+    ${FraseSala}<div class="chips centro-chips">${BotonRes}</div>${Zonas}${Rejilla}${Leyenda}${Llevar}${BotonCocina}`;
   return html`<div class="pila" style="gap:16px">
-    <div class="fila" style="gap:10px;flex-wrap:wrap">${FraseSala ? html`<div class="crece">${FraseSala}</div>` : null}<button type="button" class="btn2 chico acento toca" onClick=${nuevaLlevar}><${Icono} n="mas1" t=${14} g=${2.4} />Para llevar</button>${BotonCocina}</div>
+    <div class="fila" style="gap:10px;flex-wrap:wrap">${FraseSala ? html`<div class="crece">${FraseSala}</div>` : null}${BotonRes}<button type="button" class="btn2 chico acento toca" onClick=${nuevaLlevar}><${Icono} n="mas1" t=${14} g=${2.4} />Para llevar</button>${BotonCocina}</div>
     <div class="mitades sala-pc"><section class="tarjeta pila entra" style="gap:14px"><div class="tarjeta-tit" style="margin:0">${conf.zonas.length > 1 ? 'Sala' : z ? z.n : 'Sala'}<span class="sub">${ocupadas.length} de ${conf.zonas.reduce((a, x) => a + mesasDe(x).length, 0)} ocupadas</span></div>${Zonas}${Rejilla}${Leyenda}</section>
       <section class="tarjeta pila entra" style="gap:10px;--i:1"><div class="tarjeta-tit" style="margin:0">Para llevar<span class="sub">${llevar.length || 'ninguno'}</span></div>${Llevar || html`<p class="vacio" style="padding:12px">Nadie esperando.</p>`}</section></div>
   </div>`;
@@ -170,10 +176,11 @@ function MesaAbierta({ cu }) {
   const enviada = it => Math.min(it.q, (cu.env || {})[it.k] || 0);
   const yaCocina = items.filter(it => enviada(it) > 0), nuevos = items.filter(it => it.q - enviada(it) > 1e-9), anulados = pend.filter(x => x.anul);
   const volver = () => ponAbierta({ id: null, agregar: false });
+  const ant = cu.res ? Math.min(disponibleRes(cu.res), total) : 0;
   const mandar = () => { const cs = aCocina(cu.id); if (cs.length) avisar(cs.length > 1 ? 'Enviado a cocina y barra' : 'Enviado a ' + cs[0].dest); };
   const cobrar = () => {
     if (!items.length) return;
-    abrir('cobrar', { items, tt, mesa: cu.id, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: () => { cerrarCuenta(cu.id); volver(); } });
+    abrir('cobrar', { items, tt, mesa: cu.id, anticipo: ant, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: venta => { usarAnticipo(cu.res, venta); cerrarCuenta(cu.id); volver(); } });
   };
   const Linea = (it, q, cls) => { const m = cu.cart.meta[it.k] || {}, nt = textoNota(m);
     return html`<button type="button" key=${it.k + cls} class="mesa-linea toca entra" onClick=${() => abrir('mesaNota', { id: cu.id, k: it.k })}>
@@ -184,13 +191,14 @@ function MesaAbierta({ cu }) {
   const Cuerpo = html`
     <div class="fila mesa-chips entra">
       <button type="button" class="pildora toca acento" onClick=${() => abrir('mesaMas', { id: cu.id })}>${cu.pers ? cu.pers + (cu.pers === 1 ? ' persona' : ' personas') : 'Personas'}</button>
-      ${quien(S, cu.por) && Chip(quien(S, cu.por))}${cu.pide && Chip('Pide la cuenta', 'ambar')}<span class="crece"></span>${Chip(textoMin(cu.t))}</div>
+      ${cu.nomRes && Chip(cu.nomRes)}${quien(S, cu.por) && Chip(quien(S, cu.por))}${cu.pide && Chip('Pide la cuenta', 'ambar')}<span class="crece"></span>${cu.res ? Chip('Reserva', 'acento') : Chip(textoMin(cu.t))}</div>
     <div class="tarjeta pila entra mesa-lista" data-guia="mesa-lista">
       ${!items.length && !anulados.length ? html`<p class="vacio" style="padding:18px 8px">Toca “Agregar” para tomar el pedido.</p>` : null}
       ${yaCocina.length ? html`<span class="mesa-sub">Ya en cocina</span>${yaCocina.map(it => Linea(it, enviada(it), ''))}` : null}
       ${anulados.length ? html`<span class="mesa-sub out">Se quitó (sale como anulado)</span>${anulados.map(x => html`<div class="mesa-linea anul" key=${'a' + x.k}><span class="mesa-c">${verQ(x.q)}</span><s class="crece">${x.n}</s></div>`)}` : null}
       ${nuevos.length ? html`<span class="mesa-sub">Nuevo</span>${nuevos.map(it => Linea(it, Math.round((it.q - enviada(it)) * 1000) / 1000, 'n'))}` : null}
-      ${items.length ? html`<div class="fila mesa-tot-f"><span class="sub crece">Cuenta de la mesa</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="num" style="font-size:24px;letter-spacing:-0.02em">${D.m(total)}</b>${D.dual && html`<span class="sub num">${D.st(total)}</span>`}</span></div>` : null}
+      ${items.length && ant > 0 ? html`<div class="pila mesa-ant"><div class="fila"><span class="sub crece">Consumo</span><span class="num">${D.m(total)}</span></div><div class="fila v"><span class="crece">Anticipo de la reserva</span><span class="num">− ${D.m(ant)}</span></div></div>` : null}
+      ${items.length ? html`<div class="fila mesa-tot-f"><span class="sub crece">${ant > 0 ? 'Falta por cobrar' : 'Cuenta de la mesa'}</span><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="num" style="font-size:24px;letter-spacing:-0.02em">${D.m(total - ant)}</b>${D.dual && html`<span class="sub num">${D.st(total - ant)}</span>`}</span></div>` : null}
     </div>
     <div class="chips centro-chips">
       <button type="button" class="chip on toca" data-guia="mesa-agregar" onClick=${() => ponAbierta({ agregar: true })}><${Icono} n="mas1" t=${15} g=${2.4} />Agregar</button>
@@ -338,9 +346,10 @@ export function DividirCuenta({ d, cerrar }) {
     if (!elegidos.length) { avisar('Marca lo que paga esta persona'); return; }
     const qs = {}; elegidos.forEach(it => { qs[it.k] = it.q; });
     const todo = elegidos.length === items.length && elegidos.every(it => Math.abs(it.q - items.find(x => x.k === it.k).q) < 1e-9);
-    c(() => abrir('cobrar', { items: elegidos, tt: ttSel, mesa: cu.id, parte: !todo, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: () => { if (todo) { cerrarCuenta(cu.id); ponAbierta({ id: null, agregar: false }); } else quitarDeCuenta(cu.id, qs); } }));
+    const ant = cu.res ? Math.min(disponibleRes(cu.res), totSel) : 0;
+    c(() => abrir('cobrar', { items: elegidos, tt: ttSel, mesa: cu.id, parte: !todo, anticipo: ant, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: venta => { usarAnticipo(cu.res, venta); if (todo) { cerrarCuenta(cu.id); ponAbierta({ id: null, agregar: false }); } else quitarDeCuenta(cu.id, qs); } }));
   };
-  const cobrarIguales = c => c(() => abrir('cobrar', { items, tt, mesa: cu.id, partes: n, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: () => { cerrarCuenta(cu.id); ponAbierta({ id: null, agregar: false }); } }));
+  const cobrarIguales = c => c(() => abrir('cobrar', { items, tt, mesa: cu.id, partes: n, anticipo: cu.res ? Math.min(disponibleRes(cu.res), total) : 0, titulo: 'Cobrar · ' + nombreCuenta(cu), onListo: venta => { usarAnticipo(cu.res, venta); cerrarCuenta(cu.id); ponAbierta({ id: null, agregar: false }); } }));
   return html`<${Hoja} titulo="Dividir la cuenta" onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`
       <div class="segmento" style="width:100%" role="tablist">${[['platos', 'Por lo que comió'], ['iguales', 'Partes iguales']].map(o => html`<button type="button" key=${o[0]} role="tab" aria-selected=${modo === o[0] ? 'true' : 'false'} style="flex:1" class=${modo === o[0] ? 'on' : ''} onClick=${() => setModo(o[0])}>${o[1]}</button>`)}</div>
