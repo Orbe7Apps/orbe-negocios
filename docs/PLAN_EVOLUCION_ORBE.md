@@ -1,16 +1,17 @@
 # Plan de evolución de Orbe Negocios
 
 **Especificación principal de la evolución del producto.**
-Fecha: 5 dic 2026 · App en la versión **v182** del service worker · Estado: **propuesta, nada de esto está construido todavía.**
+Fecha: 5 dic 2026 · App en la versión **v182** del service worker · Estado: **plan con decisiones del dueño aprobadas el 5 dic 2026; nada de esto está construido todavía.**
 
 Este documento dice hacia dónde va Orbe, por qué y en qué orden. No cambia código, datos ni configuración. Cada fase se construye en su propio PR, con maqueta antes de cualquier cambio grande de diseño y con el sí del dueño para cada fusión (reglas de `CLAUDE.md`).
 
 Cómo leerlo:
 
 - **[Hoy]** = existe en la app, comprobado en el código o en `docs/CONTEXTO.md`.
-- **[Propuesto]** = idea nueva de este plan, pendiente de maqueta y aprobación.
+- **[Aprobado]** = decisión tomada por el dueño (lista completa en la sección 13). Se construye igual con maqueta previa y su sí en cada PR.
+- **[Propuesto]** = idea o detalle de este plan, pendiente de maqueta y aprobación.
 - **[Sin verificar]** = dato de un competidor que no se pudo confirmar en una fuente pública.
-- **[Decide el dueño]** = elección que cambia el producto y le toca al dueño.
+- **[Por evaluar]** = el dueño pidió estudiarlo, sin decidir cómo.
 
 Documentos relacionados: `docs/CONTEXTO.md` (fuente de verdad de lo hecho), `docs/ESTILO.md` (diseño y reglas), `docs/SEGURIDAD.md` (seguridad y nube).
 
@@ -30,7 +31,7 @@ Documentos relacionados: `docs/CONTEXTO.md` (fuente de verdad de lo hecho), `doc
 10. Inteligencia financiera por etapas
 11. Pruebas, seguridad, experiencia y documentación
 12. Hoja de ruta por fases
-13. Decisiones pendientes del dueño
+13. Decisiones del dueño
 14. Fuentes
 
 ---
@@ -44,7 +45,7 @@ Documentos relacionados: `docs/CONTEXTO.md` (fuente de verdad de lo hecho), `doc
 1. **Sencilla:** se usa en el mostrador, con palabras de mostrador, en el teléfono, sin contador al lado.
 2. **Que sabe cuánto cuesta lo que vende:** también lo que se arma, se prepara o lleva mano de obra.
 3. **Que mira hacia adelante:** cuánto dinero habrá en 7 y 30 días, qué se vence, quién debe y si alcanza.
-4. **Honesta con el dinero:** separa lo cobrado de lo prometido y lo seguro de lo estimado.
+4. **Honesta con el dinero:** separa lo cobrado de lo prometido y lo seguro de lo probable y lo estimado.
 
 ### Principios que no cambian
 
@@ -103,7 +104,7 @@ Investigación hecha el 5 dic 2026 con búsqueda web. Solo se anota lo que dice 
 - Qué dice su sitio: punto de venta en $ y Bs con tasa BCV, inventario con código de barras, vencimientos e importación desde Excel, caja con arqueo, tienda en línea, agenda con reservas y recordatorios, gastos fijos y variables, presupuestos, reportes financieros, comisiones, multiusuario y multisucursal; para panaderías menciona “control de producción” e “inventario de ingredientes”.
 - Precios: Agenda US$14,99, Emprendedor US$19,99, Mayorista US$49,99 al mes; prueba de 14 días.
 - No verificado: funcionamiento sin internet, recetas con costo, flujo de caja proyectado, facturación fiscal.
-- **Ojo:** se tomó panitas.app como el “Panitas” que nombró el dueño; si es otro producto, hay que corregir esta ficha.
+- Referencia: el dueño confirmó panitas.app como el competidor “Panitas” de este plan [Aprobado, 5 dic 2026].
 
 **Clarito** (clarito.app) [F5, F6]
 - Qué dice su sitio: punto de venta, comprobantes y cotizaciones, inventario con variantes y alertas, multimoneda con tasa BCV automática, estado de cuenta y abonos de clientes, app móvil que sigue vendiendo sin internet y sincroniza al volver, facturación opcional con imprenta digital, recetas e insumos en el plan Sabor Pro (restaurantes).
@@ -159,7 +160,7 @@ Investigación hecha el 5 dic 2026 con búsqueda web. Solo se anota lo que dice 
 | **Sencillez de mostrador** | Guías en vivo, tutoriales tocando, textos de una línea, frase viva por pantalla. |
 | **Venezuela hoy, otros países mañana** | Tasa propia aislada; `js/paises.js` ya tiene monedas e impuestos de otros países. |
 
-Brechas que hay que tener presentes: facturación fiscal (Profit Plus, Valery y Clarito la tienen), conciliación bancaria completa (Fina, Profit Plus, Valery), precio (Clarito y Panitas son más baratos). La facturación ya está en “Lo que falta” de `docs/CONTEXTO.md` y depende de elegir proveedor.
+Brechas que hay que tener presentes: facturación fiscal (Profit Plus, Valery y Clarito la tienen), conciliación bancaria completa (Fina, Profit Plus, Valery), precio (Clarito y Panitas son más baratos). La facturación ya está en “Lo que falta” de `docs/CONTEXTO.md`: queda como **prioridad de investigación estratégica**, sin construirla hasta definir los requisitos legales y las integraciones de cada país [Aprobado, 5 dic 2026].
 
 ---
 
@@ -171,7 +172,7 @@ El dueño de un negocio pequeño sabe cuánto vendió hoy, pero no sabe **si el 
 
 ### 4.2 La propuesta [Propuesto]
 
-Una pantalla o tarjeta **“Tu dinero”** que contesta tres preguntas, en este orden:
+**“Tu dinero”** [Aprobado]: una **tarjeta resumida en Hoy** y una **pantalla propia con el detalle**. Contesta tres preguntas, en este orden:
 
 1. **¿Cuánto tengo ahora?** Caja abierta + lo cobrado por formas que no son efectivo, por moneda.
 2. **¿Cuánto me entra y me sale en los próximos 7 y 30 días?** Lista por día: lo seguro y lo probable.
@@ -181,24 +182,33 @@ Una pantalla o tarjeta **“Tu dinero”** que contesta tres preguntas, en este 
 
 Casi todo existe hoy; solo falta juntarlo.
 
-| Movimiento | Fuente [Hoy] | Seguridad |
+| Movimiento | Fuente [Hoy] | Nivel |
 |---|---|---|
 | Cuotas por cobrar | Calendario de cuotas (`cuotas.js`) | Probable (pondera según si el cliente paga a tiempo) |
 | Saldo de órdenes y pedidos | Órdenes con fecha de entrega y abonos | Probable al entregar |
 | Saldo de apartados | Apartados con plazo | Probable |
-| Fiado | Deudas de clientes (`deudaDe`) | Incierto: el fiado no tiene fecha de pago hoy |
+| Fiado con fecha de vencimiento | Deudas de clientes (`deudaDe`) + fecha nueva (4.4) | Probable en su fecha |
+| Fiado sin fecha | Deudas de clientes (`deudaDe`) | No se pone en ningún día: sale aparte como “Te deben, sin fecha” (no se inventa una fecha) |
 | Reservas con anticipo | `reservasMesa`, citas | Seguro (ya cobrado) |
 | Cuentas por pagar | Gastos con `vence` y `pagado` (`porPagar()`) | Seguro (sale) |
 | Gastos que se repiten | **No existe**: hay que agregarlos | Seguro (sale) |
 | Ventas esperadas | Promedio por día de la semana (la Meta del día ya calcula algo parecido en `js/meta.js`) | Estimado |
 | Compras de reposición | Productos bajo mínimo × costo de reposición | Estimado |
 
-Regla: **lo seguro y lo estimado nunca se suman sin decirlo.** La línea se dibuja con lo seguro y una banda clara con lo estimado.
+**Tres niveles de previsión, siempre separados** [Aprobado]:
+
+| Nivel | Qué significa | Ejemplos |
+|---|---|---|
+| **Seguro** | Monto y fecha conocidos | Cuentas por pagar con vencimiento, gastos que se repiten, anticipos ya cobrados |
+| **Probable** | Hay un compromiso con fecha, pero puede fallar | Cuotas, saldos de órdenes y apartados, fiado con fecha |
+| **Estimado** | Calculado a partir de lo que suele pasar | Ventas esperadas, compras de reposición |
+
+Nunca se suman sin decirlo: cada nivel tiene su línea o su color y su total aparte. En la tarjeta de Hoy se ven los tres por separado; en la pantalla, día por día.
 
 ### 4.4 Piezas nuevas que hacen falta
 
 1. **Gastos que se repiten** [Propuesto]: al anotar un gasto, “¿Se repite?” (cada semana, cada quince días, cada mes), reusando `FRECUENCIAS`. Se crean como cuentas por pagar futuras, nunca como gastos ya pagados.
-2. **Fecha estimada en el fiado** [Propuesto]: opcional, “¿Cuándo te paga?” al fiar. Sin fecha se usa lo que ese cliente suele tardar.
+2. **Fecha de vencimiento en el fiado** [Aprobado]: opcional, “¿Cuándo te paga?” al fiar. Sin fecha, Orbe **no la inventa**: la deuda sale en “Te deben, sin fecha” y no entra en ningún día del flujo.
 3. **Saldo de cuentas** [Propuesto]: cuánto hay en cada forma (Pago Móvil, Zelle, Binance…), empezando por un saldo inicial que escribe el dueño y moviéndose con ventas, abonos y gastos. Es la base para conciliar después.
 4. **Motor `flujo()`** [Propuesto]: una función pura en `js/datos.js` (o un archivo nuevo `js/flujo.js`) que recibe el estado y devuelve los movimientos por día. Sin guardar nada nuevo: se calcula.
 
@@ -213,7 +223,7 @@ Regla: **lo seguro y lo estimado nunca se suman sin decirlo.** La línea se dibu
 | Etapa | Qué trae |
 |---|---|
 | F-1 | Gastos que se repiten + “Por pagar esta semana” junto a “Por cobrar esta semana” en Hoy |
-| F-2 | Pantalla “Tu dinero” con 7 y 30 días, seguro vs estimado, semáforo y frase |
+| F-2 | Tarjeta “Tu dinero” en Hoy + pantalla con el detalle de 7 y 30 días, los tres niveles (seguro, probable, estimado), semáforo y frase; fecha de vencimiento opcional en el fiado |
 | F-3 | Saldo por cuenta y avisos (“El jueves no alcanza para…”) en “Para hacer hoy” |
 | F-4 | Escenarios: “¿Y si compro esta mercancía?” o “¿Y si me pagan tarde?” |
 
@@ -233,7 +243,7 @@ Un producto puede tener una **fórmula** (en pantalla: “Lo que lleva”). Cada
 |---|---|---|---|---|
 | **Material** | Insumo o componente comprado | Sí, baja por cantidad (unidad, kg, m, l) | Costo de reposición × cantidad | 250 g de harina, 1 disco SSD |
 | **Preparado** | Otro producto que también tiene fórmula | Sí, si se prepara por adelantado | Su propio costo calculado | Torta base 1 kg, relleno de arequipe |
-| **Mano de obra** | Tiempo de una persona | No | Minutos × costo por hora | 45 min de decoración, 1 h de ensamblaje |
+| **Mano de obra** | Un trabajo, con costo fijo o por tiempo | No | Costo del trabajo, o minutos × costo por hora | Decoración $8, 1 h de ensamblaje |
 | **Servicio del catálogo** | Un servicio que ya existe en Inventario › Servicios | No (o sí, si tiene existencia) | Su costo | Instalación, envío, diseño |
 | **Servicio directo** | Se escribe al armar, sin crearlo antes | No | El que se escriba (opcional) | “Traslado a Maracay” |
 | **Extra opcional** | Lo elige el cliente al armar | Con o sin inventario | Su costo | Velas, fondant, figura, garantía extendida |
@@ -248,7 +258,7 @@ Reglas del modelo:
 - **Cantidad editable al armar:** como hoy las bases de una torta.
 - **Plantillas siguen igual:** guardan una combinación ya armada (`pl`).
 - **Un nivel de profundidad al principio:** un preparado puede tener materiales, pero no otro preparado dentro de otro preparado (evita ciclos y cálculos lentos). Se puede abrir después si hace falta.
-- **Nombres por rubro:** en panadería “Receta” y “Bases”; en computación “Componentes”; en servicios “Lo que incluye”. El modelo es uno solo (regla del ecosistema).
+- **Nombre:** **“Lo que lleva”** en toda la app [Aprobado]. Nombres según el rubro (por ejemplo, “Receta” en panadería o “Lo que incluye” en servicios) quedan **[Por evaluar]**, solo si no complican la interfaz. El modelo es uno solo (regla del ecosistema).
 
 ### 5.3 Cómo se ve [Propuesto, requiere maqueta]
 
@@ -273,7 +283,7 @@ Reglas del modelo:
 Costo de una unidad =
     Σ materiales  (cantidad × costo de reposición, con su merma)
   + Σ preparados  (cantidad × costo del preparado)
-  + Σ mano de obra (minutos ÷ 60 × costo por hora)
+  + Σ mano de obra (costo del trabajo, o minutos ÷ 60 × costo por hora)
   + Σ servicios   (su costo)
   + extras elegidos (su costo)
   + gasto del local por unidad (opcional, ver 6.3)
@@ -286,7 +296,7 @@ Precio sugerido = costo ÷ (1 − margen meta)
 - **Costo de reposición:** usa `costoReposicion()` [Hoy], que ya lleva el costo a la tasa de hoy si el negocio marca que sus costos siguen al dólar.
 - **Margen meta:** el de “Cuidar precios” [Hoy, `margenMeta`, 30 % por defecto]; se puede cambiar por producto.
 - **Merma** [Propuesto]: porcentaje opcional por material (por ejemplo, 5 % de harina que se pierde).
-- **Costo por hora** [Propuesto]: uno general en Ajustes y, si se quiere, uno por persona del equipo. Si no se pone, la mano de obra cuenta en tiempo pero con costo $0 y se avisa “Sin costo de mano de obra”.
+- **Mano de obra** [Aprobado]: cada trabajo tiene **su propio costo** (“Decoración: $8”) o se **calcula por tiempo** cuando corresponde (minutos × costo por hora). **No exige** crear empleados ni perfiles. Si un trabajo no tiene costo, el producto avisa “Sin costo de mano de obra”.
 
 ### 6.2 Dónde se ve
 
@@ -295,9 +305,9 @@ Precio sugerido = costo ÷ (1 − margen meta)
 - En “Cuidar precios”: los productos armados entran en `bajoMeta()` cuando sube un material (“Subió la harina: tu torta de 1 kg ahora deja 18 %”).
 - En Reportes: ganancia por producto con el costo de **ese día** (el que quedó guardado en la venta).
 
-### 6.3 Gasto del local por unidad [Propuesto, opcional]
+### 6.3 Gasto del local por unidad [Aprobado como opción avanzada]
 
-Para quien lo pida: repartir los gastos fijos del mes (alquiler, luz) entre lo que se vende. Va apagado de fábrica porque confunde; se explica en el “?”. Se calcula, no se guarda en las ventas.
+Repartir los gastos fijos del mes (alquiler, luz) entre lo que se vende. Es una **opción avanzada**, apagada de fábrica: nadie tiene que configurarla para usar costos y márgenes. Se explica en el “?”. Se calcula, no se guarda en las ventas.
 
 ### 6.4 Reglas
 
@@ -315,7 +325,7 @@ Cada producto con fórmula elige **cuándo baja el inventario** [Propuesto]:
 
 - Al cobrar, bajan los materiales (y los extras con existencia), igual que hoy bajan las piezas.
 - Si es **encargo**, los materiales quedan **apartados** y bajan al entregar (hoy ya pasa con `apartadas()`).
-- Si falta material: aviso “Solo te alcanza para 3” y se puede vender igual solo con permiso (decisión del dueño: ver sección 13).
+- Si falta material [Aprobado]: aviso “Solo te alcanza para 3” y se puede **seguir con autorización explícita** (un toque de “Continuar igual” de alguien con permiso; queda en el registro de cambios). Un ajuste para controlar si se permite o no queda **[Por evaluar]**.
 
 ### 7.2 Se prepara por adelantado (producción)
 
@@ -345,8 +355,8 @@ Una torta personalizada puede llevar **bases preparadas por adelantado** (prepar
 | **Inventario** | Insignia “Lleva receta” en el producto; “Preparé” junto a “Llegó”; “Te alcanza para N” calculado con los materiales; materiales con unidad de compra y de uso (compro sacos de 45 kg, uso gramos) |
 | **Pedido y Cobrar** | Sin cambios para lo de un toque; la hoja de armar existente gana mano de obra y servicios; el carrito y Cobrar siguen iguales (regla del ecosistema) |
 | **Órdenes y cotizaciones** | Una cotización puede llevar productos armados y paquetes; al aceptarse, pasa a orden con lo apartado |
-| **Mesas** | Los platos con receta bajan ingredientes al cobrar (o al mandar a cocina, a decidir) |
-| **Comisiones** | La mano de obra puede ir a nombre de quien la hizo (usa “Quién atendió” [Hoy]) |
+| **Mesas** | Los platos con receta bajan sus materiales **al mandar el pedido a cocina** [Aprobado]. Si se cancela un plato, el inventario se **restaura de forma controlada**: con permiso, con motivo y en el registro de cambios; si ya se preparó, cuenta como merma [Propuesto, requiere maqueta] |
+| **Comisiones** | Opcional: la mano de obra puede ir a nombre de quien la hizo si el negocio ya usa “Quién atendió” [Hoy]; no es obligatorio |
 | **Reportes** | Nuevos: materiales usados en el periodo, lo producido y la merma, ganancia por producto armado, horas de mano de obra vendidas, productos que dejan menos de la meta |
 | **Hoy** | “Para hacer hoy”: encargos que hay que preparar mañana con lo que falta comprar |
 | **Compras** | Lista “Te falta para los encargos de la semana” a partir de lo apartado y los mínimos |
@@ -380,11 +390,11 @@ De lo más útil y seguro a lo más ambicioso. Cada nivel usa solo datos que Orb
 | **2. Avisar a tiempo** | Avisos en “Para hacer hoy”, con equis y Deshacer | “El jueves no alcanza para el alquiler”, “Subió la harina: revisa 4 precios”, “Juan lleva 20 días sin abonar”, “Te quedan materiales para 2 tortas” |
 | **3. Comparar y sugerir** | Contra antes y contra la meta | “Este mes ganas 8 % menos que el anterior: subieron los costos, no bajaron las ventas”, “Tu servicio X deja 12 %, el promedio deja 35 %”, precio sugerido por margen |
 | **4. Predecir** | Estimados claros, siempre marcados como estimado | Venta esperada de la semana por día, cuánto comprar para los encargos, en qué fecha se acaba un producto |
-| **5. Conversar** [Decide el dueño] | Preguntas en palabras: “¿Cuánto gané con las tortas en noviembre?” | Requiere un servicio de IA externo, costo por uso y reglas de privacidad; Fina ya ofrece algo así (“Nina”) [F2] |
+| **5. Conversar** [Aprobado: etapa futura] | Preguntas en palabras: “¿Cuánto gané con las tortas en noviembre?” | Requiere un servicio de IA externo, costo por uso y reglas de privacidad; Fina ya ofrece algo así (“Nina”) [F2] |
 
 Reglas: ninguna sugerencia cambia un precio o un dato sola (siempre con un toque del dueño); los estimados nunca se mezclan con lo cobrado; los avisos respetan permisos (la cajera no ve ganancias).
 
-**Crédito al comercio:** Fina presta con los datos de su sistema [F3]. Para Orbe sería un cambio de negocio grande (regulación, riesgo, socio financiero). Se deja anotado, sin plan. [Decide el dueño]
+**Crédito al comercio:** Fina presta con los datos de su sistema [F3]. **Queda fuera del alcance actual** [Aprobado, 5 dic 2026].
 
 ---
 
@@ -393,7 +403,7 @@ Reglas: ninguna sugerencia cambia un precio o un dato sola (siempre con un toque
 ### 11.1 Pruebas
 
 - Cada fase trae su prueba en `pruebas/` con el estilo de las que existen (Playwright, `PC=1` para computadora), por ejemplo `pruebas/costos.js`, `pruebas/produccion.js`, `pruebas/flujo.js`.
-- **Casos de dinero obligatorios:** costo con y sin tasa propia; costo con `costoDolar`; preparar → vender → devolver; encargo → apartar → cancelar; venta vieja de Personalizados sigue igual después de la migración; flujo de caja con cuotas atrasadas, gastos repetidos y fiado sin fecha.
+- **Casos de dinero obligatorios:** costo con y sin tasa propia; costo con `costoDolar`; preparar → vender → devolver; encargo → apartar → cancelar; venta vieja de Personalizados sigue igual después de la migración; flujo de caja con cuotas atrasadas, gastos repetidos, fiado con fecha (probable) y fiado sin fecha (no entra en ningún día); los tres niveles nunca se suman entre sí; vender sin material suficiente pide autorización y queda en el registro; plato de mesa mandado a cocina y cancelado restaura el inventario solo con permiso.
 - **Pruebas de cálculo puras** (sin navegador) para `flujo()` y el costo de una fórmula.
 - Antes de decir que funciona: `python3 -m http.server 8765` + `node pruebas/barrido.js` (en dos mitades) + las pruebas de la fase. Pruebas largas: en la nube (decidido el 27 nov 2026).
 - Revisar descuadres (`pruebas/descuadres.js`) y teclado (`pruebas/teclado.js`) en cada pantalla nueva.
@@ -401,7 +411,8 @@ Reglas: ninguna sugerencia cambia un precio o un dato sola (siempre con un toque
 ### 11.2 Seguridad
 
 - Costos, márgenes y flujo de caja solo con el permiso de **ganancias** [Hoy]; “Preparé” y la merma con un permiso nuevo (por defecto, dueño y encargado).
-- Cambiar una fórmula o un costo por hora queda en el registro de cambios.
+- Cambiar una fórmula o el costo de un trabajo queda en el registro de cambios.
+- Seguir sin material suficiente y restaurar el inventario de un plato cancelado en Mesas piden autorización explícita (alguien con permiso) y quedan en el registro de cambios.
 - “Preparé” y la merma mueven inventario de valor: **sin Deshacer**, con corrección visible (como “Llegó”).
 - Toda colección nueva en Supabase con RLS y `puede_escribir`, como dice `docs/SEGURIDAD.md`; los aparatos del equipo no pueden cambiar fórmulas si su rol no lo permite.
 - Si se agrega IA (nivel 5): ningún dato del negocio sale sin aviso y permiso explícito del dueño.
@@ -430,8 +441,8 @@ Cada fase = maqueta (si es diseño grande) → sí del dueño → PR propio → 
 |---|---|---|
 | **0. Plan** | Este documento | — |
 | **1. Gastos que se repiten + por cobrar y por pagar de la semana** | Primer paso del flujo de caja, pequeño y útil ya | — |
-| **2. “Tu dinero” (flujo 7 y 30 días)** | Pantalla, motor `flujo()`, semáforo, seguro vs estimado | 1 |
-| **3. Mano de obra y servicios en Personalizados** | Costo por hora, componentes de mano de obra y servicio en la hoja de armar, costo completo | — |
+| **2. “Tu dinero” (flujo 7 y 30 días)** | Tarjeta en Hoy y pantalla propia, motor `flujo()`, tres niveles (seguro, probable, estimado), semáforo, fecha opcional en el fiado | 1 |
+| **3. Mano de obra y servicios en Personalizados** | Trabajos con costo fijo o por tiempo, servicios en la hoja de armar, costo completo | — |
 | **4. Fórmulas (“Lo que lleva”) en cualquier producto** | Materiales con unidad y merma, costo y margen automáticos, “Cuidar precios” con productos armados | 3 |
 | **5. Preparar por adelantado** | “Preparé”, existencia del preparado, costo del lote, merma de producción, reportes de producción | 4 |
 | **6. Paquetes de servicios** | Tipo paquete, venta y agenda | 3 |
@@ -439,23 +450,55 @@ Cada fase = maqueta (si es diseño grande) → sí del dueño → PR propio → 
 | **8. Saldo por cuenta y conciliación** | Saldo por forma de pago, base para conciliar | 2 |
 | **9. Predicción (nivel 4)** | Venta esperada, compras sugeridas | 7 |
 
-Orden sugerido: 1 → 2 → 3 → 4 → 5, y 6, 7, 8 y 9 según lo que pidan los clientes. El dueño puede invertir el orden (costos antes que flujo) sin que cambie el plan: las dos ramas no dependen una de otra.
+**Orden aprobado (5 dic 2026):** primero flujo de caja (fases 1 y 2), después costos y productos preparados (fases 3, 4 y 5). Las fases 6, 7, 8 y 9 se ordenan después, según lo que pidan los clientes. La IA conversacional queda para una etapa futura y el crédito al comercio, fuera del alcance.
 
 ---
 
-## 13. Decisiones pendientes del dueño
+## 13. Decisiones del dueño
 
-1. **Orden:** ¿primero flujo de caja (fases 1–2) o primero costos y producción (fases 3–5)?
-2. **Nombre en la app:** ¿“Lo que lleva”, “Receta”, “Fórmula” o según el rubro?
-3. **Vender sin material suficiente:** ¿bloquear, avisar o permitir solo con permiso?
-4. **Mano de obra:** ¿un costo por hora general o uno por persona del equipo?
-5. **Gasto del local por unidad:** ¿se ofrece o se deja fuera?
-6. **Mesas:** ¿los ingredientes bajan al mandar a cocina o al cobrar?
-7. **“Tu dinero”:** ¿pantalla propia en el menú, tarjeta en Hoy o las dos?
-8. **Fiado con fecha:** ¿se pide al fiar (opcional) o se estima solo?
-9. **IA conversacional y crédito al comercio:** ¿se exploran o quedan fuera por ahora?
-10. **Panitas:** confirmar que es panitas.app (sección 3.1).
-11. **Facturación fiscal:** ya pendiente en `docs/CONTEXTO.md`; es la principal brecha frente a Profit Plus, Valery y Clarito.
+### 13.1 Decisiones aprobadas el 5 dic 2026
+
+Las tomó el dueño al revisar este plan. Cada una se construye igual con maqueta previa (si es diseño grande) y su sí en cada PR.
+
+| # | Tema | Decisión | Dónde se aplica |
+|---|---|---|---|
+| 1 | Orden de trabajo | Primero flujo de caja (fases 1–2), después costos y productos preparados (fases 3–5) | Sección 12 |
+| 2 | Nombre | “Lo que lleva” como etiqueta sencilla de los componentes | 5.2 |
+| 3 | Material insuficiente | Advertir y permitir seguir solo con autorización explícita | 7.1 |
+| 4 | Mano de obra | Costo por trabajo, o por tiempo cuando corresponda; sin exigir gestión de empleados | 5.2, 6.1 |
+| 5 | Gastos del local | Reparto de costos indirectos como opción avanzada, apagada, sin obligar a configurarla | 6.3 |
+| 6 | Mesas | Los materiales bajan al mandar el pedido a cocina; cancelaciones con restauración controlada del inventario | 8 |
+| 7 | “Tu dinero” | Tarjeta resumida en Hoy y pantalla propia con el detalle | 4.2, 4.6 |
+| 8 | Fiado | Fecha de vencimiento opcional al registrar la deuda; nunca inventarla | 4.3, 4.4 |
+| 9 | IA y crédito | IA conversacional para una etapa futura; crédito al comercio fuera del alcance actual | 10 |
+| 10 | Panitas | panitas.app como competidor de referencia | 3.1 |
+| 11 | Facturación fiscal | Prioridad de investigación estratégica; no se construye hasta definir requisitos legales e integraciones por país | 3.4 |
+| — | Previsión de dinero | Tres niveles siempre separados: seguro, probable y estimado | 4.3 |
+
+### 13.2 Decisiones aprobadas antes (se conservan)
+
+Vienen de `docs/CONTEXTO.md`, `docs/ESTILO.md` y las reglas del dueño; este plan no las cambia:
+
+- Un solo ecosistema: lo que hace lo mismo se ve igual (1 dic 2026).
+- Textos cortos y concretos; lo poco usado en “Más opciones”; lo largo en el “?”.
+- El teclado nunca se abre solo; nada nativo del teléfono; animaciones fluidas; sin líneas entre filas; comillas “ ”.
+- Deshacer solo en lo que no mueve dinero.
+- Maqueta antes de un cambio grande de diseño.
+- BCV y tasa propia aislados para Venezuela, porque la app irá a otros países (1 dic 2026).
+- Abonos de órdenes y apartados y pagos de cuotas cuentan el día en que se cobran (v178 y v182).
+- Margen meta de 30 % en “Cuidar precios”, que el negocio puede cambiar.
+- Inventario encendido de fábrica en los rubros nuevos (v176).
+- Cada PR necesita su propio sí para fusionarse; las pruebas largas corren en la nube (27 nov 2026).
+
+### 13.3 Por evaluar (el dueño pidió estudiarlo, sin decidir cómo)
+
+- Nombres según el rubro para “Lo que lleva” (por ejemplo, “Receta” o “Lo que incluye”), solo si no complican la interfaz.
+- Un ajuste para controlar si se permite vender sin material suficiente.
+- Requisitos legales e integraciones de la facturación fiscal en cada país.
+
+### 13.4 Propuestas que siguen sin aprobar
+
+Todo lo marcado [Propuesto] en las secciones 4 a 12. Entre lo más importante: gastos que se repiten, saldo por cuenta, motor `flujo()`, “Preparé” y merma, paquetes de servicios, avisos inteligentes, cómo se autoriza seguir sin material (quién y con qué) y qué pasa con un plato cancelado que ya se preparó. Cada una necesita maqueta o su sí antes de construirse.
 
 ---
 
