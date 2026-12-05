@@ -128,7 +128,7 @@ export function Mesas() {
 }
 
 function Sala() {
-  const { S, D, P, tel, abrir, ir, ver } = useApp();
+  const { S, D, P, tel, abrir, ir, ver, puede } = useApp();
   useReloj();
   const conf = confMesas(S), prods = listaProductos(), cuentas = cuentasAbiertas(S);
   const [zona, setZona] = useState(conf.zonas[0] ? conf.zonas[0].id : '');
@@ -151,7 +151,11 @@ function Sala() {
       <span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta" style="font-size:14px">${nombreCuenta(cu)}</b><span class="sub">${D.m(totalDe(cu))}${listoSinVer(S, cu) ? ' · listo' : ''}</span></span>
       <span class=${'pildora ' + (minutos(cu.t) >= 15 ? 'ambar' : 'gris')}>${textoMin(cu.t)}</span></button>`)}</div>` : null;
   const Zonas = conf.zonas.length > 1 ? html`<div class="chips centro-chips"><${Chips} opciones=${conf.zonas.map(x => ({ v: x.id, n: x.n + ((n => n ? ' · ' + n : '')(cuentas.filter(c => mesasDe(x).includes(c.mesa)).length)) }))} valor=${z.id} onCambio=${setZona} /></div>` : null;
-  const Rejilla = html`<div class="sala" data-tour="sala">${z ? mesasDe(z).map(Ficha) : null}</div>`;
+  // Añadir una mesa: va al final de la zona que se ve (si el número siguiente no lo usa otra zona).
+  const sig = z ? (z.a | 0) + 1 : 1, choca = conf.zonas.some(x => x.id !== (z && z.id) && sig >= (x.de | 0) && sig <= (x.a | 0));
+  const anadirMesa = () => { if (!z) return; if (choca) { avisar('El ' + sig + ' ya es de otra zona: cámbialo en Ajustes › Mesas'); return; } cambiarNegocio({ mesas: Object.assign({}, conf, { zonas: conf.zonas.map(x => x.id === z.id ? Object.assign({}, x, { a: sig }) : x) }) }); avisar('Mesa ' + sig + ' añadida'); };
+  const FichaMas = puede('ajustes') && z && mesasDe(z).length < 80 ? html`<button type="button" class="mesa-f mesa-mas toca entra" data-guia="anadir-mesa" onClick=${anadirMesa} aria-label="Añadir una mesa"><${Icono} n="mas1" t=${20} g=${2.4} /><small>Mesa nueva</small></button>` : null;
+  const Rejilla = html`<div class="sala" data-tour="sala">${z ? mesasDe(z).map(Ficha) : null}${FichaMas}</div>`;
   const hayRes = z && mesasDe(z).some(resDe);
   const Leyenda = cuentas.length || hayRes ? html`<div class="leyenda-sala"><span><i style="background:var(--primary)"></i>Ocupada</span>${hayRes ? html`<span><i class="res"></i>Reservada</span>` : null}<span><i style="background:var(--amber)"></i>Pide la cuenta</span><span><i style="background:var(--in)"></i>Plato listo</span></div>` : null;
   const BotonRes = html`<button type="button" class="chip toca" data-guia="reservas" onClick=${verReservas}><${Icono} n="calendario" t=${15} />Reservas${resHoy.length ? html`<span class="pildora acento" style="margin-left:4px;padding:1px 7px">${resHoy.length}</span>` : null}</button>`;

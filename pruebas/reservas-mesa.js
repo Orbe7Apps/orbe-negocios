@@ -65,6 +65,10 @@ const PC = !!process.env.PC, out = __dirname + '/capturas/reservas/' + (PC ? 'pc
   if (gen2.est !== 'novino') problemas.push('la reserva no quedó como no vino');
   if (!(Math.abs(gen1 - gen2.g - 20) < 0.01)) problemas.push('la devolución no restó de lo generado: ' + gen1 + ' → ' + gen2.g);
   await foto('9-lista-final');
+  // Mesa nueva desde la sala.
+  if (await p.locator('.volver-tel').count()) { await p.locator('.volver-tel').first().click(); await p.waitForTimeout(500); }
+  await p.locator('[data-guia=anadir-mesa]').click(); await p.waitForTimeout(600); await foto('10-mesa-nueva');
+  await esperar(async () => (await p.locator('[data-mesa="11"]').count()) === 1, 'el botón Mesa nueva añade la mesa 11');
   await b.close();
   console.log(problemas.length ? problemas.join('\n') : 'Sin problemas');
 })();

@@ -1944,3 +1944,5 @@ button.pildora { border: 0; font: inherit; font-size: 12px; font-weight: 700; mi
 .res-hora small { font-size: 10px; color: var(--faint); }
 .mesa-ant { gap: 4px; padding-top: 8px; font-size: 13px; }
 .mesa-ant .v { color: var(--in-text); font-weight: 600; }
+.mesa-f.mesa-mas { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--accent-text); }
+.mesa-f.mesa-mas small { color: var(--accent-text); font-weight: 600; }
