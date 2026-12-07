@@ -1757,6 +1757,7 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .pc .frase-viva .frase-btn { margin-top: 0; }
 /* El botón va centrado en la burbuja (pedido del dueño): se compensa el espacio del ícono de la izquierda. */
 .frase-btn { display: flex; width: fit-content; margin: 12px auto 0; position: relative; left: -22px; }
+.pc .frase-viva { justify-content: center; }
 .pc .frase-viva .frase-btn { margin: 0; left: 0; }
 
 /* Cuotas: Anotar abono y Recordar en cada tarjeta (como la maqueta) */

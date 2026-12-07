@@ -140,7 +140,7 @@ function useTemas() {
   // Un color por zona (el de borrar se queda rojo: avisa que es peligroso).
   // La línea de abajo: si solo explica qué es el tema (no dice nada de tu negocio), se ve solo con las explicaciones encendidas.
   // El buscador la sigue usando (t.r).
-  return temas.map(t => Object.assign({}, t, { rv: ex || !DESCRIPCION_FIJA.has(t.r) ? t.r : '' }, t.k === 'borrar' ? {} : { c: t.k === 'gastos' ? 't-ros' : COLOR_ZONA[t.g] || t.c }));
+  return temas.map(t => Object.assign({}, t, { rv: ex || !DESCRIPCION_FIJA.has(t.r) ? t.r : '' }, t.k === 'borrar' ? {} : { c: COLOR_SECCION[grupoDe(t)] }));
 }
 // Descripciones fijas de Más: explican qué es cada tema. Pasan al “?” cuando las explicaciones están apagadas.
 const DESCRIPCION_FIJA = new Set(['Quién te compra y quién te debe', 'Trabajos por entregar', 'Presupuestos para tus clientes', 'Planes de pago y lo apartado', 'Tus citas del día',
@@ -153,7 +153,8 @@ const ORDEN = ['ir-clientes', 'ir-ordenes', 'ir-cotizaciones', 'ir-cuotas', 'ir-
   'negocio', 'locales', 'funciones', 'meta', 'tasas', 'pagos', 'impuesto', 'impresora', 'recordatorios', 'reservas', 'horario', 'ordenes', 'perfil', 'cuenta', 'suscripcion', 'apariencia', 'copias', 'registro', 'ayuda', 'legal', 'borrar'];
 const grupoDe = t => ['reportes', 'equipo', 'tutoriales', 'admin'].includes(t.k) ? 'Administración' : t.g === 'Operaciones' || t.g === 'Dinero' ? 'Operaciones' : 'Configuración';
 const enGrupo = (temas, g) => temas.filter(x => grupoDe(x) === g).sort((a, b) => ORDEN.indexOf(a.k) - ORDEN.indexOf(b.k));
-const COLOR_ZONA = { '': 't-vio', Dinero: 't-ver', 'Tu negocio': 't-azu', 'Ventas y cobro': 't-amb', 'La app': 't-gris' };
+// Un color por sección (pedido del dueño, 7 dic 2026): nada de colores al azar. Solo “Empezar de nuevo” queda en rojo.
+const COLOR_SECCION = { Operaciones: 't-ver', 'Administración': 't-azu', 'Configuración': 't-vio' };
 const TOUR = { perfil: 'perfil', copias: 'copias', funciones: 'funciones', reservas: 'reservas', recordatorios: 'recordatorios-ajustes', ayuda: 'ayuda', suscripcion: 'suscripcion' };
 // Palabras con que la gente busca cada ajuste (además del nombre y la línea de abajo).
 const PALABRAS = { mesas: 'mesa mesas comanda cocina propina mesonero restaurante zona salon terraza barra', perfil: 'nombre pin clave mi perfil', cuenta: 'nube internet sincronizar correo sesion aparato usuario', suscripcion: 'plan pago precio orbe pagar', gastos: 'gasto pagar cuentas alquiler',
