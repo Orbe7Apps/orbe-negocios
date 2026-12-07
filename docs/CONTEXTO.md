@@ -184,6 +184,7 @@ Parámetros útiles: `?vista=telefono` / `?vista=pc` fuerzan la distribución; `
 - Cuentas de prueba en la nube: usar correos `@orbeprueba.dev` y borrarlas al terminar.
 
 ## 10. Estado de la nube (26 nov 2026)
+- **Copias de seguridad:** semanales, cifradas, en GitHub Actions (`.github/workflows/respaldo.yml`). Detalle y cómo restaurar en `docs/RESPALDOS.md`.
 
 - Usuarios reales: 2 (el dueño y **Avenor**, primer cliente real; su prueba termina el 28 nov). 1 cuenta admin. 0 suspendidas.
 - Migraciones aplicadas: 001 a 011 (esquema, privado y cobro, usuarios, reservas, legal, cobro solo Binance, un negocio por cuenta, suspender, seguridad, aparatos del equipo, panel admin con verificación en dos pasos). Función del servidor `aparato` (Edge Function, `supabase/functions/aparato`): da de alta los aparatos del equipo.

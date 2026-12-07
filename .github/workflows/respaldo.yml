@@ -1,0 +1,81 @@
+# Copia semanal de la base de datos (Supabase) · cifrada.
+# Cada domingo a las 2:23 a. m. (hora de Venezuela) se conecta con el usuario “respaldo” (solo puede leer), saca la copia,
+# la cifra con AES-256 y la guarda 90 días como artefacto de esta acción (≈ las últimas 12 copias).
+# El repositorio es público: sin la clave de cifrado (secreto RESPALDO_CIFRADO, que guarda el dueño) la copia no sirve de nada.
+# Si una copia falla, GitHub le manda un correo al dueño. Cómo restaurar: docs/RESPALDOS.md
+name: Copia semanal de la base de datos
+
+on:
+  schedule:
+    - cron: '23 6 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Revisar los secretos
+        env:
+          DB: ${{ secrets.RESPALDO_DB_CLAVE }}
+          CIFRADO: ${{ secrets.RESPALDO_CIFRADO }}
+        run: |
+          [ -n "$DB" ] || { echo "::error::Falta el secreto RESPALDO_DB_CLAVE (Settings → Secrets and variables → Actions)"; exit 1; }
+          [ "${#CIFRADO}" -ge 20 ] || { echo "::error::Falta el secreto RESPALDO_CIFRADO o es muy corto"; exit 1; }
+
+      - name: Instalar las herramientas de PostgreSQL 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Sacar y cifrar la copia
+        env:
+          PGPASSWORD: ${{ secrets.RESPALDO_DB_CLAVE }}
+          CIFRADO: ${{ secrets.RESPALDO_CIFRADO }}
+          PGUSER: respaldo.cwjmstctrxrcisfbknam
+          PGDATABASE: postgres
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: '20'
+        run: |
+          set -euo pipefail
+          B=/usr/lib/postgresql/17/bin
+          # El pooler de Supabase (IPv4). Se prueba en orden hasta que uno responda.
+          HOST=""
+          for h in aws-1-us-east-1.pooler.supabase.com aws-0-us-east-1.pooler.supabase.com; do
+            if "$B/psql" -h "$h" -p 5432 -Atc 'select 1' >/dev/null 2>error.txt; then HOST="$h"; break; fi
+          done
+          [ -n "$HOST" ] || { sed 's/^/  /' error.txt; echo "::error::No se pudo conectar a la base de datos"; exit 1; }
+          F="orbe-negocios-$(date -u +%Y-%m-%d)"
+          "$B/pg_dump" -h "$HOST" -p 5432 -Fc --no-owner --no-privileges \
+            -n public -n privado -n auth -n supabase_migrations -f "$F.dump"
+          TABLAS=$("$B/pg_restore" -l "$F.dump" | grep -c 'TABLE DATA' || true)
+          [ "$TABLAS" -ge 10 ] || { echo "::error::La copia salió incompleta ($TABLAS tablas)"; exit 1; }
+          FILAS=$("$B/psql" -h "$HOST" -p 5432 -Atc "select (select count(*) from public.negocios) || ' negocios · ' || (select count(*) from public.registros) || ' registros · ' || (select count(*) from auth.users) || ' cuentas'")
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 -o "$F.dump.gpg" "$F.dump" 3<<<"$CIFRADO"
+          shred -u "$F.dump"
+          TAM=$(du -h "$F.dump.gpg" | cut -f1)
+          echo "ARCHIVO=$F" >> "$GITHUB_ENV"
+          {
+            echo "### Copia lista: $F"
+            echo "- Contenido: $FILAS ($TABLAS tablas)"
+            echo "- Tamaño cifrado: $TAM"
+            echo "- Se guarda 90 días. Para restaurar: docs/RESPALDOS.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar la copia (90 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}.dump.gpg
+          retention-days: 90
+          if-no-files-found: error
