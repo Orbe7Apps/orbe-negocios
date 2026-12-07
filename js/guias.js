@@ -115,7 +115,7 @@ const PASOS = {
     hay('.frase-viva') && { sel: '.frase-viva', titulo: 'Tus cotizaciones', texto: 'Esta frase te dice cuánto espera respuesta y cuál vence pronto.' },
     { sel: '[data-guia=filtros]', titulo: 'Por estado', texto: 'Esperando, vendidas, vencidas o no aceptadas. Toca para cambiar.' },
     hay('[data-guia=cotizacion]') && { sel: '[data-guia=cotizacion]', titulo: 'Cada cotización', texto: 'Tócala para mandarla en PDF por WhatsApp o, si aceptó, volverla venta con un toque.' },
-    { sel: '[data-guia=nueva-cot]', titulo: 'Cotizar', texto: 'Te lleva a Vender: agrega lo que quiere y toca “Cotizar” en lugar de cobrar.' },
+    { sel: '[data-guia=nueva-cot]', titulo: 'Cotizar', texto: 'Abre tus productos como en Vender: toca lo que quiere el cliente y luego “Siguiente”.' },
     { fin: true, titulo: '¡Listo!', texto: 'Orbe te avisa en Hoy cuando una cotización está por vencer.' }
   ],
   cuotas: () => [

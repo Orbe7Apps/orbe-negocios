@@ -164,7 +164,10 @@ function App() {
   // Solo para las pruebas automáticas (con “?prueba” en la dirección): abrir una hoja directamente.
   if (/[?&]prueba\b/.test(location.search)) window.__abrir = abrir;
   const marcarTour = v => guardarPerfil({ id: yo.id, tour: v });
-  const ctx = { sec: valida === 'inventario' && !T.inv ? 'servicios' : valida, ayuda: k => setAyuda({ k, n: Date.now() }), tieneAyuda: k => !!AYUDAS[k], S, P, T, D, E, tel, ir, abrir, suc: E ? suc : '', setSuc, enLinea, elegirLleva: x => setLleva(x ? Object.assign({}, x, { _k: Date.now(), onListo: ll => { setLleva(null); x.onListo(ll); }, onVolver: () => { setLleva(null); x.onVolver(); } }) : null), yo, rol: rolDe(S, yo), puede: pd, ver: permitida,
+  const ctx = { sec: valida === 'inventario' && !T.inv ? 'servicios' : valida, ayuda: k => setAyuda({ k, n: Date.now() }), tieneAyuda: k => !!AYUDAS[k], S, P, T, D, E, tel, ir, abrir, suc: E ? suc : '', setSuc, enLinea, elegirLleva: x => setLleva(x ? Object.assign({}, x, { _k: Date.now(), onListo: ll => { setLleva(null); x.onListo(ll); }, onVolver: () => { setLleva(null); x.onVolver(); } }) : null),
+    // Elegir los productos de una orden o una cotización con la pantalla de Pedido (mismo lugar que “Lo que lleva”).
+    // En la cotización “Siguiente” no la cierra: se cierra al guardar (elegirPara(null)) o con la flecha.
+    elegirPara: x => setLleva(x ? Object.assign({}, x, { _k: Date.now(), onListo: r => { if (x.modo !== 'cot') setLleva(null); x.onListo(r); }, onVolver: () => { setLleva(null); x.onVolver && x.onVolver(); } }) : null), yo, rol: rolDe(S, yo), puede: pd, ver: permitida,
     };
   // Al terminar un tutorial se vuelve a la lista (el de “Agregar un producto” sigue con la guía de la hoja).
   const finTour = (completo, id, sigue) => {
@@ -192,7 +195,7 @@ function App() {
     return html`<${Ctx.Provider} value=${ctx}>
       <div class=${'tel-raiz' + (hoja ? ' con-hoja' : '')}>
         <div class="app-fondo">
-          ${lleva ? html`<main class="pantalla" key=${'ll' + lleva._k} data-sec="vender"><${Vender} lleva=${lleva} /></main>` : html`<main class="pantalla" key=${valida} data-sec=${valida}><${Pantalla} /></main>`}
+          ${lleva ? html`<main class="pantalla" key=${'ll' + lleva._k} data-sec="vender">${lleva.modo ? html`<${Vender} para=${lleva} />` : html`<${Vender} lleva=${lleva} />`}</main>` : html`<main class="pantalla" key=${valida} data-sec=${valida}><${Pantalla} /></main>`}
         </div>
         <nav class="nav-tel" aria-label="Secciones" style=${{ gridTemplateColumns: 'repeat(' + (tabs.length + 1) + ', minmax(0, 1fr))' }}>
           ${tabs.slice(0, mitad).map(Tab)}<span class="nav-hueco" aria-hidden="true"></span>${tabs.slice(mitad).map(Tab)}
@@ -239,14 +242,14 @@ function App() {
       </aside>
       <div class="principal">
         <div class="barra-sup">
-          <div class="crece"><h1 class="fila" style="gap:10px">${lleva ? 'Lo que lleva' : valida === 'hoy' ? saludo() : nombreSec(valida)}</h1><span class="sub">${lleva ? lleva.n || 'Producto nuevo' : subtitulo(valida, ctx)}</span></div>
+          <div class="crece"><h1 class="fila" style="gap:10px">${lleva ? lleva.titulo || 'Lo que lleva' : valida === 'hoy' ? saludo() : nombreSec(valida)}</h1><span class="sub">${lleva ? (lleva.modo === 'cot' ? 'Toca lo que quiere el cliente' : lleva.modo ? 'Toca lo que lleva la orden' : lleva.n || 'Producto nuevo') : subtitulo(valida, ctx)}</span></div>
           <${ChipTasa} />
           <label class="buscador"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" aria-label="Buscar" placeholder="Buscar producto, cliente u orden" onKeyDown=${e => { if (e.key === 'Enter' && e.target.value.trim()) { abrir('buscar', { q: e.target.value.trim() }); } }} /><span class="tecla">Ctrl K</span></label>
           ${E && (valida === 'hoy' || valida === 'vender' || valida === 'reportes') && html`<div class="segmento" role="group" aria-label="Sucursal">${[''].concat(S.negocio.sucursales).map(x => html`<button type="button" class=${suc === x ? 'on' : ''} aria-pressed=${suc === x ? 'true' : 'false'} onClick=${() => setSuc(x)}>${x || 'Todas'}</button>`)}</div>`}
           <span class="ayuda-sup"><${BotonAyuda} /></span>
           <${BotonNuevo} />
         </div>
-        ${lleva ? html`<div class="contenido" key=${'ll' + lleva._k} data-sec="vender"><${Vender} lleva=${lleva} /></div>` : html`<div class="contenido" key=${valida} data-sec=${valida}><${Pantalla} /></div>`}
+        ${lleva ? html`<div class="contenido" key=${'ll' + lleva._k} data-sec="vender">${lleva.modo ? html`<${Vender} para=${lleva} />` : html`<${Vender} lleva=${lleva} />`}</div>` : html`<div class="contenido" key=${valida} data-sec=${valida}><${Pantalla} /></div>`}
       </div>
     </div>
     ${hoja && html`<${HojaActual} key=${hoja.n} hoja=${hoja} cerrar=${() => setHoja(null)} />`}
