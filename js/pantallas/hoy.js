@@ -120,9 +120,9 @@ export function Hoy() {
 
   const nVentas = tel ? 3 : 5;
   const Recientes = html`<div class="tarjeta" style="padding-bottom:6px">
-    <div class="tarjeta-tit">Últimas ventas<span class="sub">${r.n} hoy</span></div>
+    <div class="tarjeta-tit">Últimos movimientos<span class="sub">${r.n} ${r.n === 1 ? 'venta' : 'ventas'} hoy</span></div>
     <div class="lista">${recientes.slice(0, nVentas).map((x, k) => html`<${FilaMov} key=${(x.v || x.a).id} x=${x} i=${k} fecha />`)}</div>
-    ${!recientes.length && html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
+    ${!recientes.length && html`<p class="vacio">Todavía no hay ventas ni abonos hoy.</p>`}
     ${(r.n > 0 || puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-hoy" onClick=${() => abrir('ventasDia', r.n > 0 ? {} : { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver todas las ventas</button>`}
   </div>`;
   // Tarjeta morada “Vendido hoy” (rediseño 2026): lo vendido, cómo va contra un día normal y los anillos de la meta.

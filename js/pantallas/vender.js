@@ -274,8 +274,8 @@ export function Vender({ mesa, onListo, lleva, para } = {}) {
         </div>
         ${pagos.length ? html`<${Reparto} segs=${pagos} f=${D.m} titulo="Cómo te pagaron" tam=${104} grosor=${9} hueco=${3} />` : html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
       </section>
-      <section class="tarjeta entra" style="--i:4;padding-bottom:6px"><div class="tarjeta-tit">Últimas ventas<span class="sub">toca para ver el recibo</span></div>
-        <div class="lista">${ultimas.length ? ultimas.map((x, i) => html`<${FilaMov} key=${(x.v || x.a).id} x=${x} i=${i} />`) : html`<p class="vacio">Aquí aparecen las ventas de hoy.</p>`}</div>
+      <section class="tarjeta entra" style="--i:4;padding-bottom:6px"><div class="tarjeta-tit">Últimos movimientos<span class="sub">toca para ver el detalle</span></div>
+        <div class="lista">${ultimas.length ? ultimas.map((x, i) => html`<${FilaMov} key=${(x.v || x.a).id} x=${x} i=${i} />`) : html`<p class="vacio">Aquí aparecen las ventas y abonos de hoy.</p>`}</div>
         ${r.n > 0 && html`<button type="button" class="ver-mas toca" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
       </section>
     </div>`;

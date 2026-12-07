@@ -1,4 +1,4 @@
-// Prueba: en “Últimas ventas” (Hoy y Caja) salen también los abonos (anticipos, cuotas, reservas, fiado),
+// Prueba: en “Últimos movimientos” (Hoy y Caja) salen también los abonos (anticipos, cuotas, reservas, fiado),
 // con su fila y la pastilla “Abono”, sin cambiar lo vendido. Al tocar un anticipo se abre su orden.
 // Uso: node pruebas/ultimas-ventas.js   (con python3 -m http.server 8765 abierto)
 const { chromium } = require('playwright');
@@ -12,10 +12,10 @@ const { chromium } = require('playwright');
       return { total, despues: d.resumen(h0, Date.now() + 1, '').total }; });
     ok(Math.abs(antes.despues - antes.total - 15) < 0.01, nombre + ': el anticipo suma 15 una sola vez (' + (antes.despues - antes.total) + ')');
     if (nombre === 'pc') { await p.evaluate(() => { location.hash = '#vender'; }); await p.waitForTimeout(1200); }
-    const tarjeta = p.locator('.tarjeta', { hasText: 'Últimas ventas' }).first();
+    const tarjeta = p.locator('.tarjeta', { hasText: 'Últimos movimientos' }).first();
     await tarjeta.scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
     const txt = await tarjeta.innerText();
-    ok(/Anticipo/.test(txt) && /Abono/.test(txt), nombre + ': el anticipo sale en Últimas ventas');
+    ok(/Anticipo/.test(txt) && /Abono/.test(txt), nombre + ': el anticipo sale en Últimos movimientos');
     await tarjeta.screenshot({ path: '/tmp/ultimas-' + nombre + '.png' });
     await tarjeta.locator('button.item', { hasText: 'Anticipo' }).first().click(); await p.waitForTimeout(900);
     ok(await p.getByText('Falta cobrar').first().isVisible().catch(() => false), nombre + ': tocarlo abre la orden');
