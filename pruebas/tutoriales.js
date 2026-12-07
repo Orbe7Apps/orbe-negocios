@@ -16,7 +16,7 @@ const PC = process.env.PC === '1', SOLO = (process.env.SOLO || '').split(',').fi
   let n = 0; const foto = nom => p.screenshot({ path: out + tag + '-' + String(++n).padStart(3, '0') + '-' + nom.replace(/[^\wáéíóúñ]+/gi, '-').toLowerCase().slice(0, 50) + '.png' });
   const seguir = async nombre => {
     const pasos = [];
-    for (let k = 0; k < 16; k++) {
+    for (let k = 0; k < 30; k++) {
       await p.waitForTimeout(500);
       if (!(await p.locator('.guia-tarjeta').count())) break;
       const tit = (await p.locator('.guia-tarjeta h3').innerText()).trim(); pasos.push(tit);
