@@ -206,6 +206,10 @@ export function Pista({ id, children }) {
   return html`<div class="pista entra" role="note">${children}<button type="button" class="pista-ok toca" onClick=${() => { try { localStorage.setItem(clave, '1'); } catch (e) { /* sin espacio */ } setVista(true); }}>Entendido</button></div>`;
 }
 
+// Leyendas que explican (no datos): se ven los primeros 7 días del negocio o con “Explicaciones bajo cada cosa”
+// encendido en Ajustes › Apariencia. Si no, quedan en el “?” de cada pantalla (“Qué significa cada cosa”).
+export const explica = S => { const a = (S && S.ajustes) || {}, n = (S && S.negocio) || {}; return a.explicaciones != null ? !!a.explicaciones : !n.demo && n.creado > 0 && Date.now() - n.creado < 7 * 864e5; };
+
 export function Interruptor({ on, onCambio, titulo, sub }) {
   return html`<button type="button" class="opcion" role="switch" aria-checked=${on ? 'true' : 'false'} onClick=${() => onCambio(!on)}>
     <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:14px;font-weight:600">${titulo}</b>${sub && html`<span class="sub">${sub}</span>`}</span>

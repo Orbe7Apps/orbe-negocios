@@ -99,6 +99,34 @@ export const AYUDAS = {
   pagar: { t: 'Pagar la suscripción', q: 'Pagas tu plan y nos avisas con la referencia.', p: ['Elige el plan y si es por mes o por año.', 'Haz el pago con los datos que salen.', 'Escribe la referencia y toca “Ya pagué”.'], c: ['Te avisamos cuando lo confirmemos.'] }
 };
 // La ayuda de una pantalla u hoja, ya con las palabras de este negocio.
+// “Qué significa cada cosa”: las leyendas que se esconden de la pantalla (ver explica() en ui.js) quedan aquí, siempre.
+export const SIGNIFICA = {
+  hoy: x => [
+    x.puede('ganancias') && ['Ganancia', 'Lo que te queda de lo vendido hoy. El % es cuánto de lo vendido es ganancia.'],
+    ['Promedio', 'Lo que deja cada venta, en promedio. Debajo, cuántas ventas llevas.'],
+    x.puede('gastos') && ['Por pagar', 'Cuentas que anotaste para pagar después. Debajo, cuándo vence la más próxima.'],
+    ['Esta semana', 'Lo que te entra y te sale en los próximos 7 días. “Probable”: cobros que dependen del cliente. “Seguro”: pagos que ya anotaste.'],
+    ['Podrías vender', 'Un cálculo con lo que sueles vender en 7 días. No se suma a lo demás.'],
+    ['Recordatorios', 'Se envían por WhatsApp desde tu teléfono.'],
+    ['Para hacer hoy', 'Toca un aviso para atenderlo. La ✕ lo quita por hoy.'],
+  ].filter(Boolean),
+  inventario: x => [
+    x.puede('ganancias') && ['En estantes, a costo', 'Lo que pagaste por lo que tienes. No es dinero en caja.'],
+    x.puede('ganancias') && ['Ganas en promedio', 'Lo que te deja cada venta, en promedio.'],
+    ['Cantidad', 'Cuánto te queda. Cuando baja del mínimo sale “avisa con menos de…” y el producto pasa a “Por reponer”. El mínimo se cambia en la ficha del producto.'],
+  ].filter(Boolean),
+  reportes: x => [
+    ['Gastos', 'Alquiler, sueldos, servicios y todo lo que anotaste en Gastos.'],
+    ['Ganancia real', 'Lo que de verdad te queda: ganancia bruta menos gastos.'],
+    x.T.mod('comisiones') && ['Comisiones', 'Toca a una persona para cambiar su %.'],
+  ].filter(Boolean),
+  equipo: () => [['Permisos', 'El dueño siempre puede todo. Un administrador no puede cambiar a otros administradores.']],
+  mas: () => [['Clientes', 'Quién te compra y quién te debe.'], ['Órdenes', 'Trabajos por entregar.'], ['Cotizaciones', 'Presupuestos para tus clientes.'], ['Cuotas y apartados', 'Planes de pago y lo apartado.'],
+    ['Agenda y reservas', 'Tus citas del día.'], ['Caja y turnos', 'Abrir caja, retiros y turnos.'], ['Cierre del día', 'Cuenta la caja al cerrar.'], ['Ver días anteriores', 'Ventas, gastos y cierre de cualquier día.'],
+    ['Registrar días anteriores', 'Ventas, gastos y abonos del cuaderno, con su fecha.'], ['Recordatorios por WhatsApp', 'Citas, fiado, órdenes y cotizaciones.'], ['Registro y cierres', 'Quién anula, devuelve o borra.'],
+    ['Copias y Excel', 'Una copia por día; se guardan las últimas 7.']],
+};
+
 export const ayudaDe = (k, x) => { const a = AYUDAS[k]; return typeof a === 'function' ? a(x) : a || null; };
 
 // ---------- guías paso a paso (centro de ayuda) ----------
@@ -184,6 +212,7 @@ export function PanelAyuda({ k, cerrar }) {
         ${G ? html`${Pasos(G.p)}${(G.ir || G.abrir) && html`<button type="button" class="btn2 lleno toca" style="align-self:center" onClick=${() => llevar(G)}>Llévame ahí</button>`}`
         : a ? html`
           <p class="ayuda-que">${a.q}</p>
+          ${SIGNIFICA[k] && html`<span class="titulo-funciones">Qué significa cada cosa</span><div class="significa">${SIGNIFICA[k](app).map(s => html`<div key=${s[0]}><b>${s[0]}</b><span>${s[1]}</span></div>`)}</div>`}
           ${a.img && html`<div class="ayuda-img"><img src=${'img/ayuda/' + a.img + '.webp'} alt=${'Así se ve: ' + a.t} loading="lazy" onError=${e => { e.target.parentNode.style.display = 'none'; }} /></div>`}
           ${a.p.length > 0 && html`<span class="titulo-funciones">Cómo se usa</span>${Pasos(a.p)}`}
           ${a.c.length > 0 && html`<span class="titulo-funciones">Consejos</span><ul class="consejos-ayuda">${a.c.map(x => html`<li><${Icono} n="rayo" t=${14} />${x}</li>`)}</ul>`}

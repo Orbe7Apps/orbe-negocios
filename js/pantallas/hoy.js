@@ -5,7 +5,7 @@ import { citaActiva, resumen, serieDias, inicioDia, deudores, porPagar, bajoMini
 import { esElectronico } from '../paises.js';
 import { Barras, Linea, Reparto, Monto, color } from '../graficos.js';
 import { Anillos, COLORES_ANILLOS, ajustesMeta, metaDeHoy, diaSemana, DIAS_SEMANA } from '../meta.js';
-import { Icono, LogoOrbe, iniciales, hora, fechaCorta, MarcaNegocio, avisar, avisarDeshacer } from '../ui.js';
+import { Icono, LogoOrbe, iniciales, hora, fechaCorta, MarcaNegocio, avisar, avisarDeshacer, explica } from '../ui.js';
 import { nombreTasa } from '../paises.js';
 import { FilaVenta } from './hojas.js';
 import { OrdenesHoy } from './ordenes.js';
@@ -31,6 +31,7 @@ export function Hoy() {
   // Tocar el nombre o el logo del negocio abre sus datos (con permiso de ajustes).
   const editarNegocio = () => puede('ajustes') ? abrir('negocio') : avisar('Solo quien puede cambiar los ajustes edita los datos del negocio');
   const verGan = puede('ganancias');
+  const ex = explica(S); // leyendas que explican: solo los primeros días o con el interruptor de Apariencia
   const hoy0 = inicioDia(Date.now());
   const r = resumen(hoy0, hoy0 + DIA, suc), ayer = resumen(hoy0 - DIA, Date.now() - DIA, suc);
   const semana = serieDias(7, suc), mes = serieDias(30, suc);
@@ -44,7 +45,7 @@ export function Hoy() {
   const sucs = E ? S.negocio.sucursales.map((s, i) => ({ n: s, v: r.porSuc[s] || 0, c: color(i) })) : [];
 
   const pendientes = [];
-  if (deben.length && T.mod('fiado')) pendientes.push({ i: 'campana', t: 't-amb', txt: deben.length + (deben.length === 1 ? ' cliente te debe ' : ' clientes te deben ') + D.m(debenTot), sub: 'Mándales el recordatorio por WhatsApp', go: () => ir('clientes') });
+  if (deben.length && T.mod('fiado')) pendientes.push({ i: 'campana', t: 't-amb', txt: deben.length + (deben.length === 1 ? ' cliente te debe ' : ' clientes te deben ') + D.m(debenTot), sub: ex ? 'Mándales el recordatorio por WhatsApp' : '', go: () => ir('clientes') });
   if (bajos.length && T.inv) pendientes.push({ i: 'caja', t: 't-azu', txt: bajos.length + (bajos.length === 1 ? ' producto por debajo del mínimo' : ' productos por debajo del mínimo'), sub: bajos.slice(0, 2).map(p => p.n).join(', '), go: () => ir('inventario') });
   if (pp.length && puede('gastos')) pendientes.push({ i: 'calendario', t: 't-ros', txt: pp[0].n + ': ' + D.m(pp[0].v), sub: venceTxt(pp[0].vence), go: () => ir('gastos') });
   // La tasa está en la tarjeta principal; aquí solo se avisa si quedó vieja (no se pudo leer hoy).
@@ -56,11 +57,11 @@ export function Hoy() {
   const sinGan = bajoCosto(), flojos = bajoMeta();
   if (flojos.length && puede('productos') && T.inv && T.mod('precios')) pendientes.push({ i: 'etiqueta', t: sinGan.length ? 't-ros' : 't-amb', txt: flojos.length + (flojos.length === 1 ? ' precio gana' : ' precios ganan') + ' menos de tu meta del ' + Math.round(margenMeta() * 100) + ' %', sub: sinGan.length ? sinGan.length + (sinGan.length === 1 ? ' casi no deja nada' : ' casi no dejan nada') + ': ' + sinGan.slice(0, 2).map(p => p.n).join(', ') : 'Toca para ajustarlos de un toque', go: () => abrir('precios') });
   if (S.negocio.pedirRef && puede('confirmar')) { const n = vigentes().filter(v => v.t > Date.now() - 7 * DIA).reduce((a, v) => a + v.pagos.filter(p => !p.ok && p.v > 0 && esElectronico(p.m)).length, 0);
-    if (n) pendientes.push({ i: 'check', t: 't-azu', txt: n + (n === 1 ? ' pago por confirmar' : ' pagos por confirmar'), sub: 'Revisa en el banco y confírmalos con la referencia', go: () => abrir('conciliar') }); }
+    if (n) pendientes.push({ i: 'check', t: 't-azu', txt: n + (n === 1 ? ' pago por confirmar' : ' pagos por confirmar'), sub: ex ? 'Revisa en el banco y confírmalos con la referencia' : '', go: () => abrir('conciliar') }); }
   // Caja sin fondo: se sugiere anotar con cuánto efectivo se empieza (no obliga).
-  if (T.mod('caja') && !cierre && !cajaAbierta() && puede('vender') && S.negocio.pays.some(m => /Efectivo/.test(m))) pendientes.push({ i: 'billete', t: 't-vio', txt: 'Abre la caja', sub: 'Anota con cuánto efectivo empiezas para que el cierre cuadre', go: () => abrir('movCaja', { tipo: 'fondo' }) });
+  if (T.mod('caja') && !cierre && !cajaAbierta() && puede('vender') && S.negocio.pays.some(m => /Efectivo/.test(m))) pendientes.push({ i: 'billete', t: 't-vio', txt: 'Abre la caja', sub: ex ? 'Anota con cuánto efectivo empiezas para que el cierre cuadre' : '', go: () => abrir('movCaja', { tipo: 'fondo' }) });
   // El cierre solo tiene sentido si hubo movimiento hoy (en una cuenta nueva sería ruido).
-  if (puede('cierre') && (r.n > 0 || r.total > 0 || cajaAbierta() || cierre)) pendientes.push(cierre ? { i: 'check', t: 't-ver', txt: 'Día cerrado', sub: 'Cerraste a las ' + hora(cierre.t), go: null } : { i: 'candado', t: 't-ver', txt: 'Cierre del día', sub: 'Cuenta la caja cuando cierres', go: () => abrir('cierre') });
+  if (puede('cierre') && (r.n > 0 || r.total > 0 || cajaAbierta() || cierre)) pendientes.push(cierre ? { i: 'check', t: 't-ver', txt: 'Día cerrado', sub: 'Cerraste a las ' + hora(cierre.t), go: null } : { i: 'candado', t: 't-ver', txt: 'Cierre del día', sub: ex ? 'Cuenta la caja cuando cierres' : '', go: () => abrir('cierre') });
 
   // Órdenes: las atrasadas y las que se entregan hoy van a “Para hacer hoy”.
   if (puede('ordenes') && T.mod('ordenes')) {
@@ -70,15 +71,15 @@ export function Hoy() {
     if (paraHoy.length) pendientes.push({ i: 'orden', t: 't-azu', txt: paraHoy.length + (paraHoy.length === 1 ? ' orden para entregar hoy' : ' órdenes para entregar hoy'), sub: paraHoy.slice(0, 2).map(o => numeroOrden(o) + ' · ' + o.que).join(', '), go: () => ir('ordenes') });
   }
   // Dueño sin PIN con más personas en el equipo: que se ponga uno (sin PIN, para entrar como dueño se pide la contraseña de la cuenta).
-  { const yo0 = S.perfiles.find(p => p.id === S.ajustes.perfil); if (yo0 && yo0.rol === 'dueno' && !yo0.pin && !S.negocio.demo) pendientes.unshift({ i: 'candado', t: 't-amb', txt: 'Ponte un PIN de dueño', sub: 'Así entras rápido y nadie más entra como tú', go: () => abrir('pin', { pid: yo0.id }) }); }
+  { const yo0 = S.perfiles.find(p => p.id === S.ajustes.perfil); if (yo0 && yo0.rol === 'dueno' && !yo0.pin && !S.negocio.demo) pendientes.unshift({ i: 'candado', t: 't-amb', txt: 'Ponte un PIN de dueño', sub: ex ? 'Así entras rápido y nadie más entra como tú' : '', go: () => abrir('pin', { pid: yo0.id }) }); }
   // Empleados que olvidaron su PIN: el dueño (o quien maneja el equipo) les pone uno nuevo.
-  if (puede('equipo')) (S.solicitudes || []).filter(x => x.tipo === 'pin' && x.estado === 'abierta').forEach(x => { const p = S.perfiles.find(y => y.id === x.pid); if (p) pendientes.unshift({ i: 'candado', t: 't-amb', txt: p.n.split(' ')[0] + ' olvidó su PIN', sub: 'Toca para ponerle uno nuevo', go: () => abrir('pin', { pid: p.id }) }); });
+  if (puede('equipo')) (S.solicitudes || []).filter(x => x.tipo === 'pin' && x.estado === 'abierta').forEach(x => { const p = S.perfiles.find(y => y.id === x.pid); if (p) pendientes.unshift({ i: 'candado', t: 't-amb', txt: p.n.split(' ')[0] + ' olvidó su PIN', sub: ex ? 'Toca para ponerle uno nuevo' : '', go: () => abrir('pin', { pid: p.id }) }); });
   // Agenda: la próxima cita del día (y quién está esperando).
   const citasHoy = T.mod('agenda') ? citasDelDia(S, hoy0) : [];
   if (citasHoy.length) {
     const espera = citasHoy.filter(c => c.estado === 'llego'), prox = citasHoy.find(c => c.estado === 'pendiente' && c.t > Date.now() - 15 * 60000);
     if (espera.length) pendientes.unshift({ i: 'personas', t: 't-amb', txt: espera.length + (espera.length === 1 ? ' cliente esperando' : ' clientes esperando'), sub: espera.map(c => c.nom.split(' ')[0]).join(', '), go: () => abrir('cita', { cid: espera[0].id }) });
-    if (prox) pendientes.unshift({ i: 'calendario', t: 't-azu', txt: 'Próxima cita: ' + prox.nom.split(' ')[0] + ' a las ' + hora(prox.t), sub: 'Toca para avisarle o cobrar', go: () => abrir('cita', { cid: prox.id }) });
+    if (prox) pendientes.unshift({ i: 'calendario', t: 't-azu', txt: 'Próxima cita: ' + prox.nom.split(' ')[0] + ' a las ' + hora(prox.t), sub: ex ? 'Toca para avisarle o cobrar' : '', go: () => abrir('cita', { cid: prox.id }) });
   }
   // Las de días anteriores registradas después no salen como “últimas”: se ordenan por la hora de la venta.
   const recientes = leer().ventas.filter(v => !suc || v.suc === suc).slice(-40).sort((a, b) => a.t - b.t).slice(-6).reverse();
@@ -95,7 +96,7 @@ export function Hoy() {
     <div class="lista">${porHacer.slice(0, nVer).map((p, k) => html`<div key=${p.txt} class="item entra" style=${{ '--i': k, gap: '6px' }}>
       <button type="button" class="toca crece" style=${{ display: 'flex', alignItems: 'center', gap: '12px', background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'var(--ink)', cursor: p.go ? 'pointer' : 'default', minWidth: 0 }} onClick=${p.go || undefined}>
         <span class=${'ic ' + p.t} style="width:34px;height:34px;border-radius:11px;flex:none"><${Icono} n=${p.i} t=${17} g=${2.2} /></span>
-        <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><b style="font-size:14px;font-weight:600;line-height:1.35">${p.txt}</b><span class="sub faint">${p.sub}</span></span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><b style="font-size:14px;font-weight:600;line-height:1.35">${p.txt}</b>${p.sub && html`<span class="sub faint">${p.sub}</span>`}</span>
         ${p.go && html`<${Icono} n="sig" t=${16} c="var(--faint)" />`}
       </button>
       <button type="button" class="icono-btn chico toca" style="background:none;color:var(--faint)" aria-label=${'Quitar “' + p.txt + '” por hoy'} title="Quitar por hoy" onClick=${() => quitar(p)}><${Icono} n="cerrar" t=${14} g=${2.4} /></button>
@@ -151,12 +152,12 @@ export function Hoy() {
     : html`<button type="button" class="tchip pri hero-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}><small>Tus precios · ${nomT}</small><b class="num">${preT}${nf2.format(D.tasa)}</b></button>`}
   </div>`;
   // Tres cifras que se tocan (según los permisos y funciones del negocio).
-  const pctGan = r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : 'sin ventas todavía';
-  const promK = ['Promedio', D.m(r.ticket), '', () => abrir('ventasDia'), 'por venta · ' + r.n + (r.n === 1 ? ' venta' : ' ventas')];
+  const pctGan = r.vendido ? Math.round(r.ganancia / r.vendido * 100) + (ex ? ' % de lo vendido' : ' %') : 'sin ventas todavía';
+  const promK = ['Promedio', D.m(r.ticket), '', () => abrir('ventasDia'), (ex ? 'por venta · ' : '') + r.n + (r.n === 1 ? ' venta' : ' ventas')];
   const kpis = [verGan ? ['Ganancia', D.m(r.ganancia), 'v-verde', () => abrir('ventasDia'), pctGan] : promK,
     verGan ? promK : T.mod('fiado') ? ['Te deben', D.m(debenTot), 'v-ambar', () => ir('clientes'), deben.length + (deben.length === 1 ? ' cliente' : ' clientes')]
       : T.mod('agenda') ? ['Citas hoy', String(citasHoy.filter(c => c.estado !== 'cancelada' && c.estado !== 'falto').length), '', () => ir('agenda'), 'en la agenda'] : verGan ? promK : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes'],
-    puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos'), pp[0] ? D.m(pp[0].v) + ' · ' + venceTxt(pp[0].vence).toLowerCase() : 'nada pendiente'] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes']];
+    puede('gastos') ? ['Por pagar', D.m(ppTot), 'v-rojo', () => ir('gastos'), pp[0] ? (ex ? D.m(pp[0].v) + ' · ' : '') + venceTxt(pp[0].vence).toLowerCase() : 'nada pendiente'] : ['Fiado hoy', D.m(r.fiado), 'v-ambar', null, 'anotado a clientes']];
   const Fichas = html`<div class="kpis-hoy">${kpis.map((k, i) => html`<button type="button" class="kpi-hoy toca entra" style=${{ '--i': 2 + i }} disabled=${!k[3]} onClick=${k[3] || undefined}><span class="kpi-eti">${k[0]}</span><b class=${'num ' + k[2] + (k[1].length > 9 ? ' largo' : '')}>${k[1]}</b><small>${k[4]}</small></button>`)}</div>`;
   // Ventas por hora (hoy) o de los últimos 7 días.
   const [per, setPer] = useState('hoy');
