@@ -19,12 +19,16 @@ const cerrarHoja = () => { if (hay('.hoja')) window.dispatchEvent(new Event('orb
 
 // ---------- cómo llegar a cada lugar, tocando ----------
 // Teléfono: la barra de abajo, o el botón “+” para lo que no cabe en ella. Computadora: el menú de la izquierda.
+const etiquetaVenta = x => x.T.vender === 'Pedido' ? 'Pedido' : x.T.vender === 'Cobrar' ? 'Cobrar' : 'Venta';
 function llegar(x, s, nombre) {
   if (!x.tel) return [{ sel: '.lateral [data-nav="' + s + '"]', toca: true, titulo: 'Ve a ' + nombre, texto: 'Toca “' + nombre + '” en el menú de la izquierda.' }];
   if (hay('.nav-tel [data-nav="' + s + '"]')) return [{ sel: '.nav-tel [data-nav="' + s + '"]', toca: true, titulo: 'Ve a ' + nombre, texto: 'Toca “' + nombre + '” abajo.' }];
   return [
     { sel: '[data-tour=boton-orbe]', toca: true, titulo: 'Abre el botón “+”', texto: 'El “+” del centro, abajo. Ahí está lo que no cabe en la barra.' },
-    { sel: '.orbe-panel [data-ir="' + s + '"]', toca: true, titulo: nombre, texto: 'Toca “' + nombre + '”.' }
+    // Con Mesas en la barra (restaurantes), Vender no está en “Ir a”: está en “Crear”.
+    s === 'vender' && !hay('.orbe-panel [data-ir="vender"]') && hay('.orbe-panel [data-crear="venta"]')
+      ? { sel: '.orbe-panel [data-crear="venta"]', toca: true, titulo: etiquetaVenta(x), texto: 'Toca “' + etiquetaVenta(x) + '”.' }
+      : { sel: '.orbe-panel [data-ir="' + s + '"]', toca: true, titulo: nombre, texto: 'Toca “' + nombre + '”.' }
   ];
 }
 // Un tema de Ajustes (Más en el teléfono).

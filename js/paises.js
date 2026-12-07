@@ -163,7 +163,8 @@ export function dinero(P, tasa, tasaEur, seg) {
     paso: dec ? (P.r >= 10 ? 10 : 1) : (P.r >= 1000 ? 1000 : 100),
     // Billetes con los que suele pagar alguien un total dado (para calcular el vuelto).
     billetes: t => {
-      const b = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000].map(x => x * (P.r >= 1000 ? 10 : 1));
+      // En Venezuela no circula el billete de $2: con $12,50 se ofrece $13, $15 y $20.
+      const b = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000].filter(x => !(ve && x === 2)).map(x => x * (P.r >= 1000 ? 10 : 1));
       const out = [t];
       b.forEach(u => { const v = Math.ceil(t / u) * u; if (v > t + 1e-9 && !out.includes(v) && out.length < 4 && u >= t / 20) out.push(v); });
       return out.sort((a, c) => a - c).slice(0, 4);
