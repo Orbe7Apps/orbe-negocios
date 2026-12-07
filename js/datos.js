@@ -1333,5 +1333,6 @@ export function ajustarPrecios(cambios, que) {
   cambiar(s => Object.assign({ productos: s.productos.map(p => por[p.id] != null ? Object.assign({}, p, { p: por[p.id], pAntes: p.p }) : p) }, nota(s, que || 'Ajustó ' + cambios.length + ' precios a la meta de ganancia')));
 }
 export function bajoCosto() { return m('bc', () => listaProductos().filter(p => p.c > 0 && p.p < p.c * 1.05)); }
-export function bajoMinimo() { return m('bm', () => listaProductos().filter(p => p.q != null && p.min > 0 && p.q < p.min)); }
+// Lo que lleva otras cosas (harina, huevos…) no tiene existencia propia: avisan sus cosas.
+export function bajoMinimo() { return m('bm', () => listaProductos().filter(p => p.q != null && p.min > 0 && p.q < p.min && !(Array.isArray(p.ll) && p.ll.length))); }
 export function cierreDeHoy() { const k = diaClave(Date.now()); return S.cierres.find(c => c.dia === k) || null; }

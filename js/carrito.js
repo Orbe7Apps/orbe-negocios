@@ -16,6 +16,12 @@ export const varDe = (p, vid) => (p && Array.isArray(p.vars) ? p.vars.find(v => 
 // Existencia disponible de la línea (de la variante si tiene).
 export const existencia = (p, vid) => { const v = varDe(p, vid); return v ? (v.q != null ? v.q : null) : p.q; };
 
+// “Lo que lleva” un producto (harina, huevos…): [{ k: producto o producto~variante, q }].
+// Su costo se calcula solo con el costo de cada cosa; al venderlo baja del inventario lo que lleva.
+export const llevaDe = p => (p && Array.isArray(p.ll) && p.ll.length ? p.ll : null);
+export const costoLleva = (ll, prods) => Math.round((ll || []).reduce((a, z) => { const x = prods.find(y => y.id === z.k.split('~')[0]); return a + (x ? (x.c || 0) * z.q : 0); }, 0) * 10000) / 10000;
+const piezasLleva = (ll, prods) => ll.map(z => { const [pid, vid] = z.k.split('~'), x = prods.find(y => y.id === pid), v = varDe(x, vid); return { pid: z.k, n: x ? x.n + (v ? ' · ' + v.n : '') : '', q: z.q }; });
+
 // Mejor promoción para una línea (la que deja el precio más bajo).
 function promoDe(p, q, pLista, promos) {
   let mejor = null;
@@ -43,6 +49,9 @@ export function lineasDe(cart, prods) {
     const it = Object.assign({ pid: p.id, n: v ? p.n + ' · ' + v.n : p.n, q, p: pLista, c: p.c, k }, v ? { vid: v.id, nb: p.n } : {}, p.imp != null ? { imp: p.imp } : {}, porPeso(p) ? { u: p.u } : {}, fraccion(p) ? { fr: fraccion(p) } : {});
     // Garantía (meses) y número de serie: salen en el recibo.
     if (p.gar) it.gar = p.gar;
+    // Con “Lo que lleva”: la línea lleva sus cosas (bajan al vender, vuelven al anular) y su costo de hoy.
+    const ll = llevaDe(p);
+    if (ll) { it.pz = piezasLleva(ll, prods); it.c = costoLleva(ll, prods); }
     if (meta.serial) it.serial = meta.serial;
     if (meta.desc > 0) { it.p = pLista * (1 - meta.desc / 100); it.desc = meta.desc; }
     else { const pr = promoDe(p, q, pLista, promos); if (pr) { it.p = pr.p; it.promo = pr.n === pr.txt ? pr.n : pr.n + ' (' + pr.txt + ')'; } }

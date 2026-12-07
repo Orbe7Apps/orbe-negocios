@@ -34,14 +34,15 @@ export function Cantidad({ d, cerrar }) {
   const [modo, setModo] = useState('cant');
   const [txt, setTxt] = useState(d.q ? String(d.q).replace('.', ',') : '');
   if (!p) return null;
-  const v = d.vid && (p.vars || []).find(x => x.id === d.vid), precio = v && v.p > 0 ? v.p : p.p;
+  // costo: eligiendo “Lo que lleva” un producto: vale lo que te cuesta y solo se pide la cantidad.
+  const v = d.vid && (p.vars || []).find(x => x.id === d.vid), precio = d.costo ? p.c || 0 : v && v.p > 0 ? v.p : p.p;
   const x = numero(txt), q = modo === 'cant' ? x : precio > 0 ? x / precio : 0, qR = Math.round(q * 1000) / 1000;
   const listo = c => { if (!(qR > 0)) { avisar('Escribe cuánto lleva'); return; } c(() => d.onListo(qR)); };
   return html`<${Hoja} titulo=${p.n + (v ? ' · ' + v.n : '')} onCerrar=${cerrar} contenido=${c => ({
-    cuerpo: html`<span class="sub" style="margin-top:-6px">${D.m(precio)} por ${p.u}</span>
-      <div class="segmento" style="width:100%">${[['cant', 'Por ' + ({ kg: 'peso', g: 'peso', l: 'litros', m: 'metros' }[p.u] || 'cantidad')], ['monto', 'Por monto']].map(o => html`<button type="button" style="flex:1" class=${modo === o[0] ? 'on' : ''} onClick=${() => { setModo(o[0]); setTxt(''); }}>${o[1]}</button>`)}</div>
+    cuerpo: html`<span class="sub" style="margin-top:-6px">${d.costo ? 'Te cuesta ' + D.m(precio) + ' el ' + p.u : D.m(precio) + ' por ' + p.u}</span>
+      ${!d.costo && html`<div class="segmento" style="width:100%">${[['cant', 'Por ' + ({ kg: 'peso', g: 'peso', l: 'litros', m: 'metros' }[p.u] || 'cantidad')], ['monto', 'Por monto']].map(o => html`<button type="button" style="flex:1" class=${modo === o[0] ? 'on' : ''} onClick=${() => { setModo(o[0]); setTxt(''); }}>${o[1]}</button>`)}</div>`}
       ${modo === 'cant' && html`<div class="chips">${(RAPIDAS[p.u] || [1]).map(r => html`<button type="button" class=${'chip toca' + (Math.abs(x - r) < 1e-9 ? ' on' : '')} onClick=${() => setTxt(String(r).replace('.', ','))}>${verQ(r, p.u)}</button>`)}</div>`}
-      <label class="campo"><span>${modo === 'cant' ? 'Cantidad en ' + p.u : 'Cuánto quiere gastar'}</span><input class="grande num" type="text" inputmode="decimal" autocomplete="off" value=${txt} placeholder="0" aria-label=${modo === 'cant' ? 'Cantidad' : 'Monto'} onInput=${e => setTxt(e.target.value)} /></label>
+      <label class="campo"><span>${d.costo ? 'Cuánto lleva cada uno (' + p.u + ')' : modo === 'cant' ? 'Cantidad en ' + p.u : 'Cuánto quiere gastar'}</span><input class="grande num" type="text" inputmode="decimal" autocomplete="off" value=${txt} placeholder="0" aria-label=${modo === 'cant' ? 'Cantidad' : 'Monto'} onInput=${e => setTxt(e.target.value)} /></label>
       ${qR > 0 && html`<div class="tarjeta fila entra" style="box-shadow:none;background:var(--fill2)"><span class="crece sub">${verQ(qR, p.u)} × ${D.m(precio)}</span><b class="num" style="font-size:18px">${D.m(qR * precio)}</b></div>`}`,
     pie: html`<button type="button" class=${'btn toca' + (qR > 0 ? '' : ' apagado')} onClick=${() => listo(c)}>${d.q ? 'Cambiar' : 'Agregar'}${qR > 0 ? ' ' + verQ(qR, p.u) : ''}</button>`
   })} />`;

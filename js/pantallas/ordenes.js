@@ -224,7 +224,7 @@ export function Orden({ d, cerrar }) {
           <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b class="corta" style="font-size:15px">${cli.n || 'Sin cliente'}</b>${cli.tel ? html`<span class="sub">${cli.tel}</span>` : null}</span>
           ${cli.tel && html`<button type="button" class="icono-btn toca orden-wa" aria-label=${'Escribirle a ' + (cli.n || 'el cliente') + ' por WhatsApp'} title="WhatsApp" onClick=${escribir}><${Icono} n="whatsapp" t=${20} /></button>`}
         </div>
-        ${o.items.map(it => html`<div class="pila" style="gap:2px"><div class="fila num" style="gap:8px;font-size:14px;font-weight:600"><span class="crece corta">${it.q > 1 ? it.q + ' × ' : ''}${it.n}</span><span>${D.m(it.q * it.p)}</span></div>${it.pz && it.pz.length ? html`<span class="sub faint" style="font-size:12px;line-height:1.4">Lleva ${it.pz.map(z => z.q * it.q + '× ' + z.n).join(' + ')}</span>` : null}</div>`)}
+        ${o.items.map(it => html`<div class="pila" style="gap:2px"><div class="fila num" style="gap:8px;font-size:14px;font-weight:600"><span class="crece corta">${it.q > 1 ? it.q + ' × ' : ''}${it.n}</span><span>${D.m(it.q * it.p)}</span></div>${it.pz && it.pz.length ? html`<span class="sub faint" style="font-size:12px;line-height:1.4">Lleva ${it.pz.map(z => String(Math.round(z.q * it.q * 1000) / 1000).replace('.', ',') + '× ' + z.n).join(' + ')}</span>` : null}</div>`)}
         ${!o.items.length && html`<span class="sub">Todavía no tiene qué cobrar: tócala en “Más” → “Editar orden”.</span>`}
         ${o.det && html`<div class="orden-nota">${o.det}</div>`}
       </div>
