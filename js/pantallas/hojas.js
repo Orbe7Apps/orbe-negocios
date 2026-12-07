@@ -1,7 +1,7 @@
 // Todas las hojas (teléfono) o ventanas (computadora) de la app.
 import { html, useState, useEffect, useRef, useErrorBoundary } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, FRECUENCIAS_GASTO, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave, abonoGenera } from '../datos.js';
+import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, FRECUENCIAS_GASTO, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, numeroPlan, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave, abonoGenera } from '../datos.js';
 import { rolDe, puedeEditarRol, PERMISOS } from '../permisos.js';
 import { paisActivo, telInternacional, PAISES, TIPOS, pais, tipo, leerTasa, nombreTasa, FUENTES_AR, TASAS_EXTRA, esDivisa, esElectronico, monedaEfectivo, billetesDe } from '../paises.js';
 import { ponerAyudaHoja, Hoja, Icono, Interruptor, Atajo, MasOpciones, Pista, Chips, avisar, iniciales, TONOS, hora, fechaCorta, hace, simbolo, Bandera, MarcaNegocio, achicarImagen, FotoProd, avisarDeshacer } from '../ui.js';
@@ -57,6 +57,31 @@ export function FilaVenta({ v, i, fecha, quien }) {
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b class=${'num' + (v.anulada ? ' faint' : v.dev ? ' out' : '')} style=${{ fontSize: '14px', textDecoration: v.anulada ? 'line-through' : 'none' }}>${D.m(v.total)}</b>${!v.anulada && !v.dev && v.fiado ? html`<span class="pildora t-ros" style="font-size:11px;padding:2px 8px">Fiado</span>` : null}</span>
   </button>`;
 }
+
+// Un abono en la misma lista (anticipos de órdenes, apartados, cuotas, reservas de mesa y abonos de fiado).
+// Mismo estilo que FilaVenta; al tocarlo abre de dónde viene. Solo se muestra: no cambia ningún total.
+export function FilaAbono({ a, i, fecha }) {
+  const { D, abrir } = useApp(), S = leer();
+  const cli = S.clientes.find(c => c.id === a.cli), nom = cli ? cli.n : '';
+  const o = (a.ord || a.deOrden) && S.ordenes.find(x => x.id === (a.ord || a.deOrden));
+  const pl = (a.plan || a.dePlan) && (S.planes || []).find(x => x.id === (a.plan || a.dePlan));
+  const r = a.res && (S.reservasMesa || []).find(x => x.id === a.res);
+  const sale = a.v < 0;
+  const titulo = (a.nota || (o ? 'Anticipo ' + numeroOrden(o) : pl ? 'Abono ' + numeroPlan(pl) : a.res ? 'Anticipo de reserva' : 'Abono de fiado')) + (nom && !a.res ? ' · ' + nom : '');
+  const ir = () => o ? abrir('orden', { oid: o.id }) : pl ? abrir('plan', { pid: pl.id }) : r ? abrir('reservaMesa', { rid: r.id }) : cli ? abrir('cliente', { cid: cli.id }) : null;
+  return html`<button type="button" class="item toca entra" style=${{ '--i': i, color: 'var(--ink)' }} onClick=${ir}>
+    <span class=${'ic ' + (sale ? 't-ros' : 't-azu')} style="width:34px;height:34px;border-radius:11px;flex:none"><${Icono} n=${sale ? 'deshacer' : o ? 'orden' : pl ? 'calendario' : a.res ? 'mesa' : 'dinero'} t=${17} g=${2.2} /></span>
+    <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b class="corta" style="font-size:14px;font-weight:600">${titulo}</b><span class="sub faint">${fecha ? fechaCorta(a.t) + ' ' : ''}${hora(a.t)} · ${pagosDeAbono(a).map(p => p.m).join(' + ')}</span></span>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b class=${'num' + (sale ? ' out' : '')} style="font-size:14px">${D.m(a.v)}</b><span class="pildora t-azu" style="font-size:11px;padding:2px 8px">Abono</span></span>
+  </button>`;
+}
+// Ventas y abonos juntos, los más recientes primero. Cada uno lleva su tipo para dibujarlo con su fila.
+export function ventasYAbonos(S, suc, desde, n) {
+  const vs = S.ventas.filter(v => (!suc || v.suc === suc) && (desde == null || v.t >= desde)).slice(-40).map(v => ({ v, t: v.t }));
+  const as = (S.abonos || []).filter(a => (desde == null || a.t >= desde) && (!suc || ((abonoGenera(a) || {}).suc || S.negocio.sucursales[0]) === suc)).slice(-40).map(a => ({ a, t: a.t }));
+  return vs.concat(as).sort((x, y) => y.t - x.t).slice(0, n);
+}
+export const FilaMov = ({ x, i, fecha }) => x.v ? html`<${FilaVenta} key=${x.v.id} v=${x.v} i=${i} fecha=${fecha} />` : html`<${FilaAbono} key=${x.a.id} a=${x.a} i=${i} fecha=${fecha} />`;
 
 // Pregunta antes de hacer algo que no se deshace solo.
 function Confirmar({ d, cerrar }) {
