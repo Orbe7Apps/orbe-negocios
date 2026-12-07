@@ -1946,3 +1946,30 @@ button.pildora { border: 0; font: inherit; font-size: 12px; font-weight: 700; mi
 .mesa-ant .v { color: var(--in-text); font-weight: 600; }
 .mesa-f.mesa-mas { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--accent-text); }
 .mesa-f.mesa-mas small { color: var(--accent-text); font-weight: 600; }
+
+/* “Tu dinero” · Esta semana (tarjeta en Hoy y su detalle): mismas piezas de la app */
+.sem-cuerpo { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
+.sem-rango { display: block; margin: -4px 0 10px; }
+.sem-lados { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sem-lado { background: var(--fill2); border-radius: 14px; padding: 12px; gap: 2px; align-items: center; text-align: center; }
+.sem-lado .v.in { color: var(--in-text); } .sem-lado .v.out { color: var(--out-text); }
+.sem-lado .pildora { margin-top: 6px; }
+.sem-bs, .sem-n { font-size: 12px; }
+.sem-n { margin-top: 4px; }
+.sem-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; margin-top: 12px; }
+.sem-dias > span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sem-dias .sub { font-size: 12px; }
+.sem-dias .sem-hoy { color: var(--ink); font-weight: 700; }
+.sem-puntos { display: flex; gap: 3px; height: 6px; }
+.sem-puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--in); }
+.sem-puntos i.out { background: var(--out); }
+.sem-frase { display: block; text-align: center; margin-top: 10px; }
+.sem-frase b { color: var(--ink); }
+.sem-dia { display: block; font-weight: 700; margin: 14px 0 2px; }
+.sem-pil { font-size: 11px; padding: 2px 8px; }
+.sem-sinfecha { box-shadow: none; background: var(--fill2); margin-top: 16px; padding: 12px 14px; }
+
+.sem-atr { font-size: 12px; margin-top: 4px; color: var(--out-text); }
+.sem-atr b { color: var(--out-text); }
+.sem-est { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--fill2); border-radius: 14px; padding: 10px 12px; }
+.sem-est-det { margin-top: 16px; padding: 12px 14px; }

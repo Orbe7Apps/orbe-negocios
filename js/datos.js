@@ -206,7 +206,9 @@ export const alCambiar = f => { oyentes.add(f); return () => oyentes.delete(f); 
 let remoto = false;
 export function cambiar(fn) { const antes = S; S = Object.assign({}, S, fn(S)); firmarNuevos(antes); memo.clear(); guardar(); if (!remoto) oyentes.forEach(f => { try { f(antes, S); } catch (e) { /* la nube no debe romper la app */ } }); subs.forEach(f => f()); }
 // Cambios que llegan de la nube: se aplican sin volver a subirlos.
-export function aplicarRemoto(fn) { remoto = true; try { cambiar(fn); } finally { remoto = false; } }
+export function aplicarRemoto(fn) { remoto = true; try { cambiar(fn); } finally { remoto = false; }
+  // Un gasto que se repite y se pagó en otro aparato (aunque tenga una versión vieja): aquí se anota el siguiente.
+  if (faltaRepetir(S.gastos || [])) cambiar(s => ({ gastos: repetirGastos(s.gastos) })); }
 // Este aparato: un id propio (para la cadena de firmas y para saber de dónde vino cada cambio).
 export function idDispositivo() {
   try { let d = localStorage.getItem('orbe-dispositivo'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('orbe-dispositivo', d); } return d; } catch (e) { return 'd-sin-id'; }
@@ -804,13 +806,36 @@ export function cancelarOrden(oid, motivo, anticipoComo) {
   }, nota(s, 'Canceló la orden ' + numeroOrden(o0) + (motivo ? ' (' + motivo + ')' : '') + (ant > 0 ? anticipoComo === 'devolver' ? ' · devolvió el anticipo' : ' · el anticipo quedó como saldo a favor' : ''))));
 }
 const conPagos = g => g.pagos && g.pagos.length ? Object.assign({}, g, { m: juntar(g.pagos) }) : g;
-export function anotarGasto(g) { cambiar(s => ({ gastos: s.gastos.concat([Object.assign({ id: id(), t: Date.now(), suc: s.negocio.sucursales[0], por: s.ajustes.perfil || '', tasa: s.tasa.valor || 0 }, conPagos(g))]) })); }
-export function editarGasto(gid, g) { cambiar(s => ({ gastos: s.gastos.map(x => x.id === gid ? Object.assign({}, x, conPagos(g)) : x) })); }
+export function anotarGasto(g) { cambiar(s => ({ gastos: repetirGastos(s.gastos.concat([Object.assign({ id: id(), t: Date.now(), suc: s.negocio.sucursales[0], por: s.ajustes.perfil || '', tasa: s.tasa.valor || 0 }, conPagos(g))])) })); }
+export function editarGasto(gid, g) { cambiar(s => ({ gastos: repetirGastos(s.gastos.map(x => x.id === gid ? Object.assign({}, x, conPagos(g)) : x)) })); }
 export function borrarGasto(gid) {
   const g = S.gastos.find(x => x.id === gid); if (!g) return;
   cambiar(s => Object.assign({ gastos: s.gastos.filter(x => x.id !== gid) }, nota(s, 'Borró el gasto “' + g.n + '”')));
 }
-export function pagarGasto(gid) { cambiar(s => ({ gastos: s.gastos.map(g => g.id === gid ? Object.assign({}, g, { pagado: true, t: Date.now() }) : g) })); }
+export function pagarGasto(gid) { cambiar(s => ({ gastos: repetirGastos(s.gastos.map(g => g.id === gid ? Object.assign({}, g, { pagado: true, t: Date.now() }) : g)) })); }
+// Gastos que se repiten (rep: 'sem' | 'quin' | 'mes'): al pagarlo, se anota el siguiente “por pagar”.
+// El siguiente tiene un id que sale del id del pagado: si dos aparatos lo crean a la vez, es el mismo registro y no se duplica.
+// El pagado guarda “sig” (el id del siguiente): así, si se borra el siguiente, no vuelve a salir.
+export const FRECUENCIAS_GASTO = [{ v: 'sem', n: 'Cada semana' }, { v: 'quin', n: 'Cada 15 días' }, { v: 'mes', n: 'Cada mes' }];
+const idSiguiente = gid => { let h = 5381; for (let i = 0; i < gid.length; i++) h = ((h * 33) ^ gid.charCodeAt(i)) >>> 0; return 'r' + h.toString(36).padStart(7, '0').slice(-7); };
+export function siguienteVence(g) {
+  const fr = FRECUENCIAS.find(f => f.k === g.rep); if (!fr) return 0;
+  const d = new Date(g.vence || g.t || Date.now());
+  if (fr.meses) { const dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + fr.meses); d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); } else d.setDate(d.getDate() + fr.dias);
+  return mediodia(d.getTime());
+}
+export const faltaRepetir = gastos => gastos.some(g => g.pagado && g.rep && !g.sig);
+export function repetirGastos(gastos) {
+  if (!faltaRepetir(gastos)) return gastos;
+  const nuevos = [], ids = new Set(gastos.map(g => g.id));
+  const lista = gastos.map(g => {
+    if (!(g.pagado && g.rep && !g.sig)) return g;
+    const sid = idSiguiente(g.id);
+    if (!ids.has(sid)) { ids.add(sid); nuevos.push({ id: sid, de: g.id, n: g.n, cat: g.cat, v: g.v, m: g.m, pagos: null, pagado: false, vence: siguienteVence(g), rep: g.rep, t: Date.now(), suc: g.suc, por: g.por || '', tasa: tasaDe() || g.tasa || 0 }); }
+    return Object.assign({}, g, { sig: sid });
+  });
+  return lista.concat(nuevos);
+}
 
 // ---------- días anteriores ----------
 // Lo que el negocio anotó en su cuaderno y se pasa después: entra con la fecha de ese día (no toca la caja de hoy),

@@ -1,7 +1,7 @@
 // Todas las hojas (teléfono) o ventanas (computadora) de la app.
 import { html, useState, useEffect, useRef, useErrorBoundary } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave, abonoGenera } from '../datos.js';
+import { pinValido, leer, vender, guardarAtendio, abonar, anotarGasto, editarGasto, FRECUENCIAS_GASTO, borrarGasto, guardarProducto, borrarProducto, reponer, nuevoCliente, editarCliente, borrarCliente, cerrarDia, empezarDeNuevo, fiadoDe, pagosDeAbono, deudores, deudaDe, resumen, inicioDia, gastosEntre, guardarSucursales, guardarPerfil, cambiarPin, borrarPerfil, claveItem, numeroOrden, turnoActual, cajaEntre, cerrarTurno, inicioVisible, nuevoRol, perfilActual, anularVenta, devolver, cambiarNegocio, guardarTasa, listarCopias, leerCopia, restaurar, valido, listaProductos, listaClientes, vigentes, tasaMetodo, tasaDe, guardarTasaExtra, remarcar, quitarCeros, verificarPagos, confirmarPago, bajoCosto, revisarIntegridad, anonimizarCliente, guardarGrupo, conDeshacer, borrarRol, perfilesConRol, usaEuro, diaClave, abonoGenera } from '../datos.js';
 import { rolDe, puedeEditarRol, PERMISOS } from '../permisos.js';
 import { paisActivo, telInternacional, PAISES, TIPOS, pais, tipo, leerTasa, nombreTasa, FUENTES_AR, TASAS_EXTRA, esDivisa, esElectronico, monedaEfectivo, billetesDe } from '../paises.js';
 import { ponerAyudaHoja, Hoja, Icono, Interruptor, Atajo, MasOpciones, Pista, Chips, avisar, iniciales, TONOS, hora, fechaCorta, hace, simbolo, Bandera, MarcaNegocio, achicarImagen, FotoProd, avisarDeshacer } from '../ui.js';
@@ -34,6 +34,7 @@ import { Cotizar, Cotizacion } from './cotizaciones.js';
 import { horarioDe, textoHorario, EditorHorario, EditorAusencias } from '../horario.js';
 import { Recordatorios, AjustesRecHoja } from '../recordatorios.js';
 import { VentasDia } from './ventasdia.js';
+import { HojaSemana } from './tudinero.js';
 import { MetaDia } from '../meta.js';
 import { rejilla, RejillaEditor, CrearTallasColores } from '../tallas.js';
 import { MesaNota, MesaMas, MesaMover, ParaLlevar, DividirCuenta, confMesas, nombreCuenta } from './mesas.js';
@@ -67,7 +68,7 @@ function Confirmar({ d, cerrar }) {
 }
 
 export function HojaActual({ hoja, cerrar }) {
-  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, recordarTodos: RecordarTodos, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores, mesaNota: MesaNota, mesaMas: MesaMas, mesaMover: MesaMover, paraLlevar: ParaLlevar, dividirCuenta: DividirCuenta, nuevaReserva: NuevaReserva, anticipoReserva: AnticipoReserva, reservaMesa: ReservaMesa }[hoja.t];
+  const H = { productoListo: ProductoListo, rolBorrar: RolBorrar, cuenta: Cuenta, aparato: ConectarAparato, pagar: Pagar, borrarCuenta: BorrarCuenta, plan: Plan, abonoPlan: AbonoPlan, apartadoVencido: ApartadoVencido, cotizar: Cotizar, cotizacion: Cotizacion, recordatorios: Recordatorios, ajustesRec: AjustesRecHoja, sugerencias: Sugerencias, rubro: ElegirRubro, cita: Cita, nuevaCita: NuevaCita, cobrar: Cobrar, recibo: Recibo, ventasDia: VentasDia, semana: HojaSemana, meta: MetaDia, anular: Anular, devolver: Devolver, gasto: Gasto, abono: Abono, recordar: Recordar, recordarTodos: RecordarTodos, cierre: Cierre, producto: Producto, reponer: Reponer, nuevoCliente: NuevoCliente, cliente: Cliente, buscar: Buscar, borrar: Borrar, confirmar: Confirmar, locales: Locales, perfil: Perfil, rol: Rol, negocio: Negocio, tasa: Tasa, copias: Copias, registro: Registro, remarcar: Remarcar, conciliar: Conciliar, ceros: Ceros, cierres: Cierres, cierreZ: CierreZ, grupos: Grupos, grupo: Grupo, escaner: Escaner, pin: Pin, orden: Orden, nuevaOrden: NuevaOrden, abonoOrden: AbonoOrden, cancelarOrden: CancelarOrden, precios: Precios, caja: Caja, movCaja: MovCaja, variante: Variante, cantidad: Cantidad, linea: LineaVenta, descuento: Descuento, cargo: Cargo, factura: Factura, promos: Promos, promo: Promo, armar: Armar, anteriores: Anteriores, mesaNota: MesaNota, mesaMas: MesaMas, mesaMover: MesaMover, paraLlevar: ParaLlevar, dividirCuenta: DividirCuenta, nuevaReserva: NuevaReserva, anticipoReserva: AnticipoReserva, reservaMesa: ReservaMesa }[hoja.t];
   // Si algo de la hoja falla al dibujarse, se cierra y se avisa: nunca queda la pantalla achicada y sin hoja.
   const [fallo] = useErrorBoundary(e => { console.error('Hoja ' + hoja.t, e); setTimeout(cerrar, 0); avisar('No se pudo abrir. Intenta otra vez'); });
   useEffect(() => { if (!H) cerrar(); }, []);
@@ -351,6 +352,8 @@ function Gasto({ d, cerrar }) {
   const [cat, setCat] = useState(g0 ? g0.cat : 'Mercancía');
   const [despues, setDespuesRaw] = useState(g0 ? !g0.pagado : false);
   const [vence, setVence] = useState(g0 ? 0 : 7);
+  // “Se repite”: al pagarlo, Orbe anota el siguiente por pagar (cada semana, cada 15 días o cada mes).
+  const [rep, setRep] = useState(g0 && g0.rep || '');
   // “Lo pago después” no tiene forma de pago: el monto va en la moneda principal (salvo que se cambie con el botón).
   const fp = usePagos(m => mo.total(despues ? null : m), S.negocio.pays, g0 && g0.pagos ? g0.pagos[0].m : g0 && g0.m, undefined, mo);
   const forma = despues ? null : fp.m;
@@ -361,7 +364,7 @@ function Gasto({ d, cerrar }) {
     const pagos = despues ? [] : fp.pagos();
     // Si se escribió en Bs, se guarda tal cual con su tasa: así el gasto en Bs es exactamente lo que se pagó.
     const orig = mo.original(forma);
-    const g = Object.assign({ n: n.trim() || cat, cat, v, m: despues ? (g0 && g0.m) || S.negocio.pays[0] : pagos[0].m, pagos: despues ? null : pagos, pagado: !despues, vence: despues ? (vence ? Date.now() + vence * 86400000 : (g0 && g0.vence) || Date.now() + 7 * 86400000) : 0 }, orig ? { otra: orig.otra, tasa: orig.tasa } : g0 && g0.otra ? { otra: undefined } : {});
+    const g = Object.assign({ n: n.trim() || cat, cat, v, m: despues ? (g0 && g0.m) || S.negocio.pays[0] : pagos[0].m, pagos: despues ? null : pagos, pagado: !despues, vence: despues ? (vence ? Date.now() + vence * 86400000 : (g0 && g0.vence) || Date.now() + 7 * 86400000) : 0, rep: rep || undefined }, orig ? { otra: orig.otra, tasa: orig.tasa } : g0 && g0.otra ? { otra: undefined } : {});
     if (g0) { if (g0.pagado !== g.pagado) g.t = Date.now(); editarGasto(g0.id, g); c(() => avisar('Gasto cambiado')); return; }
     anotarGasto(g);
     c(() => avisar(despues ? 'Anotado en “Por pagar”' : 'Gasto guardado · ' + (orig && P.id === 'VE' ? 'Bs ' + new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(orig.otra) : D.m(v))));
@@ -373,8 +376,10 @@ function Gasto({ d, cerrar }) {
       <div class="campo"><span>¿En qué?</span><${Chips} opciones=${conSimbolo(CATS)} valor=${cat} onCambio=${setCat} /></div>
       <label class="campo"><span>Nota (opcional)</span><input type="text" placeholder=${cat} value=${n} onInput=${e => setN(e.target.value)} /></label>
       <${Interruptor} on=${despues} onCambio=${setDespues} titulo="Lo pago después" sub="Orbe te avisa antes de que venza" />
-      ${despues ? html`<div class="entra">${g0 && g0.vence && !vence ? html`<span class="sub" style="display:block;margin-bottom:8px">Vence el ${fechaCorta(g0.vence)}. Para cambiarlo, elige:</span>` : null}<${Chips} opciones=${VENCE} valor=${vence} onCambio=${setVence} calido=${() => true} /></div>`
-        : fp.vista({ titulo: '¿Cómo lo pagaste?', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad ' + (S.negocio.pays[0] || 'transferencia') })}`,
+      ${despues ? html`<div class="entra">${g0 && g0.vence && !vence ? html`<span class="sub" style="display:block;margin-bottom:8px">Vence el ${fechaCorta(g0.vence)}. Para cambiarlo, elige:</span>` : null}<${Chips} opciones=${VENCE} valor=${vence} onCambio=${setVence} calido=${() => true} /></div>` : null}
+      <${Interruptor} on=${!!rep} onCambio=${v => setRep(v ? 'mes' : '')} titulo="Se repite" sub="Al pagarlo, se anota el siguiente" />
+      ${rep ? html`<div class="entra"><${Chips} opciones=${FRECUENCIAS_GASTO} valor=${rep} onCambio=${setRep} /></div>` : null}
+      ${despues ? null : fp.vista({ titulo: '¿Cómo lo pagaste?', desliza: tel, ayuda: 'Ej.: mitad efectivo, mitad ' + (S.negocio.pays[0] || 'transferencia') })}`,
     pie: html`<button type="button" class="btn toca" onClick=${() => guardar(c)}>${g0 ? 'Guardar cambios' : 'Guardar gasto'}</button>${g0 ? Pie2('Borrar gasto', () => borrar(c), 'rojo') : null}`
   })} />`;
 }
