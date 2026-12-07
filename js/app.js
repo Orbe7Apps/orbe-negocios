@@ -82,10 +82,12 @@ function App() {
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   // Tutorial en curso (el recorrido de la primera entrada es el tutorial “recorrido”).
   const [tour, setTour] = useState(null);
+  // Eligiendo “Lo que lleva” un producto: la pantalla de Pedido ocupa la pantalla hasta tocar “Listo” o volver.
+  const [lleva, setLleva] = useState(null);
 
   useEffect(() => {
     const r = () => setTel(esTelefono());
-    const h = () => { setSec((location.hash || '#hoy').slice(1)); setHoja(null); };
+    const h = () => { setSec((location.hash || '#hoy').slice(1)); setHoja(null); setLleva(null); };
     const on = () => { setEnLinea(true); avisar('Conectado otra vez'); }, off = () => { setEnLinea(false); avisar('Sin internet: todo se guarda aquí'); };
     window.addEventListener('resize', r); window.addEventListener('hashchange', h);
     window.addEventListener('online', on); window.addEventListener('offline', off);
@@ -157,12 +159,12 @@ function App() {
   // Varios locales: aparece el selector de sucursal y los gráficos por sucursal (sea negocio o empresa).
   const E = S.negocio.sucursales.length > 1;
   const valida = permitida(sec) ? sec : 'hoy';
-  const ir = s => { if (location.hash !== '#' + s) location.hash = s; else setSec(s); const p = document.querySelector('.principal') || document.querySelector('.app-fondo'); if (p) p.scrollTop = 0; };
+  const ir = s => { setLleva(null); if (location.hash !== '#' + s) location.hash = s; else setSec(s); const p = document.querySelector('.principal') || document.querySelector('.app-fondo'); if (p) p.scrollTop = 0; };
   const abrir = (t, datos) => setHoja({ t, datos: datos || {}, n: Date.now() });
   // Solo para las pruebas automáticas (con “?prueba” en la dirección): abrir una hoja directamente.
   if (/[?&]prueba\b/.test(location.search)) window.__abrir = abrir;
   const marcarTour = v => guardarPerfil({ id: yo.id, tour: v });
-  const ctx = { sec: valida === 'inventario' && !T.inv ? 'servicios' : valida, ayuda: k => setAyuda({ k, n: Date.now() }), tieneAyuda: k => !!AYUDAS[k], S, P, T, D, E, tel, ir, abrir, suc: E ? suc : '', setSuc, enLinea, yo, rol: rolDe(S, yo), puede: pd, ver: permitida,
+  const ctx = { sec: valida === 'inventario' && !T.inv ? 'servicios' : valida, ayuda: k => setAyuda({ k, n: Date.now() }), tieneAyuda: k => !!AYUDAS[k], S, P, T, D, E, tel, ir, abrir, suc: E ? suc : '', setSuc, enLinea, elegirLleva: x => setLleva(x ? Object.assign({}, x, { _k: Date.now(), onListo: ll => { setLleva(null); x.onListo(ll); }, onVolver: () => { setLleva(null); x.onVolver(); } }) : null), yo, rol: rolDe(S, yo), puede: pd, ver: permitida,
     };
   // Al terminar un tutorial se vuelve a la lista (el de “Agregar un producto” sigue con la guía de la hoja).
   const finTour = (completo, id, sigue) => {
@@ -190,7 +192,7 @@ function App() {
     return html`<${Ctx.Provider} value=${ctx}>
       <div class=${'tel-raiz' + (hoja ? ' con-hoja' : '')}>
         <div class="app-fondo">
-          <main class="pantalla" key=${valida} data-sec=${valida}><${Pantalla} /></main>
+          ${lleva ? html`<main class="pantalla" key=${'ll' + lleva._k} data-sec="vender"><${Vender} lleva=${lleva} /></main>` : html`<main class="pantalla" key=${valida} data-sec=${valida}><${Pantalla} /></main>`}
         </div>
         <nav class="nav-tel" aria-label="Secciones" style=${{ gridTemplateColumns: 'repeat(' + (tabs.length + 1) + ', minmax(0, 1fr))' }}>
           ${tabs.slice(0, mitad).map(Tab)}<span class="nav-hueco" aria-hidden="true"></span>${tabs.slice(mitad).map(Tab)}
@@ -237,14 +239,14 @@ function App() {
       </aside>
       <div class="principal">
         <div class="barra-sup">
-          <div class="crece"><h1 class="fila" style="gap:10px">${valida === 'hoy' ? saludo() : nombreSec(valida)}</h1><span class="sub">${subtitulo(valida, ctx)}</span></div>
+          <div class="crece"><h1 class="fila" style="gap:10px">${lleva ? 'Lo que lleva' : valida === 'hoy' ? saludo() : nombreSec(valida)}</h1><span class="sub">${lleva ? lleva.n || 'Producto nuevo' : subtitulo(valida, ctx)}</span></div>
           <${ChipTasa} />
           <label class="buscador"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" aria-label="Buscar" placeholder="Buscar producto, cliente u orden" onKeyDown=${e => { if (e.key === 'Enter' && e.target.value.trim()) { abrir('buscar', { q: e.target.value.trim() }); } }} /><span class="tecla">Ctrl K</span></label>
           ${E && (valida === 'hoy' || valida === 'vender' || valida === 'reportes') && html`<div class="segmento" role="group" aria-label="Sucursal">${[''].concat(S.negocio.sucursales).map(x => html`<button type="button" class=${suc === x ? 'on' : ''} aria-pressed=${suc === x ? 'true' : 'false'} onClick=${() => setSuc(x)}>${x || 'Todas'}</button>`)}</div>`}
           <span class="ayuda-sup"><${BotonAyuda} /></span>
           <${BotonNuevo} />
         </div>
-        <div class="contenido" key=${valida} data-sec=${valida}><${Pantalla} /></div>
+        ${lleva ? html`<div class="contenido" key=${'ll' + lleva._k} data-sec="vender"><${Vender} lleva=${lleva} /></div>` : html`<div class="contenido" key=${valida} data-sec=${valida}><${Pantalla} /></div>`}
       </div>
     </div>
     ${hoja && html`<${HojaActual} key=${hoja.n} hoja=${hoja} cerrar=${() => setHoja(null)} />`}
