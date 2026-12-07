@@ -11,6 +11,7 @@ import { buscar } from '../buscar.js';
 import { textosProducto } from './grupos.js';
 import { usePagos, useMonto, numero } from './pagos.js';
 import { totales } from './vender.js';
+import { nuevoCarrito, verQ } from '../carrito.js';
 import { CampoFecha } from '../elegir.js';
 import { pdfOrden, compartirPDF, imprimirOrden, mensajeOrden, enlaceWA, cargarPDF } from '../ordenpdf.js';
 
@@ -250,28 +251,53 @@ export function Orden({ d, cerrar }) {
 // ---------- crear o editar ----------
 const enDias = (dias, h = 17) => { const x = new Date(); x.setDate(x.getDate() + dias); x.setHours(h, 0, 0, 0); return x.getTime(); };
 
+// Los productos de la orden pasan a la pantalla de Pedido como un carrito (con el precio que tenían) y vuelven como líneas.
+// Los trabajos escritos a mano (libres) se quedan en la orden: no pasan por la cuadrícula.
+function carritoDe(items, prods) {
+  const cart = nuevoCarrito();
+  items.filter(it => !it.libre).forEach(it => {
+    const k = it.vid ? it.pid + '~' + it.vid : it.pid, p = prods.find(x => x.id === it.pid); if (!p) return;
+    cart.q[k] = (cart.q[k] || 0) + it.q;
+    const v = it.vid && Array.isArray(p.vars) ? p.vars.find(x => x.id === it.vid) : null, base = v && v.p > 0 ? v.p : p.p;
+    if (Math.abs(base - it.p) > 1e-9) cart.meta[k] = { pm: it.p };
+  });
+  return cart;
+}
+const lineaOrden = it => { const x = Object.assign({}, it); delete x.k; delete x.pLista; delete x.promo; delete x.desc; return x; };
+
 export function NuevaOrden({ d, cerrar }) {
-  const { S, D, T, abrir, yo, tel } = useApp();
+  const { S, D, T, abrir, yo, tel, elegirPara } = useApp();
   const o0 = d.oid ? S.ordenes.find(x => x.id === d.oid) : null;
   const tipoBase = T.id === 'comida' || T.id === 'online' ? 'pedido' : 'trabajo';
-  const [f, setF] = useState(() => o0 ? { tipo: o0.tipo, cli: o0.cli, que: o0.que, det: o0.det || '', items: o0.items.map(it => Object.assign({}, it)), entrega: o0.entrega || 0, resp: o0.resp || '' }
+  // Al volver de elegir los productos la orden sigue como se dejó (borrador).
+  const B = d.borrador || null;
+  const [f, setF] = useState(() => B ? B.f : o0 ? { tipo: o0.tipo, cli: o0.cli, que: o0.que, det: o0.det || '', items: o0.items.map(it => Object.assign({}, it)), entrega: o0.entrega || 0, resp: o0.resp || '' }
     : { tipo: d.tipo || tipoBase, cli: d.cli || '', que: d.que || '', det: d.det || '', items: (d.items || []).map(it => Object.assign({}, it)), entrega: enDias(1), resp: yo ? yo.id : '' });
   const pon = x => setF(v => Object.assign({}, v, x));
-  const [qc, setQc] = useState('');
-  const [telNuevo, setTelNuevo] = useState('');
-  const [qp, setQp] = useState('');
-  const [agregando, setAgregando] = useState(false);
+  const [qc, setQc] = useState(B ? B.qc : '');
+  const [telNuevo, setTelNuevo] = useState(B ? B.telNuevo : '');
   // El anticipo se escribe en la moneda de la forma de pago (Pago Móvil → Bs).
-  const moAnt = useMonto('');
+  const moAnt = useMonto(B ? B.ant : '');
   const fp = usePagos(m => o0 ? 0 : moAnt.total(m), S.negocio.pays, undefined, undefined, moAnt);
   const antV = fp.total;
   const cli = S.clientes.find(c => c.id === f.cli);
   const clientes = listaClientes(), sugeridos = qc.trim() ? buscar(clientes, qc, c => [c.n, c.tel], true).slice(0, 4) : [];
-  const prods = listaProductos(), hallados = qp.trim() ? buscar(prods, qp, textosProducto(S)).slice(0, 5) : [];
+  const prods = listaProductos();
   const total = f.items.reduce((a, it) => a + it.q * it.p, 0);
   const ponItem = (i, x) => pon({ items: f.items.map((it, k) => k === i ? Object.assign({}, it, x) : it) });
-  const agregar = it => { pon({ items: f.items.concat([it]) }); setQp(''); setAgregando(false); if (document.activeElement) document.activeElement.blur(); };
-  const libre = n => agregar({ pid: 'libre:' + Math.random().toString(36).slice(2, 8), n, q: 1, p: 0, c: 0, libre: true });
+  const libre = n => pon({ items: f.items.concat([{ pid: 'libre:' + Math.random().toString(36).slice(2, 8), n, q: 1, p: 0, c: 0, libre: true }]) });
+  // − / + como en el carrito de Vender; en 0 se quita.
+  const cambiarQ = (i, dq) => { const it = f.items[i], q = Math.round((it.q + dq * (it.fr || 1)) * 1000) / 1000; if (q <= 0) pon({ items: f.items.filter((_, k) => k !== i) }); else ponItem(i, { q }); };
+  // “Elegir productos”: la cuadrícula de Vender ocupa la pantalla; “Listo” vuelve aquí con lo elegido.
+  const elegir = c => {
+    const borrador = { f, qc, telNuevo, ant: moAnt.txt };
+    const volver = items => abrir('nuevaOrden', Object.assign({}, d, { borrador: Object.assign({}, borrador, { f: Object.assign({}, f, { items }) }) }));
+    const libresYa = f.items.filter(it => it.libre);
+    c(() => elegirPara({ modo: 'orden', titulo: o0 ? 'Editar ' + numeroOrden(o0) : f.tipo === 'pedido' ? 'Nuevo pedido' : 'Nueva orden', cart: carritoDe(f.items, prods),
+      onListo: r => { const nuevas = r.items.map(lineaOrden); volver(nuevas.filter(it => !it.libre).concat(libresYa, nuevas.filter(it => it.libre))); },
+      onVolver: () => volver(f.items) }));
+  };
+  const hayProds = f.items.some(it => !it.libre), cosas = T.inv ? 'productos' : 'servicios';
   const perfiles = S.perfiles.filter(p => !p.inactivo && !p.borrado);
   const guardar = c => {
     let cid = f.cli;
@@ -300,18 +326,25 @@ export function NuevaOrden({ d, cerrar }) {
       <label class="campo"><span>${f.tipo === 'pedido' ? 'Detalles del pedido' : 'Detalles y estado en que llega'} (opcional)</span><textarea rows="2" value=${f.det} placeholder=${f.tipo === 'pedido' ? 'Sabor, tamaño, dirección de envío…' : 'Con cargador. Rayón en la tapa. Clave de desbloqueo…'} onInput=${e => pon({ det: e.target.value })}></textarea></label>
       <div class="campo"><span>${T.inv ? 'Trabajos, repuestos y productos' : 'Trabajos y servicios'}</span>
         <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:8px 12px;gap:0">
-          ${f.items.map((it, i) => html`<div class="orden-item entra" key=${it.pid + i}>
-            ${it.libre ? html`<input type="text" class="crece" value=${it.n} placeholder="Trabajo" aria-label="Nombre del trabajo" onInput=${e => ponItem(i, { n: e.target.value })} />` : html`<span class="crece corta" style="font-size:14px">${it.n}</span>`}
+          ${hayProds && html`<div class="lista lineas">${f.items.map((it, i) => it.libre ? null : html`<div class="item entra" key=${it.pid + (it.vid || '') + i}>
+            <span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta" style="font-size:14px;font-weight:600">${it.n}</b><span class="sub faint num">${D.m(it.p)}${it.u ? ' / ' + it.u : ' c/u'}</span></span>
+            <span class="fila" style="gap:4px">
+              <button type="button" class="icono-btn chico toca" style="width:30px;height:30px" aria-label=${'Quitar uno de ' + it.n} onClick=${() => cambiarQ(i, -1)}><${Icono} n="menos1" t=${14} g=${2.6} /></button>
+              <b class="num" style="min-width:24px;text-align:center">${verQ(it.q, it.u)}</b>
+              <button type="button" class="icono-btn chico toca" style="width:30px;height:30px" aria-label=${'Agregar uno de ' + it.n} onClick=${() => cambiarQ(i, 1)}><${Icono} n="mas1" t=${14} g=${2.6} /></button>
+            </span>
+            <b class="num" style="min-width:70px;text-align:right">${D.m(it.q * it.p)}</b>
+          </div>`)}</div>`}
+          ${f.items.map((it, i) => !it.libre ? null : html`<div class="orden-item entra" key=${it.pid + i}>
+            <input type="text" class="crece" value=${it.n} placeholder="Trabajo" aria-label="Nombre del trabajo" onInput=${e => ponItem(i, { n: e.target.value })} />
             <input class="num orden-q" type="text" inputmode="numeric" value=${String(it.q)} aria-label="Cantidad" onInput=${e => ponItem(i, { q: Math.max(1, Math.round(numero(e.target.value)) || 1) })} />
             <input class="num orden-p" type="text" inputmode="decimal" value=${it.p ? String(it.p).replace('.', ',') : ''} placeholder="Precio" aria-label="Precio" onChange=${e => ponItem(i, { p: D.redondo(numero(e.target.value)) })} />
             <button type="button" class="icono-btn chico toca" style="width:30px;height:30px" aria-label="Quitar" onClick=${() => pon({ items: f.items.filter((_, k) => k !== i) })}><${Icono} n="cerrar" t=${12} g=${2.6} /></button>
           </div>`)}
-          ${agregando ? html`<div class="pila entra" style="gap:6px;padding:8px 0">
-              <label class="buscador" style="width:100%;background:var(--surface)"><${Icono} n="buscar" t=${15} c="var(--muted)" /><input type="search" value=${qp} placeholder=${'Busca ' + (T.inv ? 'un producto' : 'un servicio') + ' o escribe el trabajo'} aria-label="Agregar trabajo o producto" onInput=${e => setQp(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter' && qp.trim()) libre(qp.trim()); }} /></label>
-              ${hallados.map(p => html`<button type="button" key=${p.id} class="item toca" style="color:var(--ink);padding:8px 2px;border:0;background:none;display:flex;gap:10px" onClick=${() => agregar({ pid: p.id, n: p.n, q: 1, p: p.p, c: p.c, ...(p.imp != null ? { imp: p.imp } : {}) })}><span class="crece corta" style="text-align:left">${p.n}</span>${p.q != null ? html`<span class="sub">${p.q} und</span>` : null}<b class="num">${D.m(p.p)}</b></button>`)}
-              <div class="chips">${qp.trim() ? html`<button type="button" class="chip chico toca on" onClick=${() => libre(qp.trim())}>+ Agregar “${qp.trim()}”</button>` : ['Diagnóstico', 'Mano de obra', 'Revisión'].map(n => html`<button type="button" class="chip chico toca" onClick=${() => libre(n)}>+ ${n}</button>`)}<button type="button" class="chip chico toca" onClick=${() => { setAgregando(false); setQp(''); }}>Listo</button></div>
-            </div>`
-          : html`<button type="button" class="enlace-tasa toca" style="align-self:center;padding:10px 0" onClick=${() => setAgregando(true)}>+ Agregar trabajo o producto</button>`}
+          <div class="pila" style="gap:10px;padding:10px 0 6px">
+            ${prods.length > 0 && html`<button type="button" class="btn2 acento toca" data-guia="elegir-productos" style="min-height:50px;border-radius:25px;justify-content:center;gap:8px" onClick=${() => elegir(c)}><${Icono} n="grilla" t=${17} />${hayProds ? 'Agregar más ' + cosas : 'Elegir ' + cosas}</button>`}
+            <div class="chips" style="justify-content:center">${['Diagnóstico', 'Mano de obra', 'Revisión'].map(n => html`<button type="button" class="chip chico toca" onClick=${() => libre(n)}>+ ${n}</button>`)}<button type="button" class="chip chico toca" onClick=${() => libre('')}>+ Otro trabajo</button></div>
+          </div>
           ${f.items.length > 0 && html`<div class="fila" style="padding:9px 0 3px"><span class="crece sub">Total</span><b class="num">${D.m(total)}</b></div>`}
         </div>
         <span class="sub faint" style="font-size:12px">Puedes agregarlo después.</span>

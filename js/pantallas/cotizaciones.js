@@ -8,7 +8,9 @@ import { Escena } from './empezar.js';
 import { nuevaCotizacion, marcarCotizacion, borrarCotizacion, numeroCot, estadoCot, ESTADOS_COT, nuevoCliente } from '../datos.js';
 import { Hoja, Icono, Chips, avisar, fechaCorta } from '../ui.js';
 import { buscar } from '../buscar.js';
-import { totales, cargarCotizacion } from './vender.js';
+import { totales, cargarCotizacion, carritoConPrecios } from './vender.js';
+import { nuevoCarrito } from '../carrito.js';
+import { listaProductos } from '../datos.js';
 import { verQ } from '../carrito.js';
 import { pdfOrden, compartirPDF, imprimirOrden } from '../ordenpdf.js';
 
@@ -100,7 +102,7 @@ export function Cotizacion({ d, cerrar }) {
 
 // ---------- pantalla: todas las cotizaciones ----------
 export function Cotizaciones() {
-  const { S, D, P, tel, abrir, ir } = useApp();
+  const { S, D, P, tel, abrir, ir, elegirPara } = useApp();
   const [filtro, setFiltro] = useState('pendiente');
   const [q, setQ] = useState('');
   const todas = (S.cotizaciones || []).slice().reverse();
@@ -119,9 +121,12 @@ export function Cotizaciones() {
   const FraseCot = !todas.length ? null : html`<${Frase} accion=${pronto ? { t: 'Ver la cotización', fn: () => abrir('cotizacion', { cid: pronto.id }) } : null}>${!todas.length ? 'Cotiza desde Vender, mándala por WhatsApp y, si acepta, se vuelve venta con un toque.'
     : pendientes.length ? html`<b>${pendientes.length} ${pendientes.length === 1 ? 'cotización espera' : 'cotizaciones esperan'}</b> respuesta, por <b class="num">${D.m(pendientes.reduce((a, c) => a + totalDe(c), 0))}</b>.${pronto ? html` La de <b>${cliDe(S, pronto).n.split(' ')[0]}</b> vence ${fechaCorta(pronto.vence)}: recuérdale.` : ''}`
     : hechas ? html`Ninguna espera respuesta. Se vendieron <b class="v">${Math.round(aceptadas.length / hechas * 100)} %</b> de las que cotizaste.` : 'Ninguna espera respuesta.'}</${Frase}>`;
-  const Nueva = html`<button type="button" class="btn2 chico acento toca" data-guia="nueva-cot" onClick=${() => { ir('vender'); avisar('Agrega los productos y toca “Cotizar”'); }}>+ Cotización</button>`;
+  // Nueva cotización: la cuadrícula de Vender sin Cobrar; “Siguiente” abre cliente y vigencia. Al guardar se cierra.
+  const nueva = () => elegirPara({ modo: 'cot', titulo: 'Nueva cotización', cart: nuevoCarrito(),
+    onListo: r => abrir('cotizar', { items: r.items, tt: r.tt, cart: carritoConPrecios(r.cart, listaProductos()), onListo: () => elegirPara(null) }) });
+  const Nueva = html`<button type="button" class="btn2 chico acento toca" data-guia="nueva-cot" onClick=${nueva}>+ Cotización</button>`;
   return html`
-    ${tel ? html`<div class="fila entra cab-tel" data-tour="cotizaciones"><${Volver} /><h1 class="titulo crece">Cotizaciones</h1><button type="button" class="btn-cab toca" data-guia="nueva-cot" onClick=${() => { ir('vender'); avisar('Agrega los productos y toca “Cotizar”'); }}><${Icono} n="mas1" t=${16} g=${2.4} />Cotizar</button><${BotonAyuda} /></div>` : todas.length ? html`<div class="fila entra" data-tour="cotizaciones"><span class="crece"></span>${Nueva}</div>` : null}
+    ${tel ? html`<div class="fila entra cab-tel" data-tour="cotizaciones"><${Volver} /><h1 class="titulo crece">Cotizaciones</h1><button type="button" class="btn-cab toca" data-guia="nueva-cot" onClick=${nueva}><${Icono} n="mas1" t=${16} g=${2.4} />Cotizar</button><${BotonAyuda} /></div>` : todas.length ? html`<div class="fila entra" data-tour="cotizaciones"><span class="crece"></span>${Nueva}</div>` : null}
     ${FraseCot}
     ${todas.length > 0 && html`    <div class="rejilla-2" style="gap:10px">
       <div class="tarjeta cifra entra"><span class="sub">Esperan respuesta</span><span class="num" style="font-size:22px">${pendientes.length}</span><span class="sub faint num">${D.m(pendientes.reduce((a, c) => a + totalDe(c), 0))}</span></div>
@@ -138,6 +143,6 @@ export function Cotizaciones() {
       : html`<div class="tarjeta pila entra" style="align-items:center;text-align:center;padding:26px 18px">
           ${todas.length ? html`<span class="ic t-azu" style="width:52px;height:52px;border-radius:16px"><${Icono} n="doc" t=${24} /></span>` : html`<${Escena} e="cotizaciones" />`}
           <b style="font-size:16px">${todas.length ? 'No hay cotizaciones aquí' : 'Todavía no tienes cotizaciones'}</b>
-          <span class="sub" style="line-height:1.45;max-width:340px">En Vender agrega lo que el cliente quiere y toca “Cotizar”. Se la mandas en PDF por WhatsApp y, si acepta, la conviertes en venta con un toque.</span>
+          <span class="sub" style="line-height:1.45;max-width:340px">Elige lo que el cliente quiere tocando los productos y escribe su nombre. Se la mandas en PDF por WhatsApp y, si acepta, la conviertes en venta con un toque.</span>
           ${!todas.length && Nueva}</div>`}</div>`;
 }
