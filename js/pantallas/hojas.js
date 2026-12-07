@@ -150,13 +150,14 @@ function Cobrar({ d, cerrar }) {
     const venta = vender({ items, pagos: (anticipo > 0 ? [{ m: 'Anticipo', v: anticipo }] : []).concat(total > 0 ? partes : []), cli, suc: suc || S.negocio.sucursales[0], fiado: fiado || usaSaldo > 0, total: total + anticipo, igtf, orden: d.orden });
     if (propina > 0) venta.prop = propina;
     if (d.mesa) { const cu = (S.cuentas || []).find(x => x.id === d.mesa); if (cu) { venta.mesa = nombreCuenta(cu); if (cu.ln) venta.ln = cu.ln; if (cu.por && cu.por !== venta.por) venta.mesonero = cu.por; } }
-    if (conPro && pro) guardarAtendio(venta.id, pro);
     // Lo que se ahorró por promociones y descuentos queda en la venta (sale en el recibo).
     const ahorro = D.redondo(items.reduce((a, it) => a + (it.pLista != null ? it.q * (it.pLista - it.p) : 0), 0));
     if (ahorro > 0) venta.descuento = ahorro;
     venta.recibido = vuelto > 0 ? totalCobrar + vuelto : 0; venta.imp = d.tt.imp; venta.impTxt = d.tt.txt; if (d.tt.desglose && d.tt.desglose.length > 1) venta.impDesglose = d.tt.desglose;
     if (vuelto > 0 && comoSaldo && cli) { venta.vueltoSaldo = vuelto; abonar(cli, [{ m: efectivo ? fp.m : (partes.find(p => esEfectivo(p.m)) || partes[0]).m, v: vuelto }], 'Vuelto como saldo a favor'); }
     else if (vuelto > 0 && vueltoEn !== 'p') venta.vueltoEn = vueltoEn;
+    // Quién atendió va al final: guarda una copia de la venta y, si fuera antes, se perderían el IVA, el descuento y el vuelto.
+    if (conPro && pro) guardarAtendio(venta.id, pro);
     d.onListo && d.onListo(venta);
     c(() => abrir('recibo', { venta, nueva: true }));
   };

@@ -1181,6 +1181,8 @@ export const listaProductos = () => m('prods', () => S.productos.filter(p => !p.
 export const listaClientes = () => m('clis', () => S.clientes.filter(c => !c.borrado));
 export function ventasEntre(desde, hasta, suc) { return m('ve' + desde + hasta + suc, () => vigentes().filter(v => v.t >= desde && v.t < hasta && delSuc(suc)(v))); }
 const costo = v => v.items.reduce((a, it) => a + it.q * it.c, 0);
+// El IVA cobrado no es ganancia (es del fisco). En una devolución, la parte del IVA de la venta original.
+const impDe = v => { if (v.imp) return v.imp; if (!v.dev) return 0; const o = S.ventas.find(x => x.n === v.dev); return o && o.imp && o.total ? o.imp * v.total / o.total : 0; };
 
 // Lo generado: las ventas y también los abonos de órdenes, apartados y cuotas, el día que se cobran.
 // De la venta solo cuenta lo que se cobró ese día: lo pagado con “Anticipo” ya contó antes y lo de “Cuotas” cuenta con cada pago.
@@ -1199,7 +1201,7 @@ export function resumen(desde, hasta, suc) {
   return m('re' + desde + hasta + suc, () => {
     const vs = ventasEntre(desde, hasta, suc);
     const porPago = {}, porHora = new Array(24).fill(0), porSuc = {}, porProd = {}, porPersona = {};
-    let total = 0, vendido = 0, cost = 0, fiado = 0, totalAlt = 0, ganAlt = 0, repo = 0, totalEur = 0, ganEur = 0, abonosOrden = 0;
+    let total = 0, vendido = 0, cost = 0, impuestos = 0, fiado = 0, totalAlt = 0, ganAlt = 0, repo = 0, totalEur = 0, ganEur = 0, abonosOrden = 0;
     // En Venezuela y Argentina: lo mismo en la otra moneda (Bs o US$) con la tasa del día de cada venta.
     const ve = S.negocio.pais === 'VE', alt = (x, t) => ve ? x * (t || tasaDe()) : x / (t || tasaDe());
     // En euros, con la tasa del euro de su día (o, si no se guardó, la del dólar de ese día por la relación de hoy).
@@ -1214,10 +1216,11 @@ export function resumen(desde, hasta, suc) {
     vs.forEach(v => {
       // “Anticipo” (entregas de órdenes y apartados) ya contó el día del abono; “Cuotas” cuenta el día de cada pago.
       const ant = v.pagos.reduce((a, p) => a + (POR_ABONOS.includes(p.m) ? p.v : 0), 0);
-      vendido += v.total; cost += costo(v);
-      ganAlt += alt(v.total - costo(v), v.tasa); ganEur += eur(v.total - costo(v), v);
+      const imp = impDe(v);
+      vendido += v.total; cost += costo(v); impuestos += imp;
+      ganAlt += alt(v.total - imp - costo(v), v.tasa); ganEur += eur(v.total - imp - costo(v), v);
       entra(v.total - ant, v.t, v, v.suc, v.por || '');
-      v.items.forEach(it => { repo += it.q * (it.p - (costoHoy[it.pid] != null ? costoHoy[it.pid] : it.c)); });
+      v.items.forEach(it => { repo += it.q * (it.p - (costoHoy[it.pid] != null ? costoHoy[it.pid] : it.c)); }); repo -= imp;
       fiado += fiadoDe(v);
       v.pagos.forEach(p => { if (!POR_ABONOS.includes(p.m)) porPago[p.m] = (porPago[p.m] || 0) + p.v; });
       v.items.forEach(it => { const x = porProd[it.pid] || (porProd[it.pid] = { n: it.nb || it.n, q: 0, v: 0, g: 0 }); x.q += it.q; x.v += it.q * it.p; x.g += it.q * (it.p - it.c); });
@@ -1237,7 +1240,7 @@ export function resumen(desde, hasta, suc) {
     salen((S.ordenes || []).filter(o => o.estado === 'cancelada'), 'cancelada', 'deOrden');
     salen((S.planes || []).filter(p => p.estado === 'liberado'), 'liberado', 'dePlan');
     const n = vs.filter(v => !v.dev).length;
-    return { n, total, vendido, abonosOrden, ganancia: vendido - cost, costo: cost, fiado, porPago, porHora, porSuc, porProd, porPersona, ticket: n ? vendido / n : 0, totalAlt, ganAlt, totalEur, ganEur, ganReposicion: repo };
+    return { n, total, vendido, abonosOrden, ganancia: vendido - impuestos - cost, costo: cost, impuestos, fiado, porPago, porHora, porSuc, porProd, porPersona, ticket: n ? vendido / n : 0, totalAlt, ganAlt, totalEur, ganEur, ganReposicion: repo };
   });
 }
 
