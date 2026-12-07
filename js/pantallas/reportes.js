@@ -101,7 +101,7 @@ export function Reportes() {
   const comisiones = S.perfiles.filter(p => porPro[p.id]).map(p => ({ p, n: porPro[p.id].n, v: porPro[p.id].v, pct: p.com != null ? p.com : 40 })).sort((a, b) => b.v - a.v);
   const bloques = {
     linea: html`<section class="tarjeta entra llena" style="--i:4"><div class="tarjeta-tit">Ventas por día<span class="sub">${r.n} ${r.n === 1 ? 'venta' : 'ventas'} · promedio ${D.m(r.ticket)}</span></div>
-      ${(alt || enEur) && html`<span class="sub" style="display:block;margin:-6px 0 8px">En ${enEur ? 'euros' : simb2}, con la tasa de cada día</span>`}
+      ${(alt || enEur) && html`<span class="sub" style="display:block;margin:-6px 0 8px">En ${enEur ? 'euros' : simb2}, con la ${!enEur && D.seg ? D.seg.n : 'tasa'} de cada día</span>`}
       <${Linea} key=${dias + suc + mon} datos=${serie.map(d => ({ l: fechaCorta(d.t), v: alt ? d.totalAlt : enEur ? d.totalEur : d.total, tip: fm(alt ? d.totalAlt : enEur ? d.totalEur : d.total) }))} alto=${tel ? 170 : 220} id=${'rep' + dias} etiquetas=${tel ? 4 : 7} llenar=${!tel} /></section>`,
     resultado: html`<section class="tarjeta entra llena" data-guia="resultado" style="--i:5"><div class="tarjeta-tit">De lo que vendes, te queda<b class="num in" style="font-size:14px">${r.total ? Math.round(real / r.total * 100) : 0} %</b></div>
       <${Barras} key=${'res' + dias + suc + mon} datos=${resultado} alto=${tel ? 150 : 200} hueco=${tel ? 14 : 22} llenar=${!tel} />

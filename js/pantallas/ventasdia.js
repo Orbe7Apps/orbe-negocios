@@ -58,7 +58,7 @@ export function VentasDia({ d, cerrar }) {
   const qty = q => String(Math.round(q * 1000) / 1000).replace('.', ',');
   const f2 = x => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x);
   // En días pasados, la otra moneda va con la tasa que tenía cada venta ese día (no con la de hoy).
-  const otraMoneda = esHoy ? D.dual && D.s(r.total) : D.dual && r.total ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + f2(r.totalAlt) + ' con la tasa de ese día' : '';
+  const otraMoneda = esHoy ? D.dual && D.s(r.total) : D.dual && r.total ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + f2(r.totalAlt) + ' con la ' + (D.seg ? D.seg.n : 'tasa') + ' de ese día' : '';
 
   // ---- elegir el día ----
   const tira = Array.from({ length: 14 }, (_, i) => hoy0 - (13 - i) * DIA);
