@@ -7,7 +7,7 @@ import { Barras, Linea, Reparto, Monto, color } from '../graficos.js';
 import { Anillos, COLORES_ANILLOS, ajustesMeta, metaDeHoy, diaSemana, DIAS_SEMANA } from '../meta.js';
 import { Icono, LogoOrbe, iniciales, hora, fechaCorta, MarcaNegocio, avisar, avisarDeshacer, explica } from '../ui.js';
 import { nombreTasa } from '../paises.js';
-import { FilaVenta } from './hojas.js';
+import { FilaMov, ventasYAbonos } from './hojas.js';
 import { OrdenesHoy } from './ordenes.js';
 import { CitasHoy, citasDelDia } from './agenda.js';
 import { PrimerosPasos } from './empezar.js';
@@ -82,7 +82,8 @@ export function Hoy() {
     if (prox) pendientes.unshift({ i: 'calendario', t: 't-azu', txt: 'Próxima cita: ' + prox.nom.split(' ')[0] + ' a las ' + hora(prox.t), sub: ex ? 'Toca para avisarle o cobrar' : '', go: () => abrir('cita', { cid: prox.id }) });
   }
   // Las de días anteriores registradas después no salen como “últimas”: se ordenan por la hora de la venta.
-  const recientes = leer().ventas.filter(v => !suc || v.suc === suc).slice(-40).sort((a, b) => a.t - b.t).slice(-6).reverse();
+  // Van juntos con los abonos (anticipos, cuotas, reservas, fiado): solo se muestran, los totales no cambian.
+  const recientes = ventasYAbonos(leer(), suc, null, 6);
 
   // Lo urgente primero; lo que no se puede tocar (como “Día cerrado”) va al final.
   // La equis quita un aviso por hoy (en este aparato). Si el aviso cambia (otra cifra, otro cliente), vuelve a salir.
@@ -119,9 +120,9 @@ export function Hoy() {
 
   const nVentas = tel ? 3 : 5;
   const Recientes = html`<div class="tarjeta" style="padding-bottom:6px">
-    <div class="tarjeta-tit">Últimas ventas<span class="sub">${r.n} hoy</span></div>
-    <div class="lista">${recientes.slice(0, nVentas).map((v, k) => html`<${FilaVenta} key=${v.id} v=${v} i=${k} fecha />`)}</div>
-    ${!recientes.length && html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
+    <div class="tarjeta-tit">Últimos movimientos<span class="sub">${r.n} ${r.n === 1 ? 'venta' : 'ventas'} hoy</span></div>
+    <div class="lista">${recientes.slice(0, nVentas).map((x, k) => html`<${FilaMov} key=${(x.v || x.a).id} x=${x} i=${k} fecha />`)}</div>
+    ${!recientes.length && html`<p class="vacio">Todavía no hay ventas ni abonos hoy.</p>`}
     ${(r.n > 0 || puede('ganancias') || puede('cierre') || puede('anteriores')) && html`<button type="button" class="ver-mas toca" data-guia="ver-hoy" onClick=${() => abrir('ventasDia', r.n > 0 ? {} : { dia: inicioDia(Date.now()) - 86400000, elegir: true })}>Ver todas las ventas</button>`}
   </div>`;
   // Tarjeta morada “Vendido hoy” (rediseño 2026): lo vendido, cómo va contra un día normal y los anillos de la meta.

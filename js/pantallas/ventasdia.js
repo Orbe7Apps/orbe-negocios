@@ -1,5 +1,5 @@
 // Ventas del día: el desglose completo (cuánto, cómo pagaron, quién vendió, qué se vendió y cada venta).
-// Lo ve cualquiera que vea “Últimas ventas”; la ganancia, solo quien tiene permiso de ver ganancias.
+// Lo ve cualquiera que vea “Últimos movimientos”; la ganancia, solo quien tiene permiso de ver ganancias.
 // Días anteriores: quien puede ver reportes, hacer el cierre o registrar días anteriores elige cualquier día
 // (Hoy, Ayer, la tira de 2 semanas con punto en los días que tienen algo, u “Otro día”) y ve lo de ese día:
 // ventas, gastos, abonos, cómo le pagaron, lo que se vendió y el cierre Z si lo hubo. Solo se mira: no mueve dinero.

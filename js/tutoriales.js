@@ -88,7 +88,7 @@ export const TUTORIALES = [
   { id: 'recibo', g: 'Vender', t: 'Mandar el recibo por WhatsApp', d: '30 s', i: 'movil', req: x => x.ver('vender'), pasos: x => hastaCobrar(x).concat([
     practicaCobrar('Al cobrar se abre el recibo. Es práctica: no se cobra.'),
     { titulo: 'El recibo', texto: 'Ahí tocas “WhatsApp” y le llega con lo que compró, el total y tu tasa. También lo puedes imprimir.' },
-    fin('¡Listo!', x.tel ? 'Los recibos viejos están en Hoy, en “Últimas ventas”: toca una venta.' : 'Los recibos viejos están en Caja, en “Últimas ventas”: toca una venta.')
+    fin('¡Listo!', x.tel ? 'Los recibos viejos están en Hoy, en “Últimos movimientos”: toca una venta.' : 'Los recibos viejos están en Caja, en “Últimos movimientos”: toca una venta.')
   ]) },
   { id: 'fiar', g: 'Vender', t: 'Fiar una venta', d: '1 min', i: 'reloj', req: x => x.ver('vender') && x.T.mod('fiado') && x.puede('fiado'), pasos: x => hastaCobrar(x).concat([
     { sel: '[data-guia=formas]', toca: true, titulo: 'Toca “Fiado”', texto: 'Fiado va como una forma de pago más. Al tocarla, Orbe te pide a quién.' },
@@ -106,7 +106,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'Si acepta, la cotización se vuelve venta con los mismos precios.')
   ]) },
   { id: 'anular', g: 'Vender', t: 'Anular o devolver una venta', d: '1 min', i: 'deshacer', req: x => x.puede('anular'), pasos: x => [
-    { sec: x.tel ? 'hoy' : 'vender', titulo: 'Anular o devolver', texto: 'Abre la venta en “Últimas ventas” (' + (x.tel ? 'en Hoy' : 'en Caja') + ') y toca su recibo.' },
+    { sec: x.tel ? 'hoy' : 'vender', titulo: 'Anular o devolver', texto: 'Abre la venta en “Últimos movimientos” (' + (x.tel ? 'en Hoy' : 'en Caja') + ') y toca su recibo.' },
     { titulo: 'En el recibo', texto: '“Anular venta” si fue un error; “Devolver productos” si el cliente trajo algo. Vuelve al inventario y queda en el registro con tu nombre.' },
     fin('¡Listo!', 'Por seguridad, anular no se puede deshacer.')
   ] },
@@ -158,7 +158,7 @@ export const TUTORIALES = [
     fin('¡Listo!', 'Si eliges una tasa propia, todos tus Bs salen con ella. Si no, con la BCV del día.')
   ]) },
   { id: 'verdias', g: 'Dinero', t: 'Ver ventas de días anteriores', d: '40 s', i: 'calendario', req: x => x.puede('ganancias') || x.puede('cierre') || x.puede('anteriores'), pasos: x => [
-    { sec: 'hoy', sel: '[data-guia=ver-hoy]', toca: true, titulo: 'Tus ventas', texto: 'Abajo, en “Últimas ventas”, toca “Ver todas las ventas”.' },
+    { sec: 'hoy', sel: '[data-guia=ver-hoy]', toca: true, titulo: 'Tus ventas', texto: 'Abajo, en “Últimos movimientos”, toca “Ver todas las ventas”.' },
     { sel: '[data-guia=dia-anterior]', toca: true, titulo: 'El día anterior', texto: 'Toca la flecha ← para ir un día atrás. La → te regresa. Con “Cambiar” eliges cualquier día.' },
     { sel: '[data-guia=dia-total]', titulo: 'Lo vendido ese día', texto: 'El total del día. Los bolívares van con la tasa que tenía cada venta.' },
     { sel: '[data-guia=dia-cifras]', titulo: 'Las cifras', texto: 'Cuántas ventas hubo, el promedio de cada una y, si puedes verla, la ganancia.' },

@@ -9,7 +9,7 @@ import { estadoNube, estadoPlan } from '../nube.js';
 import { leer, resumen, inicioDia, listaProductos, sigNumero, porCodigo, promosVigentes, promoAplica, guardarProducto, marcarCotizacion, numeroCot, apartadas } from '../datos.js';
 import { nuevoCarrito, lineasDe, cuantos, porPeso, fraccion, verQ, existencia, llevaDe } from '../carrito.js';
 import { guardarCarritoMesa, nombreCuenta } from './mesas.js';
-import { FilaVenta } from './hojas.js';
+import { FilaMov, ventasYAbonos } from './hojas.js';
 import { ChipTasa } from './tasas.js';
 import { FiltroGrupos, filtrarGrupo, textosProducto, grupoDe, colorGrupo, suaveGrupo, iniciales2, tonoProd } from './grupos.js';
 import { buscar as buscarEn, parecidos } from '../buscar.js';
@@ -263,7 +263,7 @@ export function Vender({ mesa, onListo, lleva, para } = {}) {
   // Panel “Hoy en esta caja”: aprovecha el espacio debajo de los productos con lo que el cajero necesita a mano.
   function HoyCaja() {
     const hoy0 = inicioDia(Date.now()), r = resumen(hoy0, Date.now() + 1, suc);
-    const ultimas = S.ventas.filter(v => v.t >= hoy0 && (!suc || v.suc === suc)).slice(-6).reverse();
+    const ultimas = ventasYAbonos(S, suc, hoy0, 6);
     const pagos = Object.keys(r.porPago).map((k, i) => ({ n: k, v: r.porPago[k], c: k === 'Fiado' ? 'var(--c3)' : color(i) }));
     return html`<div class="mitades">
       <section class="tarjeta entra" style="--i:3"><div class="tarjeta-tit">Hoy${suc ? ' en ' + suc : ' en la caja'}<span class="fila" style="gap:8px"><span class="sub">${r.n} ${r.n === 1 ? "venta" : "ventas"}</span>${T.mod('caja') && html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('caja')}><${Icono} n="billete" t=${14} />Caja</button>`}</span></div>
@@ -274,8 +274,8 @@ export function Vender({ mesa, onListo, lleva, para } = {}) {
         </div>
         ${pagos.length ? html`<${Reparto} segs=${pagos} f=${D.m} titulo="Cómo te pagaron" tam=${104} grosor=${9} hueco=${3} />` : html`<p class="vacio">Todavía no hay ventas hoy.</p>`}
       </section>
-      <section class="tarjeta entra" style="--i:4;padding-bottom:6px"><div class="tarjeta-tit">Últimas ventas<span class="sub">toca para ver el recibo</span></div>
-        <div class="lista">${ultimas.length ? ultimas.map((v, i) => html`<${FilaVenta} key=${v.id} v=${v} i=${i} />`) : html`<p class="vacio">Aquí aparecen las ventas de hoy.</p>`}</div>
+      <section class="tarjeta entra" style="--i:4;padding-bottom:6px"><div class="tarjeta-tit">Últimos movimientos<span class="sub">toca para ver el detalle</span></div>
+        <div class="lista">${ultimas.length ? ultimas.map((x, i) => html`<${FilaMov} key=${(x.v || x.a).id} x=${x} i=${i} />`) : html`<p class="vacio">Aquí aparecen las ventas y abonos de hoy.</p>`}</div>
         ${r.n > 0 && html`<button type="button" class="ver-mas toca" onClick=${() => abrir('ventasDia')}>Ver todas las ventas de hoy</button>`}
       </section>
     </div>`;
