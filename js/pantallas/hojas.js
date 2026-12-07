@@ -16,7 +16,7 @@ import { Caja, MovCaja } from './caja.js';
 import { Variante, Cantidad, Linea as LineaVenta, Descuento, Cargo } from './lineas.js';
 import { Promos, Promo } from './promos.js';
 import { Factura } from './factura.js';
-import { verQ, FRACCIONES } from '../carrito.js';
+import { verQ, FRACCIONES, costoLleva, llevaDe, varDe } from '../carrito.js';
 import { imprimir, lineasRecibo, lineasZ, ajustesImpresora } from '../impresora.js';
 import { Orden, NuevaOrden, AbonoOrden, CancelarOrden } from './ordenes.js';
 import { Armar } from './personalizados.js';
@@ -563,10 +563,12 @@ function textosTipo(T, ej) {
 }
 
 function Producto({ d, cerrar }) {
-  const { S, D, T, P, abrir, tel } = useApp();
+  const { S, D, T, P, abrir, tel, elegirLleva } = useApp();
   const p0 = S.productos.find(p => p.id === d.pid) || null;
+  // Al volver de elegir “Lo que lleva” la ficha sigue como se dejó (borrador), con lo elegido.
+  const B = d.borrador || null, de = (k, x) => B && k in B ? B[k] : x;
   // Foto del producto: se toma con la cámara o se elige; se guarda recortada en cuadrado y pequeña.
-  const [foto, setFoto] = useState(p0 && p0.foto || d.foto || '');
+  const [foto, setFoto] = useState(de('foto', p0 && p0.foto || d.foto || ''));
   const [latido, setLatido] = useState(false);
   const elegirFoto = async e => {
     const a = e.target.files && e.target.files[0]; e.target.value = '';
@@ -574,24 +576,24 @@ function Producto({ d, cerrar }) {
     if (!/^image\//.test(a.type)) { avisar('Elige una imagen (foto, PNG o JPG)'); return; }
     try { setFoto(await achicarImagen(a, 360, true, 0.82)); setLatido(true); setTimeout(() => setLatido(false), 380); } catch (er) { avisar('No pude abrir esa imagen'); }
   };
-  const [f, setF] = useState(p0 ? { n: p0.n, p: coma(p0.p), c: coma(p0.c), q: p0.q == null ? '' : coma(p0.q), min: coma(p0.min), dur: p0.dur || 60, cod: p0.cod || '', usd: p0.usd ? String(p0.usd).replace('.', ',') : '' } : { n: d.n || '', p: '', c: '', q: d.q != null ? coma(d.q) : '', min: '', dur: 60, cod: d.cod || '', usd: '' });
-  const [enDolar, setEnDolar] = useState(!!(p0 && p0.usd));
+  const [f, setF] = useState(B ? B.f : p0 ? { n: p0.n, p: coma(p0.p), c: coma(p0.c), q: p0.q == null ? '' : coma(p0.q), min: coma(p0.min), dur: p0.dur || 60, cod: p0.cod || '', usd: p0.usd ? String(p0.usd).replace('.', ',') : '' } : { n: d.n || '', p: '', c: '', q: d.q != null ? coma(d.q) : '', min: '', dur: 60, cod: d.cod || '', usd: '' });
+  const [enDolar, setEnDolar] = useState(de('enDolar', !!(p0 && p0.usd)));
   // Garantía en meses (electrodomésticos, repuestos, equipos).
-  const [gar, setGar] = useState(p0 && p0.gar || 0);
+  const [gar, setGar] = useState(de('gar', p0 && p0.gar || 0));
   // Impuesto del producto: general, una tasa reducida del país o exento.
-  const [imp, setImp] = useState(p0 && p0.imp != null ? p0.imp : 'gen');
+  const [imp, setImp] = useState(de('imp', p0 && p0.imp != null ? p0.imp : 'gen'));
   // Grupo: uno de los que hay o uno nuevo escrito aquí mismo.
-  const [grupo, setGrupo] = useState(p0 ? p0.g || '' : d.g || '');
-  const [grupoNuevo, setGrupoNuevo] = useState(null);
+  const [grupo, setGrupo] = useState(de('grupo', p0 ? p0.g || '' : d.g || ''));
+  const [grupoNuevo, setGrupoNuevo] = useState(de('grupoNuevo', null));
   // Se vende por unidad o por peso o medida (kilo, gramo, litro, metro); y puede tener variantes (talla, color…).
-  const [u, setU] = useState(p0 && p0.u ? p0.u : '');
+  const [u, setU] = useState(de('u', p0 && p0.u ? p0.u : ''));
   // En una tienda, un servicio (mano de obra, instalación, revisión…) no lleva existencia.
-  const [svc, setSvc] = useState(p0 ? T.inv && p0.q == null : !!d.svc);
+  const [svc, setSvc] = useState(de('svc', p0 ? T.inv && p0.q == null : !!d.svc));
   const inv = T.inv && !svc;
   // Personalizados: el producto que se arma a la medida (per), una pieza que lleva (pz) o un extra (ex).
-  const [rolP, setRolP] = useState(p0 ? (p0.per ? 'per' : p0.pz ? 'pz' : p0.ex ? 'ex' : '') : d.rolP || '');
+  const [rolP, setRolP] = useState(de('rolP', p0 ? (p0.per ? 'per' : p0.pz ? 'pz' : p0.ex ? 'ex' : '') : d.rolP || ''));
   const esPer = rolP === 'per';
-  const [vars, setVars] = useState(() => (p0 && p0.vars ? p0.vars : []).map(v => ({ id: v.id, n: v.n, q: v.q != null ? String(v.q).replace('.', ',') : '', p: v.p ? String(v.p).replace('.', ',') : '', cod: v.cod || '' })));
+  const [vars, setVars] = useState(() => B ? B.vars : (p0 && p0.vars ? p0.vars : []).map(v => ({ id: v.id, n: v.n, q: v.q != null ? String(v.q).replace('.', ',') : '', p: v.p ? String(v.p).replace('.', ',') : '', cod: v.cod || '' })));
   const ponVar = (i, o) => setVars(vs => vs.map((v, k) => k === i ? Object.assign({}, v, o) : v));
   const nuevaVar = n => ({ id: 'v' + Math.random().toString(36).slice(2, 8), n: n || '', q: '', p: '', cod: '' });
   const [crearTC, setCrearTC] = useState(false), [unaPorUna, setUnaPorUna] = useState(false);
@@ -599,11 +601,13 @@ function Producto({ d, cerrar }) {
   const opcionesImp = [{ v: 'gen', n: 'General ' + gen + ' %' }].concat((P.red || []).filter(r => r > 0).map(r => ({ v: r, n: r + ' %' })), [{ v: 0, n: 'Exento' }]);
   const pon = o => setF(x => Object.assign({}, x, o));
   // Lo poco usado va plegado en “Más opciones”; se abre solo si el producto ya usa algo de ahí.
-  const [masOp, setMasOp] = useState(!!(svc || grupo || vars.length || f.cod || gar));
+  // Lo que lleva (harina, huevos…): [{ k, q }]. Su costo se calcula solo y al venderlo baja del inventario.
+  const [ll] = useState(de('ll', (llevaDe(p0) || []).slice()));
+  const [masOp, setMasOp] = useState(de('masOp', !!(svc || grupo || vars.length || f.cod || gar || ll.length)));
   // Qué es: se pregunta primero y decide qué campos salen (así la ficha queda corta).
   const tipos = tiposProd(T, p0);
   const tipo0 = p0 ? tipoDe(p0, T) : d.rolP === 'per' ? 'per' : d.svc ? 'svc' : d.cod && T.inv ? 'prod' : tipos.length === 1 ? tipos[0] : null;
-  const [tipo, setTipo] = useState(tipo0);
+  const [tipo, setTipo] = useState(de('tipo', tipo0));
   const elegir = k => {
     setTipo(k); setSvc(k === 'svc' && T.inv);
     setU(k === 'peso' ? (u && u !== '' ? u : 'kg') : '');
@@ -612,12 +616,22 @@ function Producto({ d, cerrar }) {
   };
   const ej = ejemplosProd(S, T), TP = textosTipo(T, ej);
   // Más opciones: una fila por opción; se abre solo la que se toca.
-  const [abre, setAbre] = useState('');
+  const [abre, setAbre] = useState(de('abre', ''));
   const tocar = k => setAbre(abre === k ? '' : k);
-  const resumenMas = ['grupo', inv && (!u || FRACCIONES[u]) && (T.mod('variantes') || vars.length) && 'variantes', inv && 'código', (T.mod('garantia') || gar > 0) && 'garantía', foto && 'foto'].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase());
+  const resumenMas = ['grupo', inv && tipo === 'prod' && !rolP && 'lo que lleva', inv && (!u || FRACCIONES[u]) && (T.mod('variantes') || vars.length) && 'variantes', inv && 'código', (T.mod('garantia') || gar > 0) && 'garantía', foto && 'foto'].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase());
   // Argentina: el precio se puede atar al dólar y se recalcula solo cuando cambia la tasa.
   const atable = D.dual && P.id !== 'VE', usd = numero(f.usd);
-  const p = enDolar && atable ? D.bonito(usd * D.tasa) : numero(f.p), co = numero(f.c);
+  // Lo que lleva: solo en productos con existencia que se venden por unidad (no piezas ni extras de un personalizado).
+  const conLleva = inv && tipo === 'prod' && !rolP, llOk = conLleva ? ll : [], costoLl = costoLleva(llOk, S.productos);
+  const p = enDolar && atable ? D.bonito(usd * D.tasa) : numero(f.p), co = llOk.length ? costoLl : numero(f.c);
+  // “+ Agregar”: se elige con la pantalla de Pedido; la ficha se cierra y vuelve igual, con lo elegido.
+  // De vuelta de elegir: la fila “Lo que lleva” queda a la vista.
+  useEffect(() => { if (!B) return; const t = setTimeout(() => { const el = document.querySelector('[data-guia=op-lleva]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 420); return () => clearTimeout(t); }, []);
+  const elegirLl = c => {
+    const borrador = { foto, f, enDolar, gar, imp, grupo, grupoNuevo, u, svc, rolP, vars, tipo, masOp: true, abre: 'lleva' };
+    const volver = l => abrir('producto', Object.assign({}, d, { borrador: Object.assign(borrador, { ll: l }) }));
+    c(() => elegirLleva({ pid: p0 ? p0.id : '', n: f.n.trim(), ll: llOk, onListo: volver, onVolver: () => volver(llOk) }));
+  };
   const guardar = c => {
     if (!f.n.trim() || (!p && !esPer)) { avisar('Escribe el nombre y el precio'); return; }
     const cod = f.cod.trim();
@@ -627,7 +641,7 @@ function Producto({ d, cerrar }) {
     const codRep = varsOk.find(v => v.cod && (mismoCodigo(v.cod, cod) || varsOk.some(w => w !== v && mismoCodigo(w.cod, v.cod)) || listaProductos().some(x => (!p0 || x.id !== p0.id) && (mismoCodigo(x.cod, v.cod) || (x.vars || []).some(w => mismoCodigo(w.cod, v.cod))))));
     if (codRep) { avisar('El código de ' + codRep.n + ' ya lo tiene otro producto o variante'); return; }
     const cant = x => u ? Math.round(numero(x) * 1000) / 1000 : Math.round(numero(x));
-    const pid = guardarProducto({ id: p0 ? p0.id : undefined, n: f.n.trim(), ab: iniciales2(f.n.trim()), p, c: co, per: esPer ? 1 : undefined, pz: rolP === 'pz' ? 1 : undefined, ex: rolP === 'ex' ? 1 : undefined, q: inv && !esPer ? (varsOk.length ? varsOk.reduce((a2, v) => a2 + (v.q || 0), 0) : cant(f.q)) : null, min: inv ? cant(f.min) : 0, u: inv && u ? u : undefined, vars: inv && varsOk.length ? varsOk : undefined, dur: T.inv ? 0 : f.dur, cod, usd: enDolar && atable ? usd : 0, imp: imp === 'gen' ? undefined : imp, foto, gar: gar || 0, g: grupoNuevo && grupoNuevo.trim() ? guardarGrupo({ n: grupoNuevo.trim() }) : grupo });
+    const pid = guardarProducto({ id: p0 ? p0.id : undefined, n: f.n.trim(), ab: iniciales2(f.n.trim()), p, c: co, per: esPer ? 1 : undefined, pz: rolP === 'pz' ? 1 : undefined, ex: rolP === 'ex' ? 1 : undefined, q: inv && !esPer ? (varsOk.length ? varsOk.reduce((a2, v) => a2 + (v.q || 0), 0) : llOk.length ? (p0 && p0.q != null ? p0.q : 0) : cant(f.q)) : null, min: inv && !llOk.length ? cant(f.min) : 0, ll: llOk.length ? llOk : undefined, u: inv && u ? u : undefined, vars: inv && varsOk.length ? varsOk : undefined, dur: T.inv ? 0 : f.dur, cod, usd: enDolar && atable ? usd : 0, imp: imp === 'gen' ? undefined : imp, foto, gar: gar || 0, g: grupoNuevo && grupoNuevo.trim() ? guardarGrupo({ n: grupoNuevo.trim() }) : grupo });
     // Si se creó desde el escáner, se vuelve a él con el producto ya reconocido. Con la guía, termina en “¡Listo!”.
     const conGuia = guia != null;
     if (conGuia) terminarGuia('producto');
@@ -651,7 +665,7 @@ function Producto({ d, cerrar }) {
     tipo === 'per' && { sel: '[data-guia=tipo-info]', titulo: 'Se arma al venderlo', texto: 'Al tocarlo en ' + (T.vender || 'Vender') + ' eliges las piezas y los extras. Las piezas son productos normales con “Es una pieza” encendido.' },
     tipo !== 'per' && T.mod('personalizados') && { sel: '[data-guia=armar]', titulo: 'Para armar a la medida', texto: (tipo === 'svc' || !T.inv) ? 'Enciende “Es un extra” si se suma al armar algo (relleno, letrero…): al armar, suma su precio.' : 'Enciende “Es una pieza” si sirve para armar algo: sale al armar y baja del inventario.' },
     tipo === 'peso' && { sel: '[data-guia=tipo-info]', titulo: 'Se vende por', texto: 'Elige kilo, litro o metro: el precio es por esa medida. Con “Medio” o “Cuarto”, cada toque al vender suma esa parte.' },
-    inv && !esPer && !vars.length && { sel: '[data-guia=cantidad]', titulo: 'Cantidad y aviso', texto: 'Cuánto tienes ahora. Cuando quede lo que pongas en “Avisar al quedar”, Orbe te avisa en “Para hacer hoy”.' },
+    inv && !esPer && !vars.length && !llOk.length && { sel: '[data-guia=cantidad]', titulo: 'Cantidad y aviso', texto: 'Cuánto tienes ahora. Cuando quede lo que pongas en “Avisar al quedar”, Orbe te avisa en “Para hacer hoy”.' },
     !T.inv && tipo === 'svc' && { sel: '[data-guia=dura]', titulo: 'Lo que dura', texto: T.mod('agenda') ? 'La agenda aparta ese tiempo cuando alguien reserva este servicio.' : 'Así sabes cuánto tiempo te toma cada uno.' },
     extra === 'garantia' && { sel: '[data-guia=op-garantia]', abre: 'garantia', titulo: 'Garantía', texto: 'Si lo que vendes tiene garantía, elige cuánto dura. Sale en el recibo con su fecha de vencimiento.' },
     extra === 'variantes' && { sel: '[data-guia=op-variantes]', abre: 'variantes', titulo: 'Tallas y colores', texto: 'Si viene en varias tallas, colores o sabores, agrégalas aquí, cada una con su cantidad.' },
@@ -686,7 +700,7 @@ function Producto({ d, cerrar }) {
       ${atable && html`<${Interruptor} on=${enDolar} onCambio=${setEnDolar} titulo="Precio atado al dólar" sub=${'Se recalcula solo con el ' + nombreTasa(P, S.tasa).toLowerCase()} />`}
       ${enDolar && atable && html`<label class="campo entra"><span>Precio en dólares</span><input class="num" type="text" inputmode="decimal" value=${f.usd} placeholder="0" onInput=${e => pon({ usd: e.target.value })} /></label>${usd > 0 && html`<span class="sub num">Hoy son ${D.m(p)} (US$ 1 = ${D.m(D.tasa)})</span>`}`}
       <div class="pila" style="gap:8px" data-guia="precio">
-        <div class=${esPer ? '' : 'rejilla-2'} style="gap:10px">${enDolar && atable ? html`<div class="campo"><span>Precio</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(p)}</b></div>` : html`<label class="campo"><span>${esPer ? 'Precio mínimo (opcional)' : 'Precio' + (u && !FRACCIONES[u] ? ' por ' + u : '')}</span><input type="text" inputmode="decimal" value=${f.p} placeholder="0" onInput=${e => pon({ p: e.target.value })} /></label>`}${!esPer && html`<label class="campo"><span>Costo (opcional)</span><input type="text" inputmode="decimal" value=${f.c} placeholder="0" onInput=${e => pon({ c: e.target.value })} /></label>`}</div>
+        <div class=${esPer ? '' : 'rejilla-2'} style="gap:10px">${enDolar && atable ? html`<div class="campo"><span>Precio</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(p)}</b></div>` : html`<label class="campo"><span>${esPer ? 'Precio mínimo (opcional)' : 'Precio' + (u && !FRACCIONES[u] ? ' por ' + u : '')}</span><input type="text" inputmode="decimal" value=${f.p} placeholder="0" onInput=${e => pon({ p: e.target.value })} /></label>`}${!esPer && (llOk.length ? html`<div class="campo"><span>Costo</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(co)}</b></div>` : html`<label class="campo"><span>Costo (opcional)</span><input type="text" inputmode="decimal" value=${f.c} placeholder="0" onInput=${e => pon({ c: e.target.value })} /></label>`)}</div>
         ${p > 0 && ((D.dual && !atable) || (!esPer && co > 0)) && html`<span class="sub entra num">${D.dual && !atable ? '= ' + D.st(p) : ''}${D.dual && !atable && !esPer && co > 0 ? ' · ' : ''}${!esPer && co > 0 && html`Ganas <b class=${p - co >= 0 ? 'in' : 'out'}>${D.m(p - co)}</b> por cada uno (${Math.round((p - co) / p * 100)} %)`}</span>`}
       </div>
       ${tipo === 'per' && html`<span class="sub faint entra" data-guia="tipo-info" style="font-size:13px;line-height:1.4">Al venderlo eliges piezas y extras; el precio se sugiere solo.</span>`}
@@ -695,6 +709,7 @@ function Producto({ d, cerrar }) {
         : html`<div data-guia="armar"><${Interruptor} on=${rolP === 'pz'} onCambio=${v => setRolP(v ? 'pz' : '')} titulo="Es una pieza" sub="Sirve para armar algo" /></div>`)}
       ${tipo === 'peso' && html`<div class="campo" data-guia="tipo-info"><span>Se vende por</span><${Chips} opciones=${[{ v: 'kg', n: 'Kilo' }, { v: 'g', n: 'Gramo' }, { v: 'l', n: 'Litro' }, { v: 'm', n: 'Metro' }, { v: 'm²', n: 'Metro²' }, { v: 'medio', n: 'Medio' }, { v: 'cuarto', n: 'Cuarto' }]} valor=${u} onCambio=${setU} chico />${FRACCIONES[u] ? html`<span class="sub faint entra" style="font-size:12px">Precio por unidad entera. Al vender, cada toque suma ${u === 'cuarto' ? 'un cuarto' : 'medio'}.</span>` : u && html`<span class="sub faint entra" style="font-size:12px">Al vender escribes cuánto lleva.</span>`}</div>`}
       ${inv && vars.length > 0 ? html`<span class="sub">Tienes ${vars.reduce((a2, v) => a2 + numero(v.q), 0)}${u && !FRACCIONES[u] ? ' ' + u : ''} en total (la suma de las variantes).</span>`
+      : inv && !esPer && llOk.length ? null
       : inv && !esPer ? html`<div class="rejilla-2" style="gap:10px" data-guia="cantidad"><label class="campo"><span>Cantidad${u && !FRACCIONES[u] ? ' (' + u + ')' : ''}</span><input type="text" inputmode=${u ? 'decimal' : 'numeric'} value=${f.q} placeholder="0" onInput=${e => pon({ q: e.target.value })} /></label><label class="campo"><span>Avisar al quedar</span><input type="text" inputmode="numeric" value=${f.min} placeholder="0" onInput=${e => pon({ min: e.target.value })} /></label></div>`
         : T.inv ? null : html`<div class="campo" data-guia="dura"><span>Dura</span><${Chips} opciones=${[{ v: 30, n: '30 min' }, { v: 45, n: '45 min' }, { v: 60, n: '1 hora' }, { v: 120, n: '2 horas' }]} valor=${f.dur} onCambio=${v => pon({ dur: v })} /></div>`}
       ${S.negocio.taxOn && html`<div class="campo" data-guia="iva"><span>${P.tax[0]}</span><${Chips} opciones=${opcionesImp} valor=${imp} onCambio=${setImp} chico /></div>`}
@@ -705,6 +720,11 @@ function Producto({ d, cerrar }) {
           ${S.grupos.map(g => html`<button type="button" key=${g.id} class=${'chip chico toca' + (grupo === g.id && grupoNuevo == null ? ' on' : '')} onClick=${() => { setGrupo(g.id); setGrupoNuevo(null); }}><i class="punto-grupo" style=${{ background: colorGrupo(g) }}></i>${g.n}</button>`)}
           <button type="button" class=${'chip chico toca' + (grupoNuevo != null ? ' on' : '')} style="border:1.5px dashed var(--line)" onClick=${() => setGrupoNuevo(grupoNuevo == null ? '' : null)}>+ Nuevo</button></div>
           ${grupoNuevo != null && html`<label class="campo entra"><input type="text" value=${grupoNuevo} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" autocomplete="off" onInput=${e => setGrupoNuevo(e.target.value)} /></label>`}`)}
+        ${conLleva && OpFila('lleva', 'lista', 'Lo que lleva', llOk.length ? llOk.length + (llOk.length === 1 ? ' cosa' : ' cosas') : 'Nada', html`<div class="pila" style="gap:12px;margin-left:-46px">
+          ${llOk.length ? html`<div class="armar-desglose">${llOk.map(z => { const [pid, vid] = z.k.split('~'), x = S.productos.find(y => y.id === pid), v = varDe(x, vid); return html`<div class="fila" key=${z.k}><span class="crece">${x ? x.n + (v ? ' · ' + v.n : '') : 'Ya no está'} · ${verQ(z.q, x && x.u && !FRACCIONES[x.u] ? x.u : '')}</span><span class="num">${D.m((x && x.c || 0) * z.q)}</span></div>`; })}
+            <div class="fila sug"><span class="crece">Te cuesta</span><span class="num">${D.m(costoLl)}</span></div></div>`
+          : html`<span class="sub faint" style="font-size:12px">Lo que usas para hacerlo. Su costo se calcula solo y baja del inventario al venderlo.</span>`}
+          <div class="chips"><button type="button" class="chip chico toca" onClick=${() => elegirLl(c)}>${llOk.length ? 'Cambiar' : '+ Agregar'}</button></div></div>`)}
         ${inv && (!u || FRACCIONES[u]) && (T.mod('variantes') || vars.length > 0) && OpFila('variantes', 'capas', 'Variantes', vars.length ? vars.length + (vars.length === 1 ? ' variante' : ' variantes') : 'Ninguna', html`
         ${rejilla(vars) && html`<${RejillaEditor} vars=${vars} setVars=${setVars} nueva=${nuevaVar} inv=${T.inv} />`}
         ${crearTC && !vars.length && html`<${CrearTallasColores} nueva=${nuevaVar} onListo=${vs => { setVars(vs); setCrearTC(false); }} />`}

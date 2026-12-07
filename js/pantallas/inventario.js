@@ -60,7 +60,9 @@ export function Inventario() {
   // Servicios dentro de una tienda (mano de obra, instalación…): no llevan existencia.
   const servicios = elegir(listaProductos().filter(p => p.q == null));
   const bajos = bajoMinimo();
-  const valor = conStock.reduce((a, p) => a + p.q * p.c, 0);
+  // Lo que lleva otras cosas (harina, huevos…) no tiene existencia propia: lo que hay son sus cosas.
+  const nLl = p => (Array.isArray(p.ll) && p.ll.length) || 0, lleva = p => 'Lleva ' + nLl(p) + (nLl(p) === 1 ? ' cosa' : ' cosas');
+  const valor = conStock.reduce((a, p) => a + (nLl(p) ? 0 : p.q * p.c), 0);
   const margen = conStock.length ? conStock.reduce((a, p) => a + (p.p > 0 ? (p.p - p.c) / p.p : 0), 0) / conStock.length : 0;
   const base = filtro === 'Por reponer' ? bajos : conStock;
   const lista = q.trim() ? elegir(base) : elegir(base).slice().sort((a, b) => (a.q < a.min ? 0 : 1) - (b.q < b.min ? 0 : 1));
@@ -112,20 +114,20 @@ export function Inventario() {
     <div class="kpi-inv"><span>En estantes, a costo</span><b class="num">${D.m(valor)}</b>${explica(S) && html`<small>Lo que pagaste. No es dinero en caja.</small>`}</div>
     <div class="kpi-inv"><span>Ganas en promedio</span><b class="num in">${Math.round(margen * 100)} %</b><small>${bajos.length ? html`<b class="amber">${bajos.length}</b> por reponer` : explica(S) ? 'por cada venta' : ''}</small></div>
   </div>` : null;
-  const queda = p => { const e = estado(p); return p.q === 0 ? html`<span class="pildora mini t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora mini t-amb">Queda poco</span>` : null; };
+  const queda = p => { const e = estado(p); return nLl(p) ? null : p.q === 0 ? html`<span class="pildora mini t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora mini t-amb">Queda poco</span>` : null; };
   const Filas = lista.length ? html`<section class="tarjeta inv-lista" data-tour="productos">${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`
     <div key=${p.id} class="inv2 entra" style=${{ '--i': i }}>
       <button type="button" data-guia="producto" class="inv2-btn toca" onClick=${() => editarP({ pid: p.id })}>
         ${FotoProd(p, 44, html`<span class="ic inv2-ic" style=${g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p)}>${DibujoProd(p, 22, false, g)}</span>`)}
         <span class="crece inv2-txt">
           <span class="inv2-n"><b>${p.n}</b>${queda(p)}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora mini t-ros">Sin ganancia</span>` : null}${PillPer(p)}${conPer && ap[p.id] ? html`<span class="pildora mini t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</span>
-          <span class="sub num"><b class="num" style="color:var(--ink)">${verQ(p.q, u)}</b>${p.min > 0 && (p.q < p.min || explica(S)) ? ' · avisa con menos de ' + verQ(p.min) : ''}</span>
-          <span class="barra-prog inv2-barra"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span>
+          ${nLl(p) ? html`<span class="sub num"><b class="num" style="color:var(--ink)">${lleva(p)}</b> · baja al venderlo</span>` : html`<span class="sub num"><b class="num" style="color:var(--ink)">${verQ(p.q, u)}</b>${p.min > 0 && (p.q < p.min || explica(S)) ? ' · avisa con menos de ' + verQ(p.min) : ''}</span>
+          <span class="barra-prog inv2-barra"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span>`}
           ${p.vars && p.vars.length ? html`<span class="sub num" style="font-size:11px">${p.vars.map(v => v.n + ' ' + verQ(v.q || 0)).join(' · ')}</span>` : null}
           <span class="inv2-meta">${vg ? html`<span>Costo<b class="num">${D.m(p.c)}</b></span>` : null}<span>Precio<b class="num">${D.m(p.p)}${p.u && !FRACCIONES[p.u] ? html`<small> / ${p.u}</small>` : ''}</b></span>${vg ? html`<span>Ganas<b class="num in">${p.p ? Math.round((p.p - p.c) / p.p * 100) : 0} %</b></span>` : null}</span>
         </span>
       </button>
-      ${pr && html`<button type="button" class="llego2 toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${() => abrir('reponer', { pid: p.id })}><${Icono} n="mas1" t=${16} g=${2.6} />Llegó</button>`}
+      ${pr && !nLl(p) && html`<button type="button" class="llego2 toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${() => abrir('reponer', { pid: p.id })}><${Icono} n="mas1" t=${16} g=${2.6} />Llegó</button>`}
     </div>`; })}</section>` : null;
   if (tel) return html`
     <div class="fila entra" style="gap:8px"><h1 class="titulo crece">Inventario</h1>${pp && html`<button type="button" data-guia="agregar" class="btn-cab toca" aria-label=${filtro === 'Servicios' ? 'Agregar servicio' : 'Agregar producto'} onClick=${nuevo}><${Icono} n="mas1" t=${16} g=${2.4} />${filtro === 'Servicios' ? 'Servicio' : 'Producto'}</button>`}<${BotonAyuda} /></div>
@@ -152,7 +154,7 @@ export function Inventario() {
     <div class="fila" style="flex-wrap:wrap;gap:10px">${Pestañas}<span style="flex:1"></span>${HerrPc}${pp && html`<button type="button" class="btn2 chico acento toca" data-guia="agregar" onClick=${nuevo}>${filtro === 'Servicios' ? '+ Servicio' : '+ Producto'}</button>`}</div>
     ${filtro !== 'Servicios' && html`<div class="cifras">
       <div class="tarjeta cifra entra"><span class="sub">En estantes, a costo</span><span class="v num">${vg ? D.m(valor) : '—'}</span>${explica(S) && html`<span class="sub faint">Lo que pagaste. No es dinero en caja.</span>`}</div>
-      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Te deja al venderlo</span><span class="v num in">${vg ? Math.round(margen * 100) + ' %' : '—'}</span><span class="sub faint">${vg ? D.m(conStock.reduce((a, p) => a + p.q * (p.p - p.c), 0)) + ' si vendes todo' : 'por cada venta'}</span></div>
+      <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Te deja al venderlo</span><span class="v num in">${vg ? Math.round(margen * 100) + ' %' : '—'}</span><span class="sub faint">${vg ? D.m(conStock.reduce((a, p) => a + (nLl(p) ? 0 : p.q * (p.p - p.c)), 0)) + ' si vendes todo' : 'por cada venta'}</span></div>
       <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Por reponer</span><span class="v num amber">${bajos.length}</span><span class="sub faint">les queda poco</span></div>
       ${conPer ? html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Apartadas</span><span class="v num" style="color:var(--blue-text, var(--c2))">${totAp}</span><span class="sub faint">para encargos</span></div>`
         : html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Productos</span><span class="v num">${conStock.length}</span><span class="sub faint">que tienes</span></div>`}
@@ -163,11 +165,11 @@ export function Inventario() {
           <thead><tr><th>Producto</th><th>Hay</th>${vg ? html`<th class="der">Costo</th>` : null}<th class="der">Precio</th>${vg ? html`<th class="der">Ganas</th>` : null}<th>Estado</th><th></th></tr></thead>
           <tbody>${lista.map((p, i) => { const e = estado(p), g = grupoDe(S, p), u = p.u && !FRACCIONES[p.u] ? p.u : 'und'; return html`<tr key=${p.id} data-guia="producto" class=${pp ? 'toca' : ''} style=${{ animationDelay: i * 25 + 'ms', cursor: pp ? 'pointer' : 'default' }} onClick=${() => pp && editarP({ pid: p.id })}>
             <td><span class="fila" style="gap:10px;display:inline-flex;vertical-align:middle">${FotoProd(p, 32, html`<span class="ic" style=${Object.assign({ width: '32px', height: '32px', borderRadius: '10px', fontSize: '11px', fontWeight: 700 }, g ? { background: suaveGrupo(g, 16), color: colorGrupo(g) } : tonoProd(S, p))}>${DibujoProd(p, 20, false, grupoDe(S, p))}</span>`)}<b style="font-weight:600">${p.n}</b>${PillPer(p)}${p.usd > 0 ? html`<span class="pildora t-ver" title="Precio atado al dólar">US$ ${p.usd}</span>` : null}${vg && p.c > 0 && p.p < p.c * 1.05 ? html`<span class="pildora t-ros">Sin ganancia</span>` : null}</span></td>
-            <td style="min-width:130px"><b class="num">${verQ(p.q, u)}</b><span class="barra-prog" style="display:block;margin-top:5px;max-width:120px"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span></td>
+            <td style="min-width:130px">${nLl(p) ? html`<b class="num">${lleva(p)}</b>` : html`<b class="num">${verQ(p.q, u)}</b><span class="barra-prog" style="display:block;margin-top:5px;max-width:120px"><i style=${{ width: Math.max(4, Math.min(100, Math.round(p.q / Math.max(1, p.min * 2) * 100))) + '%', background: e[2] }}></i></span>`}</td>
             ${vg ? html`<td class="der num muted">${D.m(p.c)}</td>` : null}<td class="der num">${D.m(p.p)}</td>
             ${vg ? html`<td class="der num in">${p.p ? Math.round((p.p - p.c) / p.p * 100) : 0} %</td>` : null}
-            <td>${p.q === 0 ? html`<span class="pildora t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora t-amb">Queda poco</span>` : null}${conPer && ap[p.id] ? html` <span class="pildora t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</td>
-            <td class="der">${pr && html`<button type="button" class="btn2 chico suave-acc toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${ev => { ev.stopPropagation(); abrir('reponer', { pid: p.id }); }}><${Icono} n="mas1" t=${14} g=${2.6} />Llegó</button>`}</td>
+            <td>${nLl(p) ? null : p.q === 0 ? html`<span class="pildora t-ros">Agotado</span>` : p.q < p.min ? html`<span class="pildora t-amb">Queda poco</span>` : null}${conPer && ap[p.id] ? html` <span class="pildora t-azu">${ap[p.id]} apartada${ap[p.id] > 1 ? 's' : ''}</span>` : null}</td>
+            <td class="der">${pr && !nLl(p) && html`<button type="button" class="btn2 chico suave-acc toca" data-guia="llegaron" aria-label=${'Llegaron más de ' + p.n} onClick=${ev => { ev.stopPropagation(); abrir('reponer', { pid: p.id }); }}><${Icono} n="mas1" t=${14} g=${2.6} />Llegó</button>`}</td>
           </tr>`; })}</tbody>
         </table>${lista.length ? null : q.trim() ? NoHay(lista, base) : html`<p class="vacio">${grupo ? 'No hay nada en este grupo.' : 'Nada por reponer.'}</p>`}</div>`}
     </div>`;
