@@ -61,7 +61,7 @@ export function Reportes() {
   const real = gan(r) - gastos;
   const cambio = ant.total ? Math.round((tot(r) / tot(ant) - 1) * 100) : 0;
   const gastosAnt = gastosEntre(desde - dias * DIA, desde).filter(g => !suc || g.suc === suc).reduce((a, g) => a + gv(g), 0);
-  const flecha = (a, b, menosEsMejor) => { if (!b) return ['', 'var(--faint)']; const q = Math.round((a / b - 1) * 100); return [(q > 0 ? '▲ ' : q < 0 ? '▼ ' : '= ') + Math.abs(q) + ' % vs antes', (menosEsMejor ? q <= 0 : q >= 0) ? 'var(--in)' : 'var(--out)']; };
+  const flecha = (a, b, menosEsMejor) => { if (!b) return ['', 'var(--faint)']; const q = Math.round((a / b - 1) * 100); return [q > 0 ? '▲ ' + q + ' % más que antes' : q < 0 ? '▼ ' + Math.abs(q) + ' % menos que antes' : '= igual que antes', (menosEsMejor ? q <= 0 : q >= 0) ? 'var(--in)' : 'var(--out)']; };
   const pagos = Object.keys(r.porPago).sort((a, b) => r.porPago[b] - r.porPago[a]).map((k, i) => ({ n: k, v: r.porPago[k], c: k === 'Fiado' ? 'var(--c3)' : color(i === 2 ? 3 : i), d: ant.porPago[k] ? (r.porPago[k] / ant.porPago[k] - 1) * 100 : null, bueno: !ant.porPago[k] || r.porPago[k] >= ant.porPago[k] }));
   const prods = Object.keys(r.porProd).map(k => r.porProd[k]).sort((a, b) => b.v - a.v);
   const porSem = [0, 0, 0, 0, 0, 0, 0], cuenta = [0, 0, 0, 0, 0, 0, 0];
@@ -100,7 +100,7 @@ export function Reportes() {
   if (T.mod('comisiones')) vigentes().filter(v => v.t >= desde && v.t < hasta && (!suc || v.suc === suc)).forEach(v => { const k = v.pro || v.por || ''; const x = porPro[k] || (porPro[k] = { n: 0, v: 0 }); x.n++; x.v += v.total; });
   const comisiones = S.perfiles.filter(p => porPro[p.id]).map(p => ({ p, n: porPro[p.id].n, v: porPro[p.id].v, pct: p.com != null ? p.com : 40 })).sort((a, b) => b.v - a.v);
   const bloques = {
-    linea: html`<section class="tarjeta entra llena" style="--i:4"><div class="tarjeta-tit">Ventas por día<span class="sub">${r.n} ${r.n === 1 ? 'venta' : 'ventas'} · ticket ${D.m(r.ticket)}</span></div>
+    linea: html`<section class="tarjeta entra llena" style="--i:4"><div class="tarjeta-tit">Ventas por día<span class="sub">${r.n} ${r.n === 1 ? 'venta' : 'ventas'} · promedio ${D.m(r.ticket)}</span></div>
       ${(alt || enEur) && html`<span class="sub" style="display:block;margin:-6px 0 8px">En ${enEur ? 'euros' : simb2}, con la tasa de cada día</span>`}
       <${Linea} key=${dias + suc + mon} datos=${serie.map(d => ({ l: fechaCorta(d.t), v: alt ? d.totalAlt : enEur ? d.totalEur : d.total, tip: fm(alt ? d.totalAlt : enEur ? d.totalEur : d.total) }))} alto=${tel ? 170 : 220} id=${'rep' + dias} etiquetas=${tel ? 4 : 7} llenar=${!tel} /></section>`,
     resultado: html`<section class="tarjeta entra llena" data-guia="resultado" style="--i:5"><div class="tarjeta-tit">De lo que vendes, te queda<b class="num in" style="font-size:14px">${r.total ? Math.round(real / r.total * 100) : 0} %</b></div>

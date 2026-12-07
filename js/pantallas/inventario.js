@@ -153,9 +153,9 @@ export function Inventario() {
     ${filtro !== 'Servicios' && html`<div class="cifras">
       <div class="tarjeta cifra entra"><span class="sub">En estantes, a costo</span><span class="v num">${vg ? D.m(valor) : '—'}</span>${explica(S) && html`<span class="sub faint">Lo que pagaste. No es dinero en caja.</span>`}</div>
       <div class="tarjeta cifra entra" style="--i:1"><span class="sub">Te deja al venderlo</span><span class="v num in">${vg ? Math.round(margen * 100) + ' %' : '—'}</span><span class="sub faint">${vg ? D.m(conStock.reduce((a, p) => a + p.q * (p.p - p.c), 0)) + ' si vendes todo' : 'por cada venta'}</span></div>
-      <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Por reponer</span><span class="v num amber">${bajos.length}</span><span class="sub faint">debajo de su aviso</span></div>
+      <div class="tarjeta cifra entra" style="--i:2"><span class="sub">Por reponer</span><span class="v num amber">${bajos.length}</span><span class="sub faint">les queda poco</span></div>
       ${conPer ? html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Apartadas</span><span class="v num" style="color:var(--blue-text, var(--c2))">${totAp}</span><span class="sub faint">para encargos</span></div>`
-        : html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Productos</span><span class="v num">${conStock.length}</span><span class="sub faint">con existencia</span></div>`}
+        : html`<div class="tarjeta cifra entra" style="--i:3"><span class="sub">Productos</span><span class="v num">${conStock.length}</span><span class="sub faint">que tienes</span></div>`}
     </div>`}
     <div class="pila">
         ${Buscador(deTab)}
