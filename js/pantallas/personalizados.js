@@ -12,7 +12,6 @@ import { tonoProd } from './grupos.js';
 export const esTorta = p => /torta|pastel|ponqu|bizcoch|cake|queque|tarta/i.test((p && p.n) || '');
 const coma = v => String(v).replace('.', ',');
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
-const corto = (pz, per) => esTorta(per) ? pz.n.replace(/^torta( base)?\s*/i, '') || pz.n : pz.n;
 
 export function Armar({ d, cerrar }) {
   const { S, D, T, abrir, puede } = useApp();
@@ -70,24 +69,10 @@ export function Armar({ d, cerrar }) {
     c(() => { d.onAgregar && d.onAgregar(linea); avisar('Agregado: ' + nombreLinea + (conPl ? ' · plantilla guardada' : '')); });
   };
 
-  // Dibujo de la torta: un piso por base, la más grande abajo.
-  const Dibujo = () => {
-    const pisos = []; elegidas.forEach(p => { for (let i = 0; i < b[p.id]; i++) pisos.push(p); });
-    const max = Math.max(1, ...piezas.map(p => p.p));
-    const fondant = exSel.some(x => /fondant|cubierta/i.test(x.n)), letrero = exSel.find(x => /letrero|topper/i.test(x.n)), figuras = exSel.some(x => /figura|flor/i.test(x.n));
-    return html`<div class="armar-dibujo" style=${{ height: Math.max(140, 64 + pisos.length * 38) + 'px' }}>
-      <span class="armar-plato"></span>
-      <div class="armar-pisos">${pisos.map((p, i) => html`<div key=${p.id + i} class=${'armar-piso' + (fondant ? ' fondant' : '')} style=${{ width: Math.round(96 + 104 * Math.sqrt(p.p / max)) + 'px', '--c': i % 2 ? 'var(--c1)' : 'color-mix(in srgb, var(--c1) 82%, #fff)' }}>
-        ${corto(p, per)}${i === pisos.length - 1 && letrero ? html`<span class="armar-letrero">${letrero.n}</span>` : null}${i === pisos.length - 1 && figuras ? html`<span class="armar-figura"></span>` : null}</div>`)}</div>
-      ${!pisos.length && html`<span class="sub faint armar-vacio">Elige las bases que lleva</span>`}
-    </div>`;
-  };
-
   const Pasos = html`<div class="armar-pasos" role="list">${[nPz, 'Extras', 'Precio'].map((n, i) => html`<div role="listitem" class=${i + 1 < paso ? 'hecho' : i + 1 === paso ? 'on' : ''}><i></i><span>${i + 1} · ${n}</span></div>`)}</div>`;
 
   const Paso1 = html`
     ${(per.pl || []).length > 0 && html`<div class="campo"><span>Empezar de una plantilla</span><div class="chips desliza">${per.pl.slice().reverse().map(pl => html`<button type="button" key=${pl.n} class=${'chip chico toca' + (desde === pl.n ? ' on' : '')} onClick=${() => usarPl(pl)}>${pl.n}${pl.p ? ' · ' + D.m(pl.p) : ''}</button>`)}</div></div>`}
-    ${torta && piezas.length > 0 && Dibujo()}
     <div class="campo"><span>${nPz} (salen del inventario)</span>
       ${piezas.length ? html`<div class="pila" style="gap:8px">${piezas.map(p => { const q = b[p.id] || 0, hay = disp(p), queda = hay === Infinity ? null : hay - q; return html`
         <div key=${p.id} class=${'armar-pieza' + (q ? ' on' : '')}>
