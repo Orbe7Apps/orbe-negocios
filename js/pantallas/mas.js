@@ -3,7 +3,7 @@ import { AjusteMeta, resumenMeta } from '../meta.js';
 import { html, useState, useEffect } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { cambiarAjustes, cambiarNegocio, exportar, resumen, gastosEntre, salir, porPagar, cierreDeHoy, cajaAbierta } from '../datos.js';
-import { Icono, Interruptor, Chips, avisar, iniciales, TONOS, hace, Bandera } from '../ui.js';
+import { Icono, Interruptor, Chips, avisar, iniciales, TONOS, hace, Bandera, explica } from '../ui.js';
 import { nombreTasa } from '../paises.js';
 import { inicioMes } from './gastos.js';
 import { descargar, ventasCSV } from './reportes.js';
@@ -46,6 +46,7 @@ function Impresora() {
 function useTemas() {
   const app = useApp();
   const { S, P, T, D, abrir, tel, puede, yo, rol, ir, ver } = app;
+  const ex = explica(S); // leyendas que explican: primeros 7 días o con el interruptor de Apariencia
   const N = useNube();
   const n = S.negocio, aj = puede('ajustes');
   const todasPays = P.pays.concat(n.euro && !P.eur ? ['Efectivo €', 'Transferencia en €'] : []);
@@ -82,7 +83,7 @@ function useTemas() {
       ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('negocio')}><${Icono} n="lapiz" t=${14} />Cambiar datos y logo</button>`)}` },
     aj && { k: 'funciones', g: 'Tu negocio', i: 'ajustes', c: 't-ver', n: 'Funciones', r: T.n + ' · ' + MODULOS.filter(m => T.mod(m.k)).length + ' encendidas', cuerpo: () => html`<${Funciones} />` },
     puede('equipo') && tel && { k: 'equipo', g: 'Tu negocio', i: 'personas', c: 't-ver', n: 'Equipo y permisos', r: S.perfiles.filter(x => !x.inactivo && !x.borrado).length + ' personas', ir: () => ir('equipo'), solo: true },
-    tel && { k: 'tutoriales', g: 'Tu negocio', i: 'gorro', c: 't-ver', n: 'Tutoriales', r: (l => l.filter(t => hechos(yo)[t.id]).length + ' de ' + l.length + ' hechos · aprende tocando')(tutorialesPara(app)), ir: () => ir('tutoriales'), solo: true },
+    tel && { k: 'tutoriales', g: 'Tu negocio', i: 'gorro', c: 't-ver', n: 'Tutoriales', r: (l => l.filter(t => hechos(yo)[t.id]).length + ' de ' + l.length + ' hechos' + (ex ? ' · aprende tocando' : ''))(tutorialesPara(app)), ir: () => ir('tutoriales'), solo: true },
     aj && { k: 'locales', g: 'Tu negocio', i: 'edificio', c: 't-azu', n: n.escala === 'empresa' ? 'Sedes' : 'Local', r: n.sucursales.length === 1 ? (n.escala === 'empresa' ? '1 sede' : 'Un solo local') : n.sucursales.length + ' sedes', cuerpo: () => html`
       ${n.sucursales.length > 1 ? n.sucursales.map((x, k) => Dato('Local ' + (k + 1), x)) : html`<p class="sub" style="margin:0 0 6px;line-height:1.45">${n.escala === 'empresa' ? 'Tu empresa tiene una sola sede por ahora. Agrega las demás aquí: cada una lleva su caja, sus ventas y su inventario.' : 'Un negocio tiene un solo local. Si tienes varias sedes, pasa a Empresa.'}</p>`}
       ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('locales')}>${n.sucursales.length > 1 ? 'Cambiar o agregar' : n.escala === 'empresa' ? '+ Agregar una sede' : 'Tengo varias sedes'}</button>`)}` },
@@ -118,8 +119,9 @@ function useTemas() {
       <label class="campo"><span>Condiciones que salen en la orden impresa y en el PDF</span><textarea rows="4" value=${n.condOrden != null ? n.condOrden : COND_ORDEN} onChange=${e => cambiarNegocio({ condOrden: e.target.value.trim() })}></textarea></label>
       ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => ir('ordenes')}>Ir a Órdenes</button>`)}` },
     { k: 'apariencia', g: 'La app', i: 'sol', c: 't-amb', n: 'Apariencia', r: { auto: 'Automática', claro: 'Clara', oscuro: 'Oscura' }[S.ajustes.tema || 'auto'], cuerpo: () => html`<${Chips} opciones=${[{ v: 'auto', n: 'Automático' }, { v: 'claro', n: 'Claro' }, { v: 'oscuro', n: 'Oscuro' }]} valor=${S.ajustes.tema || 'auto'} onCambio=${v => cambiarAjustes({ tema: v })} />
-      <div style="margin-top:12px"><${Interruptor} on=${!S.ajustes.sinFrases} onCambio=${v => cambiarAjustes({ sinFrases: !v })} titulo="Frases de ayuda arriba" sub="La tarjeta morada que resume cada pantalla. Apágala si no la quieres ver." /></div>` },
-    aj && { k: 'copias', g: 'La app', i: 'guardar', c: 't-ver', n: 'Copias y Excel', r: 'Una copia por día · las últimas 7', cuerpo: () => html`
+      <div style="margin-top:12px"><${Interruptor} on=${!S.ajustes.sinFrases} onCambio=${v => cambiarAjustes({ sinFrases: !v })} titulo="Frases de ayuda arriba" sub="La tarjeta morada que resume cada pantalla. Apágala si no la quieres ver." /></div>
+      <div style="margin-top:12px"><${Interruptor} on=${ex} onCambio=${v => cambiarAjustes({ explicaciones: v })} titulo="Explicaciones bajo cada cosa" sub="Se ven tus primeros 7 días. Después quedan en el “?”." /></div>` },
+    aj && { k: 'copias', g: 'La app', i: 'guardar', c: 't-ver', n: 'Copias y Excel', r: ex ? 'Una copia por día · las últimas 7' : 'Una por día', cuerpo: () => html`
       ${Dato('Dónde se guarda', 'En este aparato')}${Dato('Copias automáticas', 'Una por día · las últimas 7')}${Dato('Sin internet', 'Sigue funcionando')}
       ${Botones(html`<button type="button" class="btn2 chico acento toca" onClick=${() => abrir('copias')}><${Icono} n="deshacer" t=${15} />Restaurar copia</button>`, html`<button type="button" class="btn2 chico toca" onClick=${() => { descargar('orbe-negocios-copia-' + new Date().toISOString().slice(0, 10) + '.json', exportar(), 'application/json'); avisar('Copia descargada'); }}><${Icono} n="descarga" t=${15} />Descargar copia</button>`, html`<button type="button" class="btn2 chico toca" onClick=${() => { descargar('orbe-ventas.csv', ventasCSV(0, Date.now() + 1), 'text/csv;charset=utf-8'); avisar('Excel descargado'); }}><${Icono} n="doc" t=${15} />Ventas en Excel</button>`)}` },
     aj && { k: 'registro', g: 'La app', i: 'escudo', c: 't-vio', n: 'Registro y cierres', r: (S.registro || []).length ? 'Último: ' + hace(S.registro[S.registro.length - 1].t) : 'Quién anula, devuelve o borra', cuerpo: () => html`
@@ -136,8 +138,14 @@ function useTemas() {
       ${Botones(html`<button type="button" class="btn2 chico rojo toca" onClick=${() => abrir('borrar')}>Empezar de nuevo</button>`)}` }
   ].filter(Boolean);
   // Un color por zona (el de borrar se queda rojo: avisa que es peligroso).
-  return temas.map(t => t.k === 'borrar' ? t : Object.assign({}, t, { c: t.k === 'gastos' ? 't-ros' : COLOR_ZONA[t.g] || t.c }));
+  // La línea de abajo: si solo explica qué es el tema (no dice nada de tu negocio), se ve solo con las explicaciones encendidas.
+  // El buscador la sigue usando (t.r).
+  return temas.map(t => Object.assign({}, t, { rv: ex || !DESCRIPCION_FIJA.has(t.r) ? t.r : '' }, t.k === 'borrar' ? {} : { c: t.k === 'gastos' ? 't-ros' : COLOR_ZONA[t.g] || t.c }));
 }
+// Descripciones fijas de Más: explican qué es cada tema. Pasan al “?” cuando las explicaciones están apagadas.
+const DESCRIPCION_FIJA = new Set(['Quién te compra y quién te debe', 'Trabajos por entregar', 'Presupuestos para tus clientes', 'Planes de pago y lo apartado', 'Tus citas del día',
+  'Abrir caja, retiros y turnos', 'Caja abierta · retiros y turnos', 'Cuenta la caja al cerrar', 'Ventas, gastos y cierre de cualquier día', 'Ventas, gastos y abonos con su fecha', 'Citas, fiado, órdenes y cotizaciones',
+  'Condiciones del PDF', 'Plan, pagos y precios', 'Quién anula, devuelve o borra', 'Tutoriales, el “?” de cada pantalla y soporte', 'Qué guardamos y tus derechos', 'Borra este negocio de este aparato']);
 // Como en la maqueta: tres grupos (Operaciones, Administración y Configuración), en este orden.
 const GRUPOS = ['Operaciones', 'Administración', 'Configuración'];
 const ORDEN = ['ir-clientes', 'ir-ordenes', 'ir-cotizaciones', 'ir-cuotas', 'ir-agenda', 'gastos', 'caja', 'cierre', 'verdias', 'anteriores',
@@ -152,13 +160,13 @@ const PALABRAS = { mesas: 'mesa mesas comanda cocina propina mesonero restaurant
   caja: 'efectivo fondo turno retiro', verdias: 'ayer antier historial registros pasado dia anterior fecha consultar ver ventas viejas semana', anteriores: 'cuaderno libro ayer antier atrasado pasado fecha anterior registrar olvide anotar dias', cierre: 'cerrar dia cuadre contar', reportes: 'ventas ganancia grafico', funciones: 'fiado agenda ordenes cuotas inventario encender apagar modulos cotizaciones',
   equipo: 'empleado cajero cajera perfil permiso rol pin trabajador', pagos: 'pago movil zelle efectivo tarjeta transferencia binance usdt punto forma de pago', impuesto: 'iva impuesto factura',
   impresora: 'ticket recibo imprimir bluetooth cajon papel', recordatorios: 'whatsapp mensaje cobrar deuda cita aviso', reservas: 'link citas instagram agendar', horario: 'hora abrir cerrar vacaciones',
-  ordenes: 'condiciones garantia orden', apariencia: 'oscuro claro tema color letra tamano frase frases ayuda resumen', copias: 'respaldo backup excel descargar restaurar', registro: 'anular devolver borrar quien firma',
+  ordenes: 'condiciones garantia orden', apariencia: 'oscuro claro tema color letra tamano frase frases ayuda resumen explicaciones leyendas limpio textos', copias: 'respaldo backup excel descargar restaurar', registro: 'anular devolver borrar quien firma',
   ayuda: 'ayuda guia recorrido tutorial soporte', tutoriales: 'tutorial tutoriales aprender recorrido guia ensenar', legal: 'terminos privacidad datos', borrar: 'reiniciar borrar todo empezar' };
 const encontrar = (temas, q) => { const w = normal(q).split(' ').filter(Boolean); return !w.length ? temas : temas.filter(t => { const txt = normal(t.n + ' ' + (typeof t.r === 'string' ? t.r : '') + ' ' + (t.g || '') + ' ' + (PALABRAS[t.k] || '')); return w.every(x => txt.includes(x)); }); };
 const Buscador = (q, setQ, ancho) => html`<label class="buscador entra" data-guia="buscar-ajuste" style=${{ width: '100%', background: 'var(--surface)', maxWidth: ancho || 'none' }}><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder="¿Qué quieres cambiar?" aria-label="Buscar un ajuste" /></label>`;
 const Fila = (t, onClick) => html`<button type="button" key=${t.k} class="opcion-menu toca" data-tema=${t.k} data-tour=${TOUR[t.k]} onClick=${onClick}>
   <span class=${'ic ' + t.c} style="width:36px;height:36px;border-radius:11px"><${Icono} n=${t.i} t=${17} g=${2.2} /></span>
-  <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>${t.n}</b><span class="sub corta">${t.r}</span></span>
+  <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0"><b>${t.n}</b>${t.rv && html`<span class="sub corta">${t.rv}</span>`}</span>
   <${Icono} n="sig" t=${16} c="var(--faint)" /></button>`;
 
 // Otra pantalla puede pedir que Más abra directo un tema (p. ej. Agenda → Link de reservas).
@@ -176,7 +184,7 @@ function Ajustes() {
   return html`<div class="fila" style="gap:12px;align-items:center;margin-bottom:12px">${Buscador(q, setQ, '380px')}</div>
   <div class="ajustes-dos">
     <nav class="ajustes-temas" aria-label="Temas de ajustes">${!temas.length ? html`<p class="sub" style="padding:8px 6px">No encontré “${q}”. Prueba con otra palabra.</p>` : null}${GRUPOS.map(g => { const de = enGrupo(temas, g); return de.length ? html`<div key=${g}><small>${g}</small><div class="aj-menu">${de.map(x => html`<button type="button" class=${'toca' + (x.k === t.k ? ' on' : '')} data-tema=${x.k} data-tour=${TOUR[x.k]} aria-current=${x.k === t.k ? 'true' : 'false'} onClick=${() => x.solo ? x.ir() : setK(x.k)}><span class=${'ic ' + x.c}><${Icono} n=${x.i} t=${15} g=${2.2} /></span>${x.n}</button>`)}</div></div>` : null; })}</nav>
-    <section class="tarjeta ajustes-tema entra" key=${t.k}><div class="fila" style="gap:12px;margin-bottom:6px"><span class=${'ic ' + t.c}><${Icono} n=${t.i} t=${18} g=${2.2} /></span><span class="crece" style="display:flex;flex-direction:column"><b style="font-size:19px">${t.n}</b><span class="sub">${t.r}</span></span></div>${t.cuerpo()}</section>
+    <section class="tarjeta ajustes-tema entra" key=${t.k}><div class="fila" style="gap:12px;margin-bottom:6px"><span class=${'ic ' + t.c}><${Icono} n=${t.i} t=${18} g=${2.2} /></span><span class="crece" style="display:flex;flex-direction:column"><b style="font-size:19px">${t.n}</b>${t.rv && html`<span class="sub">${t.rv}</span>`}</span></div>${t.cuerpo()}</section>
   </div>`;
 }
 

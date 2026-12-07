@@ -932,6 +932,10 @@ h1 .boton-ayuda { vertical-align: middle; }
 .pasos-ayuda li { display: flex; gap: 12px; align-items: flex-start; }
 .pasos-ayuda li span { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text, var(--accent)); font-weight: 800; font-size: 13px; }
 .pasos-ayuda li p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; }
+.significa { display: flex; flex-direction: column; gap: 8px; }
+.significa > div { display: flex; flex-direction: column; gap: 2px; background: var(--fill); border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.4; }
+.significa b { font-weight: 600; }
+.significa span { color: var(--muted); }
 .consejos-ayuda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .consejos-ayuda li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .consejos-ayuda li svg { flex: none; margin-top: 3px; color: var(--amber, #e8961a); }

@@ -5,7 +5,7 @@ import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { resumen, serieDias, gastosEntre, inicioDia, leer, gastoAlt, gastoEur, vigentes } from '../datos.js';
 import { Barras, Linea, Reparto, BarrasH, Monto, color } from '../graficos.js';
-import { Icono, Chips, avisar, fechaCorta, iniciales, TONOS } from '../ui.js';
+import { Icono, Chips, avisar, fechaCorta, iniciales, TONOS, explica } from '../ui.js';
 import { verQ } from '../carrito.js';
 import { Vacio } from './empezar.js';
 import { inicioMes } from './gastos.js';
@@ -93,7 +93,7 @@ export function Reportes() {
   </div>`;
 
   const fv = flecha(tot(r), tot(ant)), fg = flecha(gan(r), gan(ant)), fgs = flecha(gastos, gastosAnt, true), fr = flecha(real, gan(ant) - gastosAnt);
-  const Cifras = [['Ventas', tot(r), fv[0], 'var(--ink)', fv[1], 'sube'], ['Ganancia bruta', gan(r), fg[0] || (r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : ''), 'var(--in)', fg[1], 'dinero'], ['Gastos', gastos, fgs[0] || 'alquiler, sueldos, servicios…', 'var(--out)', fgs[1], 'rayo'], ['Ganancia real', real, fr[0] || 'lo que de verdad te queda', real >= 0 ? 'var(--in)' : 'var(--out)', fr[1], 'check']];
+  const Cifras = [['Ventas', tot(r), fv[0], 'var(--ink)', fv[1], 'sube'], ['Ganancia bruta', gan(r), fg[0] || (r.vendido ? Math.round(r.ganancia / r.vendido * 100) + ' % de lo vendido' : ''), 'var(--in)', fg[1], 'dinero'], ['Gastos', gastos, fgs[0] || (explica(S) ? 'alquiler, sueldos, servicios…' : ''), 'var(--out)', fgs[1], 'rayo'], ['Ganancia real', real, fr[0] || (explica(S) ? 'lo que de verdad te queda' : ''), real >= 0 ? 'var(--in)' : 'var(--out)', fr[1], 'check']];
 
   // Comisiones: lo que vendió (o atendió) cada persona y lo que le toca según su porcentaje.
   const porPro = {};
@@ -114,7 +114,7 @@ export function Reportes() {
       <${Barras} key=${'sem' + dias + suc} datos=${semana} alto=${tel ? 120 : 170} resaltar=${semana.indexOf(mejor)} llenar=${!tel} /></section>`,
     horas: html`<section class="tarjeta entra llena" style="--i:9"><div class="tarjeta-tit">Tus horas de más venta<span class="sub">${horaPico.n} es la mejor</span></div>
       <${Barras} key=${'hor' + dias + suc} datos=${horas} alto=${tel ? 110 : 150} resaltar=${horas.indexOf(horaPico)} llenar=${!tel} /></section>`,
-    comisiones: comisiones.length ? html`<section class="tarjeta entra" style="--i:9;padding-bottom:6px"><div class="tarjeta-tit">Comisiones del período<span class="sub">toca para cambiar el %</span></div>
+    comisiones: comisiones.length ? html`<section class="tarjeta entra" style="--i:9;padding-bottom:6px"><div class="tarjeta-tit">Comisiones del período${explica(S) && html`<span class="sub">toca para cambiar el %</span>`}</div>
       <div class="lista">${comisiones.map((x, i) => html`<button type="button" class="item toca" key=${x.p.id} style="color:var(--ink)" onClick=${() => abrir('perfil', { pid: x.p.id })}>
         <span class=${'logo redondo ' + TONOS[S.perfiles.indexOf(x.p) % 5]} style="width:36px;height:36px;font-size:12px">${iniciales(x.p.n)}</span>
         <span class="crece" style="display:flex;flex-direction:column;gap:1px"><b style="font-size:14px">${x.p.n}</b><span class="sub">${x.n} ${x.n === 1 ? "venta" : "ventas"} · ${D.m(x.v)}</span></span>

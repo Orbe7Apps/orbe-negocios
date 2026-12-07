@@ -8,7 +8,7 @@ import { cambiarPermiso, resumen, inicioDia } from '../datos.js';
 import { useNube, limitePerfiles, perfilesActivos } from '../nube.js';
 import { PERMISOS, rolDe, puedeEditarRol, puedeEditarPermiso } from '../permisos.js';
 import { Reparto, color } from '../graficos.js';
-import { Icono, Chips, iniciales, TONOS, avisar, hace } from '../ui.js';
+import { Icono, Chips, iniciales, TONOS, avisar, hace, explica } from '../ui.js';
 
 export function Equipo() {
   const { S, D, E, T, tel, abrir, yo, puede } = useApp();
@@ -63,7 +63,7 @@ export function Equipo() {
         <span class="crece" style="font-size:14px">${pm.n}${pm.principal ? html`<span class="sub faint" style="display:block;font-size:11px">Solo cuentas principales</span>` : null}${nota ? html`<span class="sub faint" style="display:block;font-size:11px">${nota}</span>` : null}</span>
         <span class=${'inter' + (on ? ' on' : '')}></span>
       </button>`; })}</div>
-    <span class="sub faint" style="display:block;margin-top:8px">El dueño siempre puede todo. Un administrador no puede cambiar a otros administradores.</span>
+    ${explica(S) && html`<span class="sub faint" style="display:block;margin-top:8px">El dueño siempre puede todo. Un administrador no puede cambiar a otros administradores.</span>`}
     ${puedeBorrar(rolActual) && html`<button type="button" class="btn2 chico rojo toca" style="display:flex;margin:10px auto 0" onClick=${() => abrir('rolBorrar', { rid: rolActual.id })}>Borrar el rol ${rolActual.n}</button>`}
   </section></div>` : null;
 

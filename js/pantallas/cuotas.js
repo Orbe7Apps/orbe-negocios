@@ -3,7 +3,7 @@
 import { html, useState } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
 import { vender, crearPlanCuotas, crearApartado, abonarPlan, cuentaPlan, numeroPlan, FRECUENCIAS, ACUERDOS_APARTADO, calendarioCuotas, entregarApartado, liberarApartado, apartadoACuotas, masTiempoApartado, posponerApartado, recordadoPlan, abonosDePlan, pagosDeAbono } from '../datos.js';
-import { Hoja, Icono, avisar } from '../ui.js';
+import { Hoja, Icono, avisar, explica } from '../ui.js';
 import { usePagos, useMonto, numero } from './pagos.js';
 import { enlaceWA } from '../ordenpdf.js';
 import { buscar } from '../buscar.js';
@@ -281,7 +281,7 @@ export function PlanesHoy() {
           <span class="sub corta" style=${{ color: c.atrasado > 0.004 ? 'var(--out-text)' : '' }}>${c.atrasado > 0.004 ? 'Atrasada ' + c.diasAtraso + (c.diasAtraso === 1 ? ' día' : ' días') + ' · ' + D.m(c.atrasado) : 'Cuota ' + (c.proxima.i + 1) + ' de ' + p.cuotas.length + ' · ' + D.m(c.proxima.queda)}</span></button>
         <button type="button" class="btn2 chico verde toca" onClick=${() => recordar(p, c)}><${Icono} n="movil" t=${14} />Recordar</button></div>`)}
     </div>
-    ${cobrar.length > 0 && html`<span class="sub faint" style="display:block;padding:4px 0 2px">${cobrar.length} ${cobrar.length === 1 ? 'cliente' : 'clientes'} · ${D.m(total)} para cobrar</span>`}
+    ${(cobrar.length > 1 || (cobrar.length > 0 && explica(S))) && html`<span class="sub faint" style="display:block;padding:4px 0 2px">${cobrar.length} ${cobrar.length === 1 ? 'cliente' : 'clientes'} · ${D.m(total)} para cobrar</span>`}
   </section>`;
 }
 
