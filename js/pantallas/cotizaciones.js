@@ -5,17 +5,29 @@ import { useApp } from '../ctx.js';
 import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { Escena } from './empezar.js';
-import { nuevaCotizacion, marcarCotizacion, borrarCotizacion, numeroCot, estadoCot, ESTADOS_COT, nuevoCliente } from '../datos.js';
+import { nuevaCotizacion, marcarCotizacion, cambiarProductosCot, borrarCotizacion, numeroCot, estadoCot, ESTADOS_COT, nuevoCliente } from '../datos.js';
 import { Hoja, Icono, Chips, avisar, fechaCorta } from '../ui.js';
 import { buscar } from '../buscar.js';
 import { totales, cargarCotizacion, carritoConPrecios } from './vender.js';
 import { nuevoCarrito } from '../carrito.js';
 import { listaProductos } from '../datos.js';
-import { verQ } from '../carrito.js';
+import { verQ, armadoTxt } from '../carrito.js';
 import { pdfOrden, compartirPDF, imprimirOrden } from '../ordenpdf.js';
 
 const DIAS = [{ v: 3, n: '3 días' }, { v: 7, n: '7 días' }, { v: 15, n: '15 días' }, { v: 30, n: '30 días' }];
 const cliDe = (S, c) => S.clientes.find(x => x.id === c.cli) || { n: c.cliN || 'Sin nombre', tel: c.tel || '' };
+
+// Cotizaciones viejas sin carrito guardado: se arma con sus líneas y sus precios.
+function cartDeItems(items) {
+  const cart = nuevoCarrito();
+  (items || []).forEach(it => {
+    const k = it.k || (it.vid ? it.pid + '~' + it.vid : it.pid);
+    cart.q[k] = (cart.q[k] || 0) + it.q;
+    if (it.libre) cart.libres[k] = Object.assign({ n: it.n, p: it.pLista != null ? it.pLista : it.p, c: it.c || 0 }, it.pz ? { pz: it.pz, per: it.per, det: it.det || '' } : {});
+    else cart.meta[k] = { pm: it.pLista != null ? it.pLista : it.p };
+  });
+  return cart;
+}
 
 // ---------- hoja: guardar la lista del carrito como cotización ----------
 export function Cotizar({ d, cerrar }) {
@@ -57,16 +69,24 @@ export function Cotizar({ d, cerrar }) {
 
 // ---------- hoja: una cotización ----------
 export function Cotizacion({ d, cerrar }) {
-  const { S, P, D, ir, abrir, puede } = useApp();
+  const { S, P, D, ir, abrir, puede, elegirPara } = useApp();
   const ct = (S.cotizaciones || []).find(x => x.id === d.cid);
   const ctx = { S, P, D };
   const pdf = useRef(null);
-  useEffect(() => { if (ct) pdfOrden(Object.assign({ cot: true }, ct), ctx).then(b => { pdf.current = b; }).catch(() => {}); }, [ct && ct.estado]);
+  useEffect(() => { if (ct) pdfOrden(Object.assign({ cot: true }, ct), ctx).then(b => { pdf.current = b; }).catch(() => {}); }, [ct && ct.estado, ct && ct.cambio]);
   if (!ct) return null;
   const doc = Object.assign({ cot: true }, ct), cli = cliDe(S, ct), est = estadoCot(ct), tt = totales(ct.items, S.negocio, P);
   const enviar = async () => {
     try { const b = pdf.current || await pdfOrden(doc, ctx); await compartirPDF(b, doc, ctx); }
     catch (er) { avisar('No pude preparar el PDF. Prueba otra vez.'); }
+  };
+  // “Cambiar productos”: la misma cuadrícula de Vender con lo que ya tiene; “Listo” vuelve aquí con lo nuevo.
+  // Lo que ya estaba conserva el precio que se le dio al cliente; lo nuevo entra con el precio de hoy.
+  const cambiarProds = c => {
+    const volver = () => abrir('cotizacion', { cid: ct.id });
+    c(() => elegirPara({ modo: 'cot', editar: true, titulo: 'Cambiar ' + numeroCot(ct), cart: ct.cart || cartDeItems(ct.items),
+      onListo: r => { cambiarProductosCot(ct.id, r.items, carritoConPrecios(r.cart, listaProductos())); elegirPara(null); avisar('Cotización ' + numeroCot(ct) + ' actualizada'); volver(); },
+      onVolver: volver }));
   };
   const vender = c => {
     if (!puede('vender')) { avisar('Tu perfil no puede cobrar'); return; }
@@ -81,7 +101,7 @@ export function Cotizacion({ d, cerrar }) {
         <div class="tarjeta cifra" style="box-shadow:none;background:var(--fill2)"><span class="sub">Válida hasta</span><b class=${est === 'vencida' ? 'out' : ''}>${fechaCorta(ct.vence)}</b></div>
       </div>
       <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);gap:8px">
-        ${ct.items.map(it => html`<div class="fila" style="gap:8px;font-size:14px"><span class="crece">${verQ(it.q, it.u)} × ${it.n}</span><b class="num">${D.m(it.q * it.p)}</b></div>`)}
+        ${ct.items.map(it => html`<div class="fila" style="gap:8px;font-size:14px"><span class="crece">${verQ(it.q, it.u)} × ${it.n}</span><b class="num">${D.m(it.q * it.p)}</b></div>${armadoTxt(it) && html`<span class="sub faint" style="margin-top:-6px;font-size:12.5px;line-height:1.4">${armadoTxt(it)}</span>`}`)}
         <div class="fila" style="gap:8px;padding-top:6px"><b class="crece">Total</b><b class="num" style="font-size:20px">${D.m(tt.total)}</b></div>
         ${D.dual && D.bs(tt.total).map((x, i, a) => html`<span key=${x.n} class=${'sub num' + (i ? ' faint' : '')} style="text-align:right">${x.t}${a.length > 1 ? ' ' + x.n : ''}</span>`)}
       </div>
@@ -91,6 +111,7 @@ export function Cotizacion({ d, cerrar }) {
         <button type="button" class="btn2 toca" onClick=${() => imprimirOrden(doc, ctx)}><${Icono} n="doc" t=${15} />Imprimir</button>
       </div>
       ${est === 'pendiente' || est === 'vencida' ? html`<div class="chips">
+          <button type="button" class="btn2 chico toca" data-guia="cambiar-cot" onClick=${() => cambiarProds(c)}><${Icono} n="lapiz" t=${14} />Cambiar productos</button>
           <button type="button" class="btn2 chico toca" onClick=${() => { marcarCotizacion(ct.id, 'rechazada'); avisar('Anotado: no la aceptó'); }}>No la aceptó</button>
           <button type="button" class="btn2 chico rojo toca" onClick=${() => c(() => abrir('confirmar', { deshacer: 'Cotización borrada', titulo: '¿Borrar ' + numeroCot(ct) + '?', texto: 'Se quita de la lista. No afecta ventas ni inventario.', boton: 'Borrar', si: () => { borrarCotizacion(ct.id); avisar('Cotización borrada'); } }))}>Borrar</button></div>`
         : est === 'rechazada' ? html`<div class="chips"><button type="button" class="btn2 chico toca" onClick=${() => { marcarCotizacion(ct.id, 'pendiente'); avisar('Cotización reabierta'); }}>Reabrir</button></div>` : null}`,

@@ -41,6 +41,16 @@ export function aPNG(src) {
   });
 }
 
+// Fotos para el PDF: JPEG (pesa mucho menos que PNG), con fondo blanco por si traen transparencia.
+export function aJPG(src) {
+  return new Promise(ok => {
+    if (!src) { ok(null); return; }
+    const img = new Image();
+    img.onload = () => { try { const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0); ok({ src: cv.toDataURL('image/jpeg', 0.85), w: img.naturalWidth, h: img.naturalHeight }); } catch (e) { ok(null); } };
+    img.onerror = () => ok(null); img.src = src;
+  });
+}
+
 // ---------- monto en letras ----------
 const UNI = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve',
   'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
@@ -188,6 +198,15 @@ export async function nuevoPapel(formato) {
   };
 
   // Un título chico con un párrafo debajo (detalles, condiciones, acuerdo).
+  // Una foto (el diseño de un encargo) con su título, a lo sumo 72 mm de lado; en JPEG para que el PDF pese poco.
+  pp.foto = async (tit, src) => {
+    const im = await aJPG(src); if (!im) return;
+    const k = Math.min(72 / im.w, 72 / im.h), w = im.w * k, h = im.h * k;
+    cabe(h + 9);
+    etiqueta(tit, M, pp.y); pp.y += 2.6;
+    doc.addImage(im.src, 'JPEG', M, pp.y, w, h); pp.y += h + 5;
+  };
+
   pp.parrafo = (tit, txt, o = {}) => {
     if (!txt) return;
     const ls = (f('n', o.pt || 8, GRIS), partir(txt, W - 2 * M));

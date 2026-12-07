@@ -1,6 +1,7 @@
 // Documentos formales en PDF que no son órdenes ni cotizaciones: acuerdo de cuotas o apartado, Cierre Z y reporte.
 // Todos usan el papel de js/papel.js (membrete, tablas, totales en $ y Bs, firmas y páginas).
 import { numeroPlan, FRECUENCIAS, ACUERDOS_APARTADO, resumen, gastosEntre, inicioDia, deudores, abonosDePlan, pagosDeAbono } from './datos.js';
+import { armadoTxt } from './carrito.js';
 import { nuevoPapel, membreteDe, montoEnLetras, textoTasa, papelDe, fechaDoc, fechaHoraDoc } from './papel.js';
 
 const hora = t => new Date(t).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' });
@@ -16,7 +17,7 @@ export async function pdfAcuerdo(p, c, { S, P, D }) {
   pp.partes({ tit: 'Cliente', filas: [[dc.tipo === 'RIF' ? 'Razón social' : 'Nombre', cli.n], [dc.tipo, dc.doc], ['Teléfono', cli.tel || ''], ['Dirección', cli.dir || '']] },
     { tit: 'Resumen', filas: [['Total a pagar', D.m(p.total)], [apartado ? 'Abonado a la fecha' : 'Pagado a la fecha', D.m(c.pagado)], ['Falta', D.m(c.falta)]] });
   pp.tabla([{ t: 'N.º', w: 11, tenue: true }, { t: 'Producto' }, { t: 'Cant.', w: 18, der: true }, { t: 'Precio unit.', w: 28, der: true }, { t: 'Importe', w: 28, der: true }],
-    p.items.map((it, i) => [String(i + 1), it.n, String(it.q).replace('.', ','), D.m(it.p), D.m(it.q * it.p)]));
+    p.items.map((it, i) => [String(i + 1), armadoTxt(it) ? { v: it.n, sub: armadoTxt(it) } : it.n, String(it.q).replace('.', ','), D.m(it.p), D.m(it.q * it.p)]));
   if (!apartado && c.cuotas.length) {
     pp.y += 2; pp.subtitulo('Calendario de pagos'); pp.y += 1.4;
     const est = { pagada: 'Pagada', atrasada: 'Atrasada', hoy: 'Vence hoy' };

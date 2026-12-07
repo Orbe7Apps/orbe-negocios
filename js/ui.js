@@ -311,6 +311,21 @@ export const simbolo = n => { const s = SIMBOLOS.find(x => x[0].test(n || '')); 
 export const iniciales = n => (n || '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'ON';
 // Logo del negocio: la imagen que subió el dueño o, si no hay, sus iniciales.
 export const MarcaNegocio = ({ n, t = 42, lapiz }) => html`<span class=${'logo marca' + (n.logo ? ' con-imagen' : '')} style=${{ width: t + 'px', height: t + 'px', fontSize: Math.round(t * 0.36) + 'px', borderRadius: Math.round(t * 0.31) + 'px' }}>${n.logo ? html`<img src=${n.logo} alt="" draggable="false" />` : iniciales(n.nombre)}${lapiz && html`<i class="logo-lapiz"><${Icono} n="lapiz" t=${9} g=${2.6} /></i>`}</span>`;
+// Foto del diseño de un encargo (torta, arreglo, mueble…): de la galería o con la cámara. Se ve en la orden y en el PDF.
+export function FotoDiseno({ foto, onCambio }) {
+  const [latido, setLatido] = useState(false);
+  const elegir = async e => {
+    const a = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!a) return;
+    if (!/^image\//.test(a.type)) { avisar('Elige una imagen (foto, PNG o JPG)'); return; }
+    try { onCambio(await achicarImagen(a, 720, false, 0.76)); setLatido(true); setTimeout(() => setLatido(false), 380); } catch (er) { avisar('No pude abrir esa imagen'); }
+  };
+  return html`<div class="campo" data-guia="foto-diseno"><span>Foto del diseño (opcional)</span><div class="fila" style="gap:12px;align-items:center">
+    <label class=${'foto-cuadro toca' + (foto ? ' con-foto' : '') + (latido ? ' cambio' : '')} aria-label=${foto ? 'Cambiar la foto del diseño' : 'Poner la foto del diseño'}>${foto ? html`<img key=${foto.length} src=${foto} alt="Diseño" draggable="false" />` : html`<${Icono} n="camara" t=${22} /><small>Foto</small>`}<input type="file" accept="image/*" hidden onChange=${elegir} /></label>
+    <span class="crece sub" style="line-height:1.4">${foto ? 'Sale en el pedido y en el PDF' : 'Una referencia o el boceto que te mandó'}</span>
+    ${foto && html`<button type="button" class="chip chico toca" onClick=${() => onCambio('')}>Quitar</button>`}
+  </div></div>`;
+}
 // Achica una imagen elegida (logo, foto de producto) a lo sumo “lado” píxeles y la devuelve como texto (data URL) para guardarla.
 // cuadrada: recorta el centro (las fotos de producto se ven en cuadritos).
 export function achicarImagen(archivo, lado = 256, cuadrada = false, calidad = 0.9) {

@@ -3,8 +3,8 @@
 // Si es un encargo, pasa a Órdenes con abono y fecha: las piezas quedan apartadas y bajan del inventario al entregar.
 import { html, useState, useEffect } from '../lib/preact-htm.js';
 import { useApp } from '../ctx.js';
-import { Hoja, Icono, Interruptor, avisar, avisarDeshacer } from '../ui.js';
-import { listaProductos, apartadas, guardarPlantilla, borrarPlantilla, conDeshacer } from '../datos.js';
+import { Hoja, Icono, Interruptor, avisar, avisarDeshacer, FotoDiseno } from '../ui.js';
+import { listaProductos, apartadas, guardarPlantilla, borrarPlantilla, conDeshacer, margenMeta } from '../datos.js';
 import { numero } from './pagos.js';
 import { tonoProd } from './grupos.js';
 
@@ -12,6 +12,21 @@ import { tonoProd } from './grupos.js';
 export const esTorta = p => /torta|pastel|ponqu|bizcoch|cake|queque|tarta/i.test((p && p.n) || '');
 const coma = v => String(v).replace('.', ',');
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+
+// Aviso cuando la ganancia de un producto elaborado (o de lo armado a la medida) baja de la meta de Ajustes (30 % de fábrica).
+// Dice cuánto gana y ofrece el precio que llega a la meta con un toque. Solo se muestra: no cambia nada si no lo tocas.
+export const precioParaMeta = (costo, D, meta = margenMeta()) => { const x = costo / (1 - Math.min(0.95, meta)); let y = D.bonito(x); if (y < x - 1e-9) y = Math.ceil(x * 100) / 100; return y; };
+export function AvisoMeta({ precio, costo, onUsar }) {
+  const { D } = useApp();
+  const meta = margenMeta();
+  if (!(precio > 0 && costo > 0) || (precio - costo) / precio >= meta - 0.005) return null;
+  const mg = (precio - costo) / precio, nuevo = precioParaMeta(costo, D, meta), malo = mg < 0.05;
+  return html`<div class="tarjeta fila entra" data-guia="aviso-meta" style=${{ background: malo ? 'var(--out-soft)' : 'var(--amber-soft)', boxShadow: 'none', gap: '10px', alignItems: 'center' }}>
+    <${Icono} n="alerta" t=${18} c=${malo ? 'var(--out)' : 'var(--amber)'} />
+    <span class="sub crece" style="color:var(--ink);line-height:1.4">${mg < 0 ? html`Pierdes <b class="num">${D.m(costo - precio)}</b> en cada uno` : html`Ganas <b class="num">${Math.round(mg * 100)} %</b>`}, menos de tu meta del ${Math.round(meta * 100)} %.</span>
+    ${onUsar && html`<button type="button" class="chip chico toca" style="flex:none" onClick=${() => onUsar(nuevo)}>Usar ${D.m(nuevo)}</button>`}
+  </div>`;
+}
 
 export function Armar({ d, cerrar }) {
   const { S, D, T, abrir, puede } = useApp();
@@ -27,6 +42,7 @@ export function Armar({ d, cerrar }) {
   const [nuevo, setNuevo] = useState(null);
   const [precio, setPrecio] = useState(null);
   const [det, setDet] = useState('');
+  const [foto, setFoto] = useState('');
   const conEncargo = T.mod('ordenes') && puede('ordenes');
   const [tipo, setTipo] = useState('ya');
   const [conPl, setConPl] = useState(false);
@@ -63,7 +79,7 @@ export function Armar({ d, cerrar }) {
     if (conPl) { const n = nombrePl.trim() || plAuto(); guardarPlantilla(per.id, { n, b: Object.assign({}, b), e: e.filter(id => extras.some(x => x.id === id)), p: fin }); }
     const linea = { n: nombreLinea, p: fin, c: costo, per: per.id, pz, det: textoDet };
     if (tipo === 'encargo') {
-      c(() => abrir('nuevaOrden', { tipo: 'pedido', que: nombreLinea, det: textoDet, items: [Object.assign({ pid: 'libre:' + Math.random().toString(36).slice(2, 8), q: 1, libre: true }, linea)] }));
+      c(() => abrir('nuevaOrden', { tipo: 'pedido', que: nombreLinea, det: textoDet, foto, items: [Object.assign({ pid: 'libre:' + Math.random().toString(36).slice(2, 8), q: 1, libre: true }, linea)] }));
       return;
     }
     c(() => { d.onAgregar && d.onAgregar(linea); avisar('Agregado: ' + nombreLinea + (conPl ? ' · plantilla guardada' : '')); });
@@ -109,6 +125,7 @@ export function Armar({ d, cerrar }) {
       <div class="fila sug"><span class="crece">Precio sugerido</span><span class="num">${D.m(sug)}</span></div>
       ${costo > 0 && puede('ganancias') && html`<span class="sub num">Costo ${D.m(costo)} · ganas ${D.m(fin - costo)}</span>`}
     </div>
+    ${puede('ganancias') && html`<${AvisoMeta} precio=${fin} costo=${costo} onUsar=${v => setPrecio(coma(v))} />`}
     <label class="campo"><span>Precio final (lo puedes cambiar)</span><input class="grande num" type="text" inputmode="decimal" value=${precio == null ? coma(sug) : precio} aria-label="Precio final" onInput=${ev => setPrecio(ev.target.value)} />
       ${D.dual && fin > 0 && html`<span class="sub num">${D.st(fin)}</span>`}</label>
     <div class="chips">${redondeos.map(v => html`<button type="button" key=${v} class=${'chip chico toca' + (Math.abs(fin - v) < 0.004 ? ' on' : '')} onClick=${() => setPrecio(coma(v))}>${D.m(v)}</button>`)}</div>
@@ -116,6 +133,7 @@ export function Armar({ d, cerrar }) {
     ${conEncargo && html`<div class="campo"><span>¿Cuándo se lo lleva?</span>
       <div class="segmento" style="width:100%">${[['ya', 'Ahora mismo'], ['encargo', 'Es un encargo']].map(x => html`<button type="button" style="flex:1" class=${tipo === x[0] ? 'on' : ''} onClick=${() => setTipo(x[0])}>${x[1]}</button>`)}</div>
       <span class="sub" style="line-height:1.4">${tipo === 'encargo' ? 'Se crea un pedido con abono y fecha de entrega. Las piezas quedan apartadas y bajan del inventario al entregar.' : 'Va al pedido como una línea. Las piezas bajan del inventario al cobrar.'}</span></div>`}
+    ${conEncargo && tipo === 'encargo' && html`<div class="entra"><${FotoDiseno} foto=${foto} onCambio=${setFoto} /></div>`}
     <${Interruptor} on=${conPl} onCambio=${setConPl} titulo="Guardar como plantilla" sub=${desde && !conPl ? 'Viene de “' + desde + '”' : 'Para armarlo igual con un toque'} />
     ${conPl && html`<label class="campo entra"><span>Nombre de la plantilla</span><input type="text" value=${nombrePl} placeholder=${plAuto()} aria-label="Nombre de la plantilla" autocomplete="off" onInput=${ev => setNombrePl(ev.target.value)} /></label>`}
     ${desde && html`<button type="button" class="enlace-tasa toca" style="align-self:center;color:var(--out-text)" onClick=${() => { const u = conDeshacer(() => borrarPlantilla(per.id, desde), 'Plantilla borrada'); setDesde(''); avisarDeshacer('Plantilla borrada', u); }}>Borrar la plantilla “${desde}”</button>`}`;
