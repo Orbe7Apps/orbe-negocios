@@ -352,7 +352,7 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; min-width
 .sp-error { max-width: 300px; color: var(--muted); font-size: 14px; line-height: 1.45; margin: 18px 0 0; }
 .splash.con-error .sp-barra { display: none; }
 .splash.sigue .sp-c, .splash.sigue .sp-nombre, .splash.sigue .sp-frase, .splash.sigue .sp-negocio, .splash.sigue .sp-barra { animation: none; }
-@media (prefers-reduced-motion: reduce) { .sp-gira, .sp-c, .sp-x, .sp-nombre, .sp-frase, .sp-negocio, .sp-barra, .sp-barra i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-gira, .sp-c, .sp-nombre, .sp-frase, .sp-negocio, .sp-barra, .sp-barra i { animation: none; } }
 
 /* ---------- logo animado ---------- */
 .logo-orbe { flex: none; cursor: pointer; overflow: hidden; border-radius: 28%; }
@@ -1402,16 +1402,6 @@ html.pc.con-teclado .hoja { box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 .chip-tus-precios .ctp-txt b { font-size: 14px; font-weight: 600; }
 .chip-tus-precios .ctp-txt small { font-size: 11.5px; font-weight: 600; color: var(--accent-text, var(--accent)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- Logo entrelazado (rediseño 2026): en cada cruce un anillo pasa por encima ---------- */
-.lo-x { animation: fadeIn .6s ease .7s backwards; }
-.sp-x { animation: fadeIn .6s ease .85s backwards; }
-.splash.sigue .sp-x { animation: none; }
-.lo-x .xc, .sp-x .xc { fill: none; stroke-width: 5.6; }
-/* El hueco borra solo el anillo de abajo (no muerde los otros): queda un corte limpio */
-.lo-x .xb { fill: #19172f; stroke: none; }
-.sp-x .xb { fill: var(--bg); stroke: none; }
-.lo-x .x1, .sp-x .x1 { stroke: #7b68ff; } .lo-x .x2, .sp-x .x2 { stroke: #16e3a3; } .lo-x .x3, .sp-x .x3 { stroke: #ffa114; }
-@media (prefers-reduced-motion: reduce) { .lo-x, .sp-x { animation: none; } }
 /* ---------- Íconos con relleno suave (rediseño 2026) ---------- */
 svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 
