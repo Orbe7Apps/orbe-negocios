@@ -9,6 +9,7 @@ import { Icono, Chips, avisar, fechaCorta, iniciales, TONOS, explica } from '../
 import { verQ } from '../carrito.js';
 import { Vacio } from './empezar.js';
 import { inicioMes } from './gastos.js';
+import { EstaSemana, veSemana } from './tudinero.js';
 
 const DIA = 86400000;
 const PERIODOS = [{ v: 7, n: '7 días' }, { v: 30, n: '30 días' }, { v: 'mes', n: 'Este mes' }];
@@ -42,7 +43,7 @@ export function ventasCSV(desde, hasta) {
 }
 
 export function Reportes() {
-  const { S, P, D, E, T, tel, suc, abrir, ir } = useApp();
+  const { S, P, D, E, T, tel, suc, abrir, ir, puede } = useApp();
   const [per, setPer] = useState(30);
   // Venezuela y Argentina: ver los números en la otra moneda con la tasa del día de cada venta (si no, la inflación engaña).
   const [mon, setMon] = useState('p');
@@ -127,13 +128,14 @@ export function Reportes() {
   const DIAS_L = { Dom: 'domingo', Lun: 'lunes', Mar: 'martes', 'Mié': 'miércoles', Jue: 'jueves', Vie: 'viernes', 'Sáb': 'sábado' };
   const FraseRep = html`<${Frase}>${per === 'mes' ? 'Este mes' : 'En ' + dias + ' días'} vendiste <b class="num">${fm(tot(r))}</b>${ant.total && cambio ? html` (<b class=${cambio > 0 ? 'v' : 'r'}>${cambio > 0 ? '+' : '−'}${Math.abs(cambio)} %</b> que antes)` : ''} y te ${real >= 0 ? 'quedan' : 'faltan'} <b class=${'num ' + (real >= 0 ? 'v' : 'r')}>${fm(Math.abs(real))}</b> después de costos y gastos.${mejor.v > 0 ? ' Tu mejor día es el ' + DIAS_L[mejor.l] + '.' : ''}</${Frase}>`;
   // Cuenta nueva: todavía no hay nada que medir.
-  if (!S.ventas.length) return html`${tel ? html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Reportes</h1><${BotonAyuda} /></div>` : null}<${Vacio} i="grafico" e="reportes" t="Aquí verás cómo te va" s="Cuando empieces a vender: cuánto vendes cada día, lo que más se vende, tu ganancia real después de gastos y tus mejores horas.">${S.productos.length ? html`<button type="button" class="btn2 lleno toca" onClick=${() => ir('vender')}>Hacer una venta</button>` : null}</${Vacio}>`;
+  if (!S.ventas.length) return html`${tel ? html`<div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Reportes</h1><${BotonAyuda} /></div>` : null}<${Vacio} i="grafico" e="reportes" t="Aquí verás cómo te va" s="Cuando empieces a vender: cuánto vendes cada día, lo que más se vende, tu ganancia real después de gastos y tus mejores horas.">${S.productos.length ? html`<button type="button" class="btn2 lleno toca" onClick=${() => ir('vender')}>Hacer una venta</button>` : null}</${Vacio}>${tel && veSemana(puede) && html`<${EstaSemana} i=${2} />`}`;
   if (tel) return html`
     <div class="fila entra cab-tel"><${Volver} /><h1 class="titulo crece">Reportes</h1><${BotonAyuda} /></div>
     <div class="segmento ancho" data-guia="periodo" role="group" aria-label="Período">${PERIODOS.map(o => html`<button type="button" key=${o.v} class=${per === o.v ? 'on' : ''} aria-pressed=${per === o.v ? 'true' : 'false'} onClick=${() => setPer(o.v)}>${o.n}</button>`)}</div>
     <div class="fila rep-acc" style="gap:8px">${Moneda}${Acciones}</div>
     ${FraseRep}
     <div class="rejilla-2" data-guia="cifras">${Cifras.map((k, i) => html`<div class="tarjeta cifra entra" style=${{ '--i': i }}><span class="sub">${k[0]}</span><${Monto} key=${mon} v=${k[1]} f=${fm} clase=${'v' + (k[3] === 'var(--in)' ? ' in' : k[3] === 'var(--out)' ? ' out' : '')} /><span class="faint corta" style=${{ fontSize: '11px', color: k[4] }}>${k[2]}</span></div>`)}</div>
+    ${veSemana(puede) && html`<${EstaSemana} i=${4} />`}
     ${bloques.linea}${bloques.resultado}${bloques.pagos}${bloques.productos}${bloques.semana}${bloques.comisiones}${bloques.horas}${bloques.sucursales}`;
 
   // Computadora, como en la maqueta: filtros arriba, la frase en tarjeta morada, cifras sin íconos y “Cómo te pagaron” con su gráfico (como en el celular) junto a Ventas por día.
