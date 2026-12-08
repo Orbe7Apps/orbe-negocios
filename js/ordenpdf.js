@@ -38,7 +38,7 @@ export function datosOrden(o, ctx) {
     anticipo: ant > 0 ? D.m(ant) : '', saldo: D.m(saldo), saldoN: saldo,
     cond: n.condOrden != null ? n.condOrden : COND_ORDEN, papel: papelDe(P),
     recibidaHora: fechaHoraDoc(o.t), respN: resp, totalN: total, imp: tt.imp, taxIncl: !!n.taxIncl, desglose: tt.desglose || [], ...docDe(cli, P),
-    etqFecha: 'Recibida', cajaDer: 'ENTREGA ESTIMADA', queTit: o.tipo === 'pedido' ? 'PEDIDO' : 'EQUIPO O TRABAJO', firmaDer: 'Recibido por', colItem: 'TRABAJO O PRODUCTO'
+    etqFecha: 'Recibida', cajaDer: 'ENTREGA ESTIMADA', queTit: o.tipo === 'pedido' ? 'PEDIDO' : n.rubro === 'taller' ? 'EQUIPO O TRABAJO' : 'TRABAJO', queEt: o.tipo === 'pedido' ? 'Qué pide' : n.rubro === 'taller' ? 'Equipo o trabajo' : 'Trabajo', firmaDer: 'Recibido por', colItem: 'TRABAJO O PRODUCTO'
   };
 }
 // Cotización: los mismos datos con sus propias palabras (válida hasta, sin anticipo).
@@ -79,7 +79,7 @@ export async function pdfOrden(o, ctx) {
   await pp.membrete(membreteDe(S, P), x.titulo, x.numero, meta.filter(r => r[1]));
   const cliente = { tit: 'Cliente', filas: [[x.cliDocTipo === 'RIF' ? 'Razón social' : 'Nombre', x.cliente], [x.cliDocTipo, x.cliDoc], ['Teléfono', x.telCli], ['Dirección', x.cliDir]] };
   const der = o.cot ? { tit: 'Datos de la oferta', filas: [['Moneda', P.id === 'VE' ? 'Dólares (USD)' : ''], [tasa ? tasa.nombre : '', tasa ? tasa.valor + ' · ' + tasa.fecha : ''], ['Atendió', x.respN]] }
-    : { tit: o.tipo === 'pedido' ? 'Pedido' : 'Equipo o trabajo', filas: [[o.tipo === 'pedido' ? 'Qué pide' : 'Equipo o trabajo', x.que], ['Responsable', x.respN]] };
+    : { tit: o.tipo === 'pedido' ? 'Pedido' : x.queEt, filas: [[x.queEt, x.que], ['Responsable', x.respN]] };
   pp.partes(cliente, der);
   if (x.det) pp.parrafo(o.cot ? 'Nota' : 'Detalles', x.det, { pt: 8.6 });
   if (o.foto) await pp.foto('Diseño', o.foto);
@@ -125,7 +125,7 @@ export function imprimirOrden(o, ctx) {
   const fila = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>` : '';
   const meta = o.cot ? fila('Emitida', x.recibida) + fila('Válida hasta', x.entrega) : fila('Recibida', x.recibidaHora) + fila('Entrega estimada', x.entrega) + fila('Estado', x.estado);
   const der = o.cot ? fila('Moneda', P.id === 'VE' ? 'Dólares (USD)' : '') + (tasa ? fila(tasa.nombre, tasa.valor + ' · ' + tasa.fecha) : '') + fila('Atendió', x.respN)
-    : fila(o.tipo === 'pedido' ? 'Qué pide' : 'Equipo o trabajo', x.que) + fila('Responsable', x.respN);
+    : fila(x.queEt, x.que) + fila('Responsable', x.respN);
   const tot = [];
   if (x.imp > 0.004) { tot.push([x.taxIncl ? 'Base imponible' : 'Subtotal', D.m(x.totalN - x.imp)]); x.desglose.filter(d => d.r).forEach(d => tot.push([P.tax[0] + ' (' + String(d.r).replace('.', ',') + ' %)', D.m(d.imp)])); }
   if (x.anticipo) tot.push(['Total', x.total], ['Anticipo recibido', '−' + x.anticipo], ['Saldo', x.saldo, 'f']);
@@ -138,7 +138,7 @@ export function imprimirOrden(o, ctx) {
       <div class="imp-num"><small>${esc(x.titulo)}</small><strong>${esc(x.numero)}</strong><dl>${meta}</dl></div></div>
     <div class="imp-regla"></div>
     <div class="imp-dos"><div><small>CLIENTE</small><dl>${fila(x.cliDocTipo === 'RIF' ? 'Razón social' : 'Nombre', x.cliente)}${fila(x.cliDocTipo, x.cliDoc)}${fila('Teléfono', x.telCli)}${fila('Dirección', x.cliDir)}</dl></div>
-      <div><small>${o.cot ? 'DATOS DE LA OFERTA' : o.tipo === 'pedido' ? 'PEDIDO' : 'EQUIPO O TRABAJO'}</small><dl>${der}</dl></div></div>
+      <div><small>${o.cot ? 'DATOS DE LA OFERTA' : x.queTit}</small><dl>${der}</dl></div></div>
     ${x.det ? `<div class="imp-que"><small>${o.cot ? 'NOTA' : 'DETALLES'}</small><span>${esc(x.det)}</span></div>` : ''}
     ${o.foto && imgSegura(o.foto) ? `<div class="imp-que"><small>DISEÑO</small><img src="${esc(o.foto)}" alt="" class="imp-foto"></div>` : ''}
     <table><thead><tr><th class="imp-i">N.º</th><th>${o.cot ? 'Descripción' : 'Trabajo o producto'}</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th></tr></thead><tbody>

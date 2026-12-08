@@ -108,7 +108,7 @@ const PASOS = {
     hay('[data-guia=filtros]') && { sel: '[data-guia=filtros]', titulo: 'Filtra', texto: 'Toca “Atrasadas” o “Listas” para ver solo esas.' },
     x.tel ? hay('.orden-tarjeta') && { sel: '.orden-tarjeta', titulo: 'Cada orden', texto: 'La barra dice en qué va: Recibida, En proceso, Lista. Tócala para cambiar el estado, anotar un abono o avisarle por WhatsApp que está lista.' }
       : hay('[data-tour=ordenes]') && { sel: '[data-tour=ordenes]', titulo: 'Una columna por paso', texto: 'Recibida, En proceso, Lista y Entregada. Arrastra una orden de una columna a otra para cambiar su estado, o tócala para ver el detalle.' },
-    hay('[data-tour=nueva-orden]') && { sel: '[data-tour=nueva-orden]', titulo: 'Una orden nueva', texto: 'Anota qué te dejan, de quién, para cuándo y si dejó anticipo.' },
+    hay('[data-tour=nueva-orden]') && { sel: '[data-tour=nueva-orden]', titulo: 'Una orden nueva', texto: 'Anota qué hay que hacer, para quién, para cuándo y si dejó anticipo.' },
     { fin: true, titulo: '¡Listo!', texto: 'Cuando la entregues, cobras el saldo y queda en la caja del día.' }
   ],
   cotizaciones: () => [

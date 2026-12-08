@@ -16,7 +16,7 @@ const PC = !!process.env.PC, dir = __dirname + '/capturas/elegir/', out = dir + 
   const antes = (await ordenes()).length;
   await p.getByText(/^\+? ?Orden$/).first().click(); await w(800);
   await p.locator('input[aria-label="Cliente"]').fill('Carmen'); await w(300); await p.locator('.hoja .lista .item').first().click(); await w(300);
-  await p.locator('.hoja input[placeholder^="Ej.: Laptop"]').fill('Remodelación de baño');
+  await p.locator('.hoja input[placeholder^="Ej.:"]').fill('Remodelación de baño');
   await esperar(async () => (await p.locator('.hoja [aria-label="Agregar trabajo o producto"]').count()) === 0, 'ya no está la lupa');
   await p.locator('.hoja button', { hasText: 'Mano de obra' }).click(); await w(300);
   await p.locator('.orden-p').first().fill('15'); await p.locator('.orden-p').first().blur(); await w(200);
@@ -30,7 +30,7 @@ const PC = !!process.env.PC, dir = __dirname + '/capturas/elegir/', out = dir + 
   if (PC) await p.locator('.ticket .btn', { hasText: 'Listo · volver a la orden' }).click(); else await p.locator('.carro-cobrar').click();
   await w(1000);
   await esperar(async () => (await p.locator('.hoja').count()) === 1, 'Listo vuelve a la orden');
-  await esperar(async () => (await p.locator('.hoja input[placeholder^="Ej.: Laptop"]').inputValue()) === 'Remodelación de baño', 'la orden conserva lo escrito');
+  await esperar(async () => (await p.locator('.hoja input[placeholder^="Ej.:"]').inputValue()) === 'Remodelación de baño', 'la orden conserva lo escrito');
   await esperar(async () => (await p.locator('.hoja .lista.lineas .item').count()) === 2, 'dos productos en la orden');
   await esperar(async () => (await p.locator('.hoja .orden-item').count()) === 1, 'el trabajo escrito sigue');
   await p.locator('.hoja .lista.lineas .item').nth(1).locator('[aria-label^="Agregar uno"]').click(); await w(300);
