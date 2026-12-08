@@ -391,21 +391,34 @@ async function deshacerRechazados(c, nid, filas) {
   avisar('Algunos cambios (equipo, permisos o borrar ventas) solo se hacen desde el aparato del dueño: aquí se deshicieron', 'error');
 }
 
+// Trae lo que cambiaron otros aparatos desde la última vez.
+// El cursor es la hora del servidor (nunca la del aparato, que puede estar adelantada) y se pide con un margen
+// de un minuto hacia atrás: una subida que empezó antes pero terminó después de la última bajada no se pierde.
+// Lo que ya llegó en esa misma versión se salta (vistos).
+const MARGEN_BAJAR = 60000;
+const vistos = new Map();
 async function bajar(c, nid) {
   const dv = idDispositivo();
-  let cursor = '1970-01-01T00:00:00Z';
-  try { cursor = localStorage.getItem(cursorClave(nid)) || cursor; } catch (e) { /* sin cursor */ }
+  let cursor = '';
+  try { cursor = localStorage.getItem(cursorClave(nid)) || ''; } catch (e) { /* sin cursor */ }
+  const t0 = cursor ? Date.parse(cursor) - MARGEN_BAJAR : 0;
+  vistos.forEach((v, k) => { if (Date.parse(v) < t0) vistos.delete(k); });
+  let desde = new Date(t0).toISOString();
   for (let vueltas = 0; vueltas < 50; vueltas++) {
+    // Mismo orden siempre (varias filas de una subida tienen la misma hora): así ninguna se salta al pasar de página.
     const { data, error } = await c.from('registros').select('col, id, datos, borrado, actualizado, dispositivo')
-      .eq('negocio_id', nid).gt('actualizado', cursor).order('actualizado').limit(500);
+      .eq('negocio_id', nid).gte('actualizado', desde).order('actualizado').order('col').order('id').limit(500);
     if (error) throw error;
     if (!data || !data.length) break;
+    const nuevos = data.filter(r => vistos.get(r.col + '|' + r.id) !== r.actualizado);
+    nuevos.forEach(r => vistos.set(r.col + '|' + r.id, r.actualizado));
     // Lo que subió este mismo aparato ya está aquí; lo que tiene pendiente aquí manda (se sube después).
-    const ajenos = data.filter(r => r.dispositivo !== dv && !pend.has(r.col + '|' + r.id) && !pend.has(r.col + '|' + r.id + '|x') && !(r.col === 'obj' && pend.has('obj|' + r.id)));
+    const ajenos = nuevos.filter(r => r.dispositivo !== dv && !pend.has(r.col + '|' + r.id) && !pend.has(r.col + '|' + r.id + '|x') && !(r.col === 'obj' && pend.has('obj|' + r.id)));
     if (ajenos.length) { basesDe(nid, ajenos); aplicarRemoto(s => mezclar(s, ajenos)); }
-    cursor = data[data.length - 1].actualizado;
-    try { localStorage.setItem(cursorClave(nid), cursor); } catch (e) { /* sin espacio */ }
-    if (data.length < 500) break;
+    const ultima = data[data.length - 1].actualizado;
+    if (!cursor || Date.parse(ultima) >= Date.parse(cursor)) { cursor = ultima; try { localStorage.setItem(cursorClave(nid), cursor); } catch (e) { /* sin espacio */ } }
+    if (data.length < 500 || ultima === desde) break;
+    desde = ultima;
   }
 }
 // Junta lo que llegó con lo que hay: por id, reemplaza, agrega o quita.
@@ -512,7 +525,8 @@ export async function subirNegocio() {
   const { data, error } = await c.rpc('crear_negocio', { nombre: S.negocio.nombre });
   if (error) throw new Error(explicar(error));
   cambiarNegocio({ nubeId: data });
-  try { localStorage.setItem(cursorClave(data), new Date().toISOString()); } catch (e) { /* sin cursor */ }
+  // Sin cursor: la primera bajada lee desde el principio (lo de este aparato se salta).
+  try { localStorage.removeItem(cursorClave(data)); } catch (e) { /* sin cursor */ }
   marcarTodo(); poner({ negocioId: data });
   arrancar();
   return data;
@@ -520,10 +534,12 @@ export async function subirNegocio() {
 // Baja un negocio de la nube a este aparato (aparato nuevo o teléfono perdido).
 export async function bajarNegocio(nid) {
   const c = await cliente(), d = { negocio: null, ventas: [], productos: [], clientes: [] };
-  let desde = 0;
+  let desde = 0, cursor = '';
   for (;;) {
-    const { data, error } = await c.from('registros').select('col, id, datos, borrado').eq('negocio_id', nid).eq('borrado', false).order('actualizado').range(desde, desde + 999);
+    // Orden fijo (hora, colección, id): varias filas comparten la misma hora y sin esto una página podía saltarse algunas.
+    const { data, error } = await c.from('registros').select('col, id, datos, borrado, actualizado').eq('negocio_id', nid).eq('borrado', false).order('actualizado').order('col').order('id').range(desde, desde + 999);
     if (error) throw new Error(explicar(error));
+    if (data && data.length) cursor = data[data.length - 1].actualizado;
     (data || []).forEach(r => { if (r.col === 'obj') d[r.id] = r.datos; else if (COLS.includes(r.col)) (d[r.col] || (d[r.col] = [])).push(r.datos); });
     if (!data || data.length < 1000) break;
     desde += 1000;
@@ -535,7 +551,8 @@ export async function bajarNegocio(nid) {
   guardarBases(nid, {}); basesDe(nid, (d.productos || []).map(p => ({ col: 'productos', id: String(p.id), datos: p, borrado: false })));
   const ok = await restaurar(d);
   if (!ok) throw new Error('No se pudo abrir ese negocio');
-  try { localStorage.setItem(cursorClave(nid), new Date().toISOString()); } catch (e) { /* sin cursor */ }
+  // El cursor es la hora del servidor de lo último que bajó (la del aparato puede estar mal).
+  try { if (cursor) localStorage.setItem(cursorClave(nid), cursor); else localStorage.removeItem(cursorClave(nid)); } catch (e) { /* sin cursor */ }
   poner({ negocioId: nid });
   salir();
   arrancar();
