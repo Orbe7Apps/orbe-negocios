@@ -16,10 +16,10 @@ import { Caja, MovCaja } from './caja.js';
 import { Variante, Cantidad, Linea as LineaVenta, Descuento, Cargo } from './lineas.js';
 import { Promos, Promo } from './promos.js';
 import { Factura } from './factura.js';
-import { verQ, FRACCIONES, costoLleva, llevaDe, varDe } from '../carrito.js';
+import { verQ, FRACCIONES, costoLleva, llevaDe, varDe, armadoTxt } from '../carrito.js';
 import { imprimir, lineasRecibo, lineasZ, ajustesImpresora } from '../impresora.js';
 import { Orden, NuevaOrden, AbonoOrden, CancelarOrden } from './ordenes.js';
-import { Armar } from './personalizados.js';
+import { Armar, AvisoMeta } from './personalizados.js';
 import { Anteriores } from './anteriores.js';
 import { GuiaVivo, usePortal, vecesGuia, contarGuia, terminarGuia, iluminar } from '../guia.js';
 import { buscar, parecidos } from '../buscar.js';
@@ -264,7 +264,7 @@ export function garantiaTxt(v, it) {
 export function textoRecibo(v, S, D, P) {
   const cli = S.clientes.find(c => c.id === v.cli);
   return [S.negocio.nombre + (S.negocio.razon ? ' · ' + S.negocio.razon : ''), S.negocio.fiscal ? P.fiscal[0] + ' ' + S.negocio.fiscal : '', 'Recibo #' + v.n + ' · ' + new Date(v.t).toLocaleString('es'), 'COMPROBANTE NO FISCAL', (S.perfiles || []).find(p => p.id === (v.pro || v.por)) ? 'Te atendió ' + S.perfiles.find(p => p.id === (v.pro || v.por)).n.split(' ')[0] : '', '',
-    ...v.items.map(it => it.q + ' x ' + it.n + ': ' + D.m(it.q * it.p) + (garantiaTxt(v, it) ? '\n   ' + garantiaTxt(v, it) : '')), '', 'Total: ' + D.m(v.total) + (D.dual ? ' (' + D.st(v.total) + ')' : ''),
+    ...v.items.map(it => it.q + ' x ' + it.n + ': ' + D.m(it.q * it.p) + (armadoTxt(it) ? '\n   ' + armadoTxt(it) : '') + (garantiaTxt(v, it) ? '\n   ' + garantiaTxt(v, it) : '')), '', 'Total: ' + D.m(v.total) + (D.dual ? ' (' + D.st(v.total) + ')' : ''),
     v.igtf > 0 ? 'IGTF 3 %: ' + D.m(v.igtf) : '', v.prop > 0 ? 'Propina: ' + D.m(v.prop) : '',
     ...v.pagos.map(p => p.m + (p.ref ? ' (ref ' + p.ref + ')' : '') + ': ' + D.m(p.v)), cli ? 'Cliente: ' + cli.n : '', '', '¡Gracias por tu compra!'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
@@ -297,7 +297,7 @@ function Recibo({ d, cerrar }) {
       ${v.dev && html`<div class="tarjeta fila entra" style="background:var(--fill2);box-shadow:none;gap:10px"><${Icono} n="deshacer" t=${18} c="var(--muted)" /><span class="sub" style="color:var(--ink)">Devolución de la venta #${v.dev}${v.motivo ? ' · ' + v.motivo : ''}</span></div>`}
       <div class="tarjeta recibo-tarj" style=${v.anulada ? 'opacity:.75' : ''}>
         ${v.anulada && html`<span class="sello">ANULADA</span>`}
-        ${v.items.map(it => html`${fl(verQ(Math.abs(it.q), it.u) + ' × ' + it.n, D.m(it.q * (it.pLista != null ? it.pLista : it.p)))}${garantiaTxt(v, it) && html`<span class="sub faint" style="margin-top:-4px">${garantiaTxt(v, it)}</span>`}
+        ${v.items.map(it => html`${fl(verQ(Math.abs(it.q), it.u) + ' × ' + it.n, D.m(it.q * (it.pLista != null ? it.pLista : it.p)))}${armadoTxt(it) && html`<span class="sub faint" style="margin-top:-4px;font-size:12.5px;line-height:1.4">${armadoTxt(it)}</span>`}${garantiaTxt(v, it) && html`<span class="sub faint" style="margin-top:-4px">${garantiaTxt(v, it)}</span>`}
           ${it.pLista != null && Math.abs(it.pLista - it.p) > 1e-9 && fl(it.promo ? 'Promo ' + it.promo : it.desc ? 'Descuento ' + it.desc + ' %' : 'Descuento', '−' + D.m(it.q * (it.pLista - it.p)), 'color:var(--in-text, var(--in));font-size:13px')}`)}
         ${v.descuento > 0 && fl('Ahorraste', D.m(v.descuento), 'color:var(--in-text, var(--in));font-weight:600')}
         ${v.imp > 0 && !v.impDesglose && fl(v.impTxt, D.m(v.imp), 'color:var(--muted);font-size:13px')}
@@ -743,6 +743,7 @@ function Producto({ d, cerrar }) {
         <div class=${esPer ? '' : 'rejilla-2'} style="gap:10px">${enDolar && atable ? html`<div class="campo"><span>Precio</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(p)}</b></div>` : html`<label class="campo"><span>${esPer ? 'Precio mínimo (opcional)' : 'Precio' + (u && !FRACCIONES[u] ? ' por ' + u : '')}</span><input type="text" inputmode="decimal" value=${f.p} placeholder="0" onInput=${e => pon({ p: e.target.value })} /></label>`}${!esPer && (conLleva ? html`<div class="campo"><span>Costo</span><b class="num" style="min-height:52px;display:flex;align-items:center;font-size:18px">${D.m(co)}</b></div>` : html`<label class="campo"><span>Costo (opcional)</span><input type="text" inputmode="decimal" value=${f.c} placeholder="0" onInput=${e => pon({ c: e.target.value })} /></label>`)}</div>
         ${p > 0 && ((D.dual && !atable) || (!esPer && co > 0)) && html`<span class="sub entra num">${D.dual && !atable ? '= ' + D.st(p) : ''}${D.dual && !atable && !esPer && co > 0 ? ' · ' : ''}${!esPer && co > 0 && html`Ganas <b class=${p - co >= 0 ? 'in' : 'out'}>${D.m(p - co)}</b> por cada uno (${Math.round((p - co) / p * 100)} %)`}</span>`}
       </div>
+      ${conLleva && !(enDolar && atable) && html`<${AvisoMeta} precio=${p} costo=${co} onUsar=${v => pon({ p: coma(v) })} />`}
       ${(tipo === 'prod' || tipo === 'peso') && (T.mod('medidas') || tipo === 'peso') && html`<${Interruptor} on=${tipo === 'peso'} onCambio=${ponMedida} titulo="Se vende por peso o por partes" sub="Kilo, litro, metro, medio, cuarto…" />`}
       ${(tipo === 'elab' || tipo === 'per') && T.inv && (T.mod('personalizados') || tipo === 'per') && html`<div data-guia="tipo-info"><${Interruptor} on=${tipo === 'per'} onCambio=${ponArma} titulo="Se arma a la medida" sub="En cada venta eliges las bases y los extras" /></div>`}
       ${conLleva && html`<div class="campo entra" data-guia="lleva"><span>Lo que lleva</span><div class="pila" style="gap:12px">

@@ -4,6 +4,7 @@ import { numeroOrden, anticipoDe, ESTADOS_ORDEN, numeroCot, estadoCot, ESTADOS_C
 import { totales } from './pantallas/vender.js';
 import { iniciales } from './ui.js';
 import { telInternacional } from './paises.js';
+import { armadoTxt } from './carrito.js';
 import { esc, imgSegura } from './seguro.js';
 import { cargarPDF, nuevoPapel, membreteDe, montoEnLetras, textoTasa, papelDe, fechaHoraDoc } from './papel.js';
 
@@ -32,7 +33,7 @@ export function datosOrden(o, ctx) {
     recibida: fecha(o.t), cliente: cli.n, telCli: cli.tel || '', entrega: o.entrega ? fechaHora(o.entrega) : 'Por confirmar', resp,
     estado: o.estado === 'cancelada' ? 'Cancelada' : (ESTADOS_ORDEN.find(e => e.k === o.estado) || {}).n || '',
     que: o.que, det: o.det || '',
-    items: o.items.map(it => ({ n: it.n, q: it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
+    items: o.items.map(it => ({ n: it.n, sub: armadoTxt(it) && armadoTxt(it) !== (o.det || '').trim() ? armadoTxt(it) : '', q: it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
     impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(total), totalOtra: D.dual ? D.st(total) : '', bsN: D.dual ? total : 0, tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
     anticipo: ant > 0 ? D.m(ant) : '', saldo: D.m(saldo), saldoN: saldo,
     cond: n.condOrden != null ? n.condOrden : COND_ORDEN, papel: papelDe(P),
@@ -51,7 +52,7 @@ function datosCot(o, { S, P, D }) {
     datosNeg: [n.razon && n.razon !== n.nombre ? n.razon : '', n.fiscal ? P.fiscal[0] + ' ' + n.fiscal : '', n.dir || '', n.tel || ''].filter(Boolean).join(' · '),
     recibida: fecha(o.t), cliente: cli.n, telCli: cli.tel || o.tel || '', entrega: fecha(o.vence), resp: resp ? 'Atendió: ' + resp : '',
     estado: (ESTADOS_COT[estadoCot(o)] || [''])[0], que: '', det: o.nota || '',
-    items: o.items.map(it => ({ n: it.n, q: it.u ? String(it.q).replace('.', ',') + ' ' + it.u : it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
+    items: o.items.map(it => ({ n: it.n, sub: armadoTxt(it), q: it.u ? String(it.q).replace('.', ',') + ' ' + it.u : it.q, p: D.m(it.p), t: D.m(it.q * it.p) })),
     impTxt: tt.txt ? tt.txt + ': ' + D.m(tt.imp) : '', total: D.m(tt.total), totalOtra: D.dual ? D.st(tt.total) : '', bsN: D.dual ? tt.total : 0, tasa: D.dual ? (P.id === 'VE' ? 'Bs' : 'US$') : '',
     anticipo: '', saldo: D.m(tt.total), saldoN: tt.total,
     cond: n.condCot != null ? n.condCot : COND_COT, papel: papelDe(P),
@@ -81,8 +82,9 @@ export async function pdfOrden(o, ctx) {
     : { tit: o.tipo === 'pedido' ? 'Pedido' : 'Equipo o trabajo', filas: [[o.tipo === 'pedido' ? 'Qué pide' : 'Equipo o trabajo', x.que], ['Responsable', x.respN]] };
   pp.partes(cliente, der);
   if (x.det) pp.parrafo(o.cot ? 'Nota' : 'Detalles', x.det, { pt: 8.6 });
+  if (o.foto) await pp.foto('Diseño', o.foto);
   pp.tabla([{ t: 'N.º', w: 11, tenue: true }, { t: o.cot ? 'Descripción' : 'Trabajo o producto' }, { t: 'Cant.', w: 18, der: true }, { t: 'Precio unit.', w: 28, der: true }, { t: 'Importe', w: 28, der: true }],
-    x.items.map((it, i) => [String(i + 1), it.n, String(it.q), it.p, it.t]), { vacio: o.cot ? 'Sin productos' : 'Sin trabajos anotados todavía' });
+    x.items.map((it, i) => [String(i + 1), it.sub ? { v: it.n, sub: it.sub } : it.n, String(it.q), it.p, it.t]), { vacio: o.cot ? 'Sin productos' : 'Sin trabajos anotados todavía' });
   const filas = [];
   if (x.imp > 0.004) { filas.push([x.taxIncl ? 'Base imponible' : 'Subtotal', D.m(x.totalN - x.imp)]); x.desglose.filter(d => d.r).forEach(d => filas.push([P.tax[0] + ' (' + String(d.r).replace('.', ',') + ' %)', D.m(d.imp)])); }
   if (x.anticipo) { if (!filas.length) filas.push(['Total', x.total]); else filas.push(['Total', x.total]); filas.push(['Anticipo recibido', '−' + x.anticipo]); filas.push(['Saldo', x.saldo, 'fuerte']); if (x.totalOtra) filasBs(D, 'Saldo en ' + x.tasa, x.saldoN).forEach(f => filas.push(f.concat('bs'))); }
@@ -138,8 +140,9 @@ export function imprimirOrden(o, ctx) {
     <div class="imp-dos"><div><small>CLIENTE</small><dl>${fila(x.cliDocTipo === 'RIF' ? 'Razón social' : 'Nombre', x.cliente)}${fila(x.cliDocTipo, x.cliDoc)}${fila('Teléfono', x.telCli)}${fila('Dirección', x.cliDir)}</dl></div>
       <div><small>${o.cot ? 'DATOS DE LA OFERTA' : o.tipo === 'pedido' ? 'PEDIDO' : 'EQUIPO O TRABAJO'}</small><dl>${der}</dl></div></div>
     ${x.det ? `<div class="imp-que"><small>${o.cot ? 'NOTA' : 'DETALLES'}</small><span>${esc(x.det)}</span></div>` : ''}
+    ${o.foto && imgSegura(o.foto) ? `<div class="imp-que"><small>DISEÑO</small><img src="${esc(o.foto)}" alt="" class="imp-foto"></div>` : ''}
     <table><thead><tr><th class="imp-i">N.º</th><th>${o.cot ? 'Descripción' : 'Trabajo o producto'}</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th></tr></thead><tbody>
-      ${x.items.map((it, i) => `<tr><td class="imp-i">${i + 1}</td><td>${esc(it.n)}</td><td>${esc(it.q)}</td><td>${esc(it.p)}</td><td>${esc(it.t)}</td></tr>`).join('') || '<tr><td colspan="5">Sin trabajos anotados todavía</td></tr>'}</tbody></table>
+      ${x.items.map((it, i) => `<tr><td class="imp-i">${i + 1}</td><td>${esc(it.n)}${it.sub ? `<small class="imp-sub">${esc(it.sub)}</small>` : ''}</td><td>${esc(it.q)}</td><td>${esc(it.p)}</td><td>${esc(it.t)}</td></tr>`).join('') || '<tr><td colspan="5">Sin trabajos anotados todavía</td></tr>'}</tbody></table>
     <div class="imp-cierre"><div class="imp-letras"><b>Son:</b> ${esc(montoEnLetras(montoL, P) + ' (' + D.m(montoL) + ')')}${tasa ? `<p>${esc(tasa.nombre + ' del ' + tasa.fecha + ': ' + tasa.valor + '. El monto en Bs se calcula a la tasa del día del pago.')}</p>` : ''}</div>
       <div class="imp-tot">${tot.map(r => `<div class="${r[2] === 'f' ? 'imp-saldo' : r[2] === 'b' ? 'imp-bs' : ''}"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}</div></div>
     ${x.cond ? `<div class="imp-que"><small>CONDICIONES</small><p class="imp-cond">${esc(x.cond)}</p></div>` : ''}

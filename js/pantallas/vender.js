@@ -54,7 +54,8 @@ export function carritoConPrecios(cart, prods) {
 // la barra dice cuánto te cuesta y “Listo” vuelve al producto. { pid, n, ll, onListo(ll), onVolver }.
 // para: elegir los productos de una orden o una cotización con esta misma pantalla (sin la lupa).
 // { modo: 'orden' | 'cot', titulo, cart, onListo({ cart, items, tt }), onVolver }. “Listo” vuelve a la orden;
-// en la cotización “Siguiente” abre la hoja de cliente y vigencia.
+// en la cotización “Siguiente” abre la hoja de cliente y vigencia. editar: cambiar los productos de una cotización ya hecha
+// (“Listo · volver a la cotización”).
 export function Vender({ mesa, onListo, lleva, para } = {}) {
   const { S, P, T, D, tel, abrir, ir, suc, puede } = useApp();
   const [cartNormal, setCartRaw] = useState(carritoGuardado);
@@ -220,7 +221,7 @@ export function Vender({ mesa, onListo, lleva, para } = {}) {
   </div>`;
 
   const esCot = para && para.modo === 'cot';
-  const BotonCobrar = para ? html`<button type="button" class=${'btn toca crece' + (esCot && !n ? ' apagado' : '')} onClick=${cobrar}><${Icono} n=${esCot ? 'doc' : 'check'} t=${18} g=${2.6} />${esCot ? (n ? 'Siguiente · cliente y vigencia' : 'Toca lo que quiere el cliente') : 'Listo · volver a la orden'}</button>`
+  const BotonCobrar = para ? html`<button type="button" class=${'btn toca crece' + (esCot && !n ? ' apagado' : '')} onClick=${cobrar}><${Icono} n=${esCot ? 'doc' : 'check'} t=${18} g=${2.6} />${esCot ? (!n ? 'Toca lo que quiere el cliente' : para.editar ? 'Listo · volver a la cotización' : 'Siguiente · cliente y vigencia') : 'Listo · volver a la orden'}</button>`
     : lleva ? html`<button type="button" class="btn toca crece" onClick=${cobrar}><${Icono} n="check" t=${18} g=${2.6} />Listo · volver a ${lleva.n || 'el producto'}</button>` : mesa ? html`<button type="button" class="btn toca crece" onClick=${cobrar}><${Icono} n="check" t=${18} g=${2.6} />Listo · volver a ${nombreCuenta(mesa)}</button>` : html`<button type="button" data-tour="cobrar" class=${'btn toca crece' + (n ? '' : ' apagado')} onClick=${cobrar}>${n ? 'Cobrar ' + D.m(total) : 'Agrega ' + (T.inv ? 'productos' : 'servicios')}${!tel && n ? html` <span class="tecla" style="color:#fff;border-color:rgba(255,255,255,.4)">F12</span>` : null}</button>`;
   // Con cotizaciones: “Cotizar” al lado de cobrar (guarda la lista con precios para mandarla al cliente).
   const Boton = html`${cotActual && html`<div class="aviso-plan ambar entra"><${Icono} n="doc" t=${16} /><span class="crece">Vendiendo la cotización ${numeroCot(cotActual)}</span><button type="button" class="btn2 chico toca" onClick=${vaciar}>Quitar</button></div>`}
@@ -242,10 +243,10 @@ export function Vender({ mesa, onListo, lleva, para } = {}) {
     ${D.dual && html`<button type="button" class="pedido-tasa toca" aria-label="Ver y cambiar las tasas" onClick=${() => abrir('tasa')}>Tus precios · <span class="num">${(P.id === 'VE' ? 'Bs ' : P.s + ' ') + nf2(D.seg ? D.seg.v : D.tasa)}</span></button>`}</p>`;
   if (tel) return html`
     ${lleva ? html`<div class="fila entra cab-tel"><button type="button" class="volver-tel toca" aria-label="Volver al producto" onClick=${lleva.onVolver}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece corta">Lo que lleva</h1></div>`
-: para ? html`<div class="fila entra cab-tel"><button type="button" class="volver-tel toca" aria-label=${para.modo === 'cot' ? 'Volver a Cotizaciones' : 'Volver a la orden'} onClick=${para.onVolver}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece corta">${para.titulo}</h1><span class="pildora acento">${para.modo === 'cot' ? 'Cotizar' : 'Agregar'}</span></div>`
+: para ? html`<div class="fila entra cab-tel"><button type="button" class="volver-tel toca" aria-label=${para.modo === 'cot' ? 'Volver a Cotizaciones' : 'Volver a la orden'} onClick=${para.onVolver}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece corta">${para.titulo}</h1><span class="pildora acento">${para.modo === 'cot' && !para.editar ? 'Cotizar' : para.editar ? 'Cambiar' : 'Agregar'}</span></div>`
       : mesa ? html`<div class="fila entra cab-tel"><button type="button" class="volver-tel toca" aria-label="Volver a la mesa" onClick=${onListo}><${Icono} n="atras" t=${20} /></button><h1 class="titulo crece corta">${nombreCuenta(mesa)}</h1><span class="pildora acento">Agregar</span></div>`
       : html`<div class="fila entra"><h1 class="titulo crece">${T.vender === 'Pedido' ? 'Nuevo pedido' : T.vender === 'Cobrar' ? 'Cobrar' : 'Nueva venta'}</h1><${BotonAyuda} /></div>`}
-    <${CarroFlotante} n=${n} total=${total} visible=${!carroVisto} onVer=${() => tarjetaCarro.current && tarjetaCarro.current.scrollIntoView({ behavior: 'smooth', block: 'center' })} onCobrar=${cobrar} boton=${esCot ? 'Siguiente' : mesa || lleva || para ? 'Listo' : 'Cobrar'} pre=${lleva ? 'Te cuesta · ' : ''} cosa=${lleva ? 'cosa' : T.inv ? 'producto' : 'servicio'} />
+    <${CarroFlotante} n=${n} total=${total} visible=${!carroVisto} onVer=${() => tarjetaCarro.current && tarjetaCarro.current.scrollIntoView({ behavior: 'smooth', block: 'center' })} onCobrar=${cobrar} boton=${esCot && !para.editar ? 'Siguiente' : mesa || lleva || para ? 'Listo' : 'Cobrar'} pre=${lleva ? 'Te cuesta · ' : ''} cosa=${lleva ? 'cosa' : T.inv ? 'producto' : 'servicio'} />
     <${CabezaPegada}>
     <div class="pedido-cabeza">
     <div class="fila entra" style="gap:8px"><label class="buscador crece" style="background:var(--surface)"><${Icono} n="buscar" t=${16} c="var(--muted)" /><input type="search" value=${q} onInput=${e => setQ(e.target.value)} placeholder=${prods.length ? (T.mod('escaner') ? 'Buscar producto o código' : 'Buscar entre ' + prods.length) : 'Buscar'} aria-label="Buscar producto" /></label>

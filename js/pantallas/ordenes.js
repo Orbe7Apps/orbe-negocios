@@ -6,7 +6,7 @@ import { BotonAyuda, Volver } from '../ayuda.js';
 import { Frase } from '../guias.js';
 import { Escena } from './empezar.js';
 import { ESTADOS_ORDEN, numeroOrden, anticipoDe, ordenAbierta, ordenAtrasada, nuevaOrden, editarOrden, estadoOrden, notaOrden, avisadoOrden, anticipoOrden, entregarOrden, cancelarOrden, listaProductos, listaClientes, nuevoCliente, vender } from '../datos.js';
-import { Hoja, Icono, Chips, avisar, iniciales, TONOS, hora, fechaCorta, hace } from '../ui.js';
+import { Hoja, Icono, Chips, avisar, iniciales, TONOS, hora, fechaCorta, hace, FotoDiseno } from '../ui.js';
 import { buscar } from '../buscar.js';
 import { textosProducto } from './grupos.js';
 import { usePagos, useMonto, numero } from './pagos.js';
@@ -148,12 +148,12 @@ export function Orden({ d, cerrar }) {
   const { total, saldo } = useOrden();
   const o = S.ordenes.find(x => x.id === d.oid);
   const [txt, setTxt] = useState('');
-  const [anotar, setAnotar] = useState(false), [verTodo, setVerTodo] = useState(false), [mas, setMas] = useState(false);
+  const [anotar, setAnotar] = useState(false), [verTodo, setVerTodo] = useState(false), [mas, setMas] = useState(false), [verFoto, setVerFoto] = useState(false);
   const pdf = useRef(null), pdfDe = useRef(''), cierra = useRef(null);
   const ctx = { S, P, D };
   const pp = puede('ordenes');
   // El PDF se prepara apenas se abre la orden: así el teléfono deja compartirlo al tocar el botón.
-  const firma = o ? JSON.stringify([o.estado, o.items, o.que, o.det, o.entrega, o.resp, anticipoDe(o.id), S.negocio.logo ? S.negocio.logo.length : 0, S.negocio.condOrden]) : '';
+  const firma = o ? JSON.stringify([o.estado, o.items, o.que, o.det, o.entrega, o.resp, anticipoDe(o.id), S.negocio.logo ? S.negocio.logo.length : 0, S.negocio.condOrden, o.foto ? o.foto.length : 0]) : '';
   useEffect(() => { if (!o || pdfDe.current === firma) return; pdfDe.current = firma; pdf.current = null; pdfOrden(o, ctx).then(b => { if (pdfDe.current === firma) pdf.current = b; }).catch(() => {}); }, [firma]);
   useEffect(() => { if (o && d.entregar) avisar('Toca “Entregar” para cobrar y cerrar la orden'); }, []);
   if (!o) return null;
@@ -228,6 +228,7 @@ export function Orden({ d, cerrar }) {
         ${o.items.map(it => html`<div class="pila" style="gap:2px"><div class="fila num" style="gap:8px;font-size:14px;font-weight:600"><span class="crece corta">${it.q > 1 ? it.q + ' × ' : ''}${it.n}</span><span>${D.m(it.q * it.p)}</span></div>${it.pz && it.pz.length ? html`<span class="sub faint" style="font-size:12px;line-height:1.4">Lleva ${it.pz.map(z => String(Math.round(z.q * it.q * 1000) / 1000).replace('.', ',') + '× ' + z.n).join(' + ')}</span>` : null}</div>`)}
         ${!o.items.length && html`<span class="sub">Todavía no tiene qué cobrar: tócala en “Más” → “Editar orden”.</span>`}
         ${o.det && html`<div class="orden-nota">${o.det}</div>`}
+        ${o.foto && html`<button type="button" class=${'orden-foto toca' + (verFoto ? ' grande' : '')} aria-label=${verFoto ? 'Achicar la foto del diseño' : 'Ver la foto del diseño'} onClick=${() => setVerFoto(!verFoto)}><img src=${o.foto} alt="Diseño" draggable="false" /><span>Diseño</span></button>`}
       </div>
       <div class="orden-accs">
         <${Accion} ic="doc" t="PDF" fn=${enviar} />
@@ -271,8 +272,8 @@ export function NuevaOrden({ d, cerrar }) {
   const tipoBase = T.id === 'comida' || T.id === 'online' ? 'pedido' : 'trabajo';
   // Al volver de elegir los productos la orden sigue como se dejó (borrador).
   const B = d.borrador || null;
-  const [f, setF] = useState(() => B ? B.f : o0 ? { tipo: o0.tipo, cli: o0.cli, que: o0.que, det: o0.det || '', items: o0.items.map(it => Object.assign({}, it)), entrega: o0.entrega || 0, resp: o0.resp || '' }
-    : { tipo: d.tipo || tipoBase, cli: d.cli || '', que: d.que || '', det: d.det || '', items: (d.items || []).map(it => Object.assign({}, it)), entrega: enDias(1), resp: yo ? yo.id : '' });
+  const [f, setF] = useState(() => B ? B.f : o0 ? { tipo: o0.tipo, cli: o0.cli, que: o0.que, det: o0.det || '', foto: o0.foto || '', items: o0.items.map(it => Object.assign({}, it)), entrega: o0.entrega || 0, resp: o0.resp || '' }
+    : { tipo: d.tipo || tipoBase, cli: d.cli || '', que: d.que || '', det: d.det || '', foto: d.foto || '', items: (d.items || []).map(it => Object.assign({}, it)), entrega: enDias(1), resp: yo ? yo.id : '' });
   const pon = x => setF(v => Object.assign({}, v, x));
   const [qc, setQc] = useState(B ? B.qc : '');
   const [telNuevo, setTelNuevo] = useState(B ? B.telNuevo : '');
@@ -307,7 +308,7 @@ export function NuevaOrden({ d, cerrar }) {
     if (antV > 0 && !fp.ok) { avisar('Reparte el anticipo entre las formas de pago'); return; }
     if (antV > total + 0.004 && total > 0) { avisar('El anticipo es más que el total'); return; }
     if (!cid) cid = nuevoCliente({ n: qc.trim(), tel: telNuevo.trim() }).id;
-    const datos = { tipo: f.tipo, cli: cid, que: f.que.trim(), det: f.det.trim(), items: f.items.map(it => Object.assign({}, it, { n: it.n.trim() })), entrega: f.entrega || 0, resp: f.resp };
+    const datos = { tipo: f.tipo, cli: cid, que: f.que.trim(), det: f.det.trim(), foto: f.foto || '', items: f.items.map(it => Object.assign({}, it, { n: it.n.trim() })), entrega: f.entrega || 0, resp: f.resp };
     if (o0) { editarOrden(o0.id, datos); c(() => { avisar('Orden guardada'); abrir('orden', { oid: o0.id }); }); return; }
     const o = nuevaOrden(datos, antV > 0 ? fp.pagos() : null);
     c(() => { avisar(numeroOrden(o) + ' creada'); abrir('orden', { oid: o.id }); });
@@ -324,6 +325,7 @@ export function NuevaOrden({ d, cerrar }) {
       </div>
       <label class="campo"><span>${f.tipo === 'pedido' ? 'Qué te piden' : 'Qué se recibe y qué hay que hacer'}</span><input type="text" value=${f.que} placeholder=${f.tipo === 'pedido' ? 'Ej.: 3 tortas de cumpleaños' : 'Ej.: Laptop HP 15 — no enciende'} autocomplete="off" onInput=${e => pon({ que: e.target.value })} /></label>
       <label class="campo"><span>${f.tipo === 'pedido' ? 'Detalles del pedido' : 'Detalles y estado en que llega'} (opcional)</span><textarea rows="2" value=${f.det} placeholder=${f.tipo === 'pedido' ? 'Sabor, tamaño, dirección de envío…' : 'Con cargador. Rayón en la tapa. Clave de desbloqueo…'} onInput=${e => pon({ det: e.target.value })}></textarea></label>
+      ${(f.tipo === 'pedido' || f.foto) && html`<${FotoDiseno} foto=${f.foto} onCambio=${v => pon({ foto: v })} />`}
       <div class="campo"><span>${T.inv ? 'Trabajos, repuestos y productos' : 'Trabajos y servicios'}</span>
         <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:8px 12px;gap:0">
           ${hayProds && html`<div class="lista lineas">${f.items.map((it, i) => it.libre ? null : html`<div class="item entra" key=${it.pid + (it.vid || '') + i}>

@@ -573,6 +573,8 @@ html.en-recorrido .barra-sup { background: var(--bg); }
   .imp-regla { border-top: 1.6pt solid #17161f; border-bottom: .6pt solid #17161f; height: 3pt; }
   .imp-dos { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; } .imp-dos dl { grid-template-columns: 30mm 1fr; }
   .imp-que { display: flex; flex-direction: column; gap: 3px; } .imp-que span { color: #5c5a6b; white-space: pre-wrap; }
+  .imp-sub { display: block; margin-top: 2px; font-size: 8.5pt; color: #6b6977; line-height: 1.35; }
+  .imp-foto { display: block; max-width: 72mm; max-height: 72mm; border-radius: 2mm; object-fit: contain; }
   .zona-imprimir table { width: 100%; border-collapse: collapse; border-top: .75pt solid #17161f; border-bottom: .75pt solid #17161f; }
   .zona-imprimir th { text-align: left; font-size: 7pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; border-bottom: .75pt solid #17161f; }
   .zona-imprimir th, .zona-imprimir td { padding: 5px 6px; } .zona-imprimir th:nth-child(n+3), .zona-imprimir td:nth-child(n+3) { text-align: right; white-space: nowrap; }
@@ -1696,6 +1698,10 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .orden-cli { gap: 12px; padding: 14px 16px; }
 .orden-wa { background: var(--in-soft) !important; color: var(--in-text) !important; }
 .orden-nota { background: var(--fill2); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: var(--sub); white-space: pre-wrap; }
+.orden-foto { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--fill2); cursor: zoom-in; }
+.orden-foto img { display: block; width: 100%; height: 150px; object-fit: cover; animation: foto-entra .35s ease both; }
+.orden-foto.grande { cursor: zoom-out; } .orden-foto.grande img { height: auto; max-height: 70vh; object-fit: contain; }
+.orden-foto span { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(20,18,40,.55); }
 .orden-accs { display: flex; justify-content: center; gap: 6px; }
 .orden-acc { flex: 1; max-width: 86px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer; }
 .orden-acc i { width: 50px; height: 50px; border-radius: 17px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font-style: normal; }

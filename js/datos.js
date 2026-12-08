@@ -777,6 +777,11 @@ export function nuevaCotizacion(c) {
   cambiar(s => Object.assign({ cotizaciones: (s.cotizaciones || []).concat([cot]) }, nota(s, 'Creó la cotización ' + numeroCot(cot))));
   return cot;
 }
+// Cambiar los productos de una cotización que espera respuesta (mismo número, cliente y vigencia).
+export function cambiarProductosCot(cid, items, cart) {
+  const c0 = (S.cotizaciones || []).find(c => c.id === cid); if (!c0) return;
+  cambiar(s => Object.assign({ cotizaciones: s.cotizaciones.map(c => c.id === cid ? Object.assign({}, c, { items, cart, cambio: Date.now() }) : c) }, nota(s, 'Cambió los productos de la cotización ' + numeroCot(c0))));
+}
 export function marcarCotizacion(cid, estado, extra) {
   const c0 = (S.cotizaciones || []).find(c => c.id === cid); if (!c0) return;
   cambiar(s => Object.assign({ cotizaciones: s.cotizaciones.map(c => c.id === cid ? Object.assign({}, c, { estado, cuando: Date.now() }, extra || {}) : c) }, nota(s, (estado === 'aceptada' ? 'Vendió' : estado === 'rechazada' ? 'Marcó como no aceptada' : 'Reabrió') + ' la cotización ' + numeroCot(c0))));
@@ -1347,6 +1352,8 @@ export const promoAplica = (x, p) => (x.pids || []).includes(p.id) || (!!x.g && 
 // Costo de reponer hoy: si el negocio dice que sus costos siguen al dólar (países con dos monedas y moneda local principal),
 // el costo anotado se lleva a la tasa de hoy.
 export function costoReposicion(p) {
+  // Producto elaborado: su costo es lo que cuestan hoy las cosas que lleva (si sube la harina, sube su costo).
+  if (Array.isArray(p.ll) && p.ll.length) return Math.round(p.ll.reduce((a, z) => { const x = S.productos.find(y => y.id === z.k.split('~')[0]); return a + (x ? (Array.isArray(x.ll) && x.ll.length ? x.c || 0 : costoReposicion(x)) * z.q : 0); }, 0) * 10000) / 10000;
   const n = S.negocio; if (!n || !p.c) return p.c || 0;
   const local = n.pais !== 'VE' && !!pais(n.pais).usd2;
   return local && n.costoDolar && p.cT > 0 ? p.c * tasaDe() / p.cT : p.c;

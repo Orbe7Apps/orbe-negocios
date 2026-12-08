@@ -22,6 +22,10 @@ export const llevaDe = p => (p && Array.isArray(p.ll) && p.ll.length ? p.ll : nu
 export const costoLleva = (ll, prods) => Math.round((ll || []).reduce((a, z) => { const x = prods.find(y => y.id === z.k.split('~')[0]); return a + (x ? (x.c || 0) * z.q : 0); }, 0) * 10000) / 10000;
 const piezasLleva = (ll, prods) => ll.map(z => { const [pid, vid] = z.k.split('~'), x = prods.find(y => y.id === pid), v = varDe(x, vid); return { pid: z.k, n: x ? x.n + (v ? ' · ' + v.n : '') : '', q: z.q }; });
 
+// Lo que se armó a la medida (bases, extras y detalles), para que el cliente lo vea en el recibo y en el PDF.
+// Solo en lo armado a la medida: “Lo que lleva” de un producto elaborado (harina, huevos…) es interno y no sale.
+export const armadoTxt = it => (it && it.per && it.det ? String(it.det).trim() : '');
+
 // Mejor promoción para una línea (la que deja el precio más bajo).
 function promoDe(p, q, pLista, promos) {
   let mejor = null;
