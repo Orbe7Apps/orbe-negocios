@@ -12,14 +12,14 @@ const { chromium } = require('playwright');
     if (q.tabla !== 'registros') return { data: q.uno ? null : [], error: null };
     if (q.op === 'upsert') { q.filas.forEach(f => { reloj++; filas.set(f.col + '|' + f.id, Object.assign({}, JSON.parse(JSON.stringify(f)), { actualizado: new Date(1e12 + reloj * 1000).toISOString() })); }); return { data: null, error: null }; }
     let xs = [...filas.values()];
-    q.filtros.forEach(([op, k, v]) => { xs = xs.filter(x => op === 'eq' ? x[k] === v : op === 'in' ? v.includes(x[k]) : op === 'gt' ? x[k] > v : true); });
+    q.filtros.forEach(([op, k, v]) => { xs = xs.filter(x => op === 'eq' ? x[k] === v : op === 'in' ? v.includes(x[k]) : op === 'gt' ? x[k] > v : op === 'gte' ? x[k] >= v : true); });
     xs.sort((a, c) => a.actualizado < c.actualizado ? -1 : 1);
     if (q.limite) xs = xs.slice(0, q.limite);
     return { data: q.uno ? xs[0] || null : JSON.parse(JSON.stringify(xs)), error: null };
   };
   const falso = () => {
     const consulta = tabla => { const q = { tabla, filtros: [], op: 'select' }; const yo = {
-      select() { return yo; }, eq(k, v) { q.filtros.push(['eq', k, v]); return yo; }, in(k, v) { q.filtros.push(['in', k, v]); return yo; }, gt(k, v) { q.filtros.push(['gt', k, v]); return yo; },
+      select() { return yo; }, eq(k, v) { q.filtros.push(['eq', k, v]); return yo; }, in(k, v) { q.filtros.push(['in', k, v]); return yo; }, gt(k, v) { q.filtros.push(['gt', k, v]); return yo; }, gte(k, v) { q.filtros.push(['gte', k, v]); return yo; },
       order() { return yo; }, limit(n) { q.limite = n; return yo; }, range() { return yo; }, maybeSingle() { q.uno = true; return yo; },
       upsert(f) { q.op = 'upsert'; q.filas = f; return yo; }, delete() { q.op = 'delete'; return yo; },
       then(ok, no) { return window.__nube(q).then(ok, no); } }; return yo; };
