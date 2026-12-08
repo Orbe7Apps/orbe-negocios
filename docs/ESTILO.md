@@ -6,6 +6,8 @@ Orbe Negocios tiene que verse y sentirse como Orbe personal. Esta guía recoge l
 
 Se definen como variables en `:root` y cambian solas entre modo claro y oscuro: `prefers-color-scheme`, `data-theme="dark"` y `data-theme="light"`.
 
+Desde v203 el claro sigue la lógica del oscuro: fondo liso `#eeedf4` (sin manchas de color), burbujas blancas sólidas sin filo ni borde, sombra suave; barra del celular y menú de la computadora oscuros en los dos modos.
+
 | Variable | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `--bg` | `#f4f3fb` | `#0b0a14` | Fondo de la app |
