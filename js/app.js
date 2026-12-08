@@ -2,12 +2,11 @@
 import { html, render, useState, useEffect } from './lib/preact-htm.js';
 import { Ctx } from './ctx.js';
 import { iniciarTeclado } from './teclado.js';
-import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada, estadoCot } from './datos.js';
+import { iniciarDatos, useDatos, leer, cambiarNegocio, guardarTasa, guardarTasaExtra, tasaEuro, tasaDe, claveTasaPropia, usaEuro, diaClave, bajoMinimo, deudores, porPagar, perfilActual, salir, guardarPerfil, ordenAtrasada, estadoCot } from './datos.js';
 import { CorrerTutorial, Tutoriales } from './tutoriales.js';
 import { ChipTasa } from './pantallas/tasas.js';
 import { puede, rolDe } from './permisos.js';
 import { pais, dinero, leerTasa, TASAS_EXTRA } from './paises.js';
-import { enOtra as cobraEnOtra } from './pantallas/pagos.js';
 import { tipoNegocio } from './rubros.js';
 import { Icono, LogoOrbe, Avisos, iniciales, avisar, TONOS, Bandera, MarcaNegocio, useAtras } from './ui.js';
 import { Inicio } from './pantallas/inicio.js';
@@ -343,9 +342,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // Segunda tasa: la que usan las formas en Bs (Pago Móvil, Punto, Efectivo Bs) cuando no es la BCV. Si usan varias, la más usada.
 // Con ella salen todos los precios en Bs de la app; la BCV queda solo como dato.
 function segundaTasa(S, P) {
-  const tp = S.negocio.tasaPago || {}, cuenta = {};
-  S.negocio.pays.filter(m => cobraEnOtra(P, m) && tp[m]).forEach(m => { cuenta[tp[m]] = (cuenta[tp[m]] || 0) + 1; });
-  const k = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0]; if (!k) return null;
+  const k = claveTasaPropia(S); if (!k) return null;
   const v = tasaDe(k), x = (TASAS_EXTRA[P.id] || []).find(t => t.k === k);
   return { k, v, n: k === 'euro' ? 'BCV €' : 'tasa ' + (k === 'usdt' ? 'USDT' : x ? x.n.toLowerCase() : k) };
 }

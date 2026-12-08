@@ -266,6 +266,69 @@ alCambiar((antes, ahora) => {
   if (hubo) { guardarPend(); pronto(); }
 });
 
+// ---------- existencias entre aparatos ----------
+// Si dos aparatos venden sin internet, cada uno sube el producto entero y ganaba el último. Ahora se guarda, por
+// producto, la existencia que había en la nube la última vez que este aparato la vio (la “base”). Al subir se suma
+// lo que cambió aquí (aquí − base) a lo que hay en la nube: 10 en la nube, aquí se vendieron 2 y en el otro 3 → quedan 5.
+const baseClave = nid => 'orbe-nube-base-' + nid;
+const leerBases = nid => { try { return JSON.parse(localStorage.getItem(baseClave(nid)) || '{}') || {}; } catch (e) { return {}; } };
+const guardarBases = (nid, b) => { try { localStorage.setItem(baseClave(nid), JSON.stringify(b)); } catch (e) { /* sin espacio */ } };
+// Lo que cuenta de un producto: su existencia y la de cada variante (tallas, colores…).
+export function existencias(p) {
+  if (!p || p.q == null) return null;
+  const x = { q: Number(p.q) || 0 };
+  if (Array.isArray(p.vars) && p.vars.length) { x.v = {}; p.vars.forEach(v => { if (v && v.id != null) x.v[v.id] = Number(v.q) || 0; }); }
+  return x;
+}
+// El producto de aquí con la existencia juntada: nube + (aquí − base). Lo demás (nombre, precio…) queda como aquí.
+export function juntarExistencias(aqui, base, nube) {
+  const ea = existencias(aqui), en = existencias(nube);
+  if (!ea || !en || !base) return aqui;
+  const red = n => Math.round(n * 1000) / 1000;
+  if (ea.v && Array.isArray(aqui.vars)) {
+    const vars = aqui.vars.map(v => {
+      const b = base.v && base.v[v.id], n = en.v && en.v[v.id];
+      return b != null && n != null ? Object.assign({}, v, { q: red(n + (ea.v[v.id] || 0) - b) }) : v;
+    });
+    return Object.assign({}, aqui, { vars, q: red(vars.reduce((a, v) => a + (Number(v.q) || 0), 0)) });
+  }
+  return Object.assign({}, aqui, { q: red(en.q + ea.q - base.q) });
+}
+// Antes de subir: trae de la nube la existencia de los productos que cambiaron aquí y la junta.
+async function juntarConNube(c, nid, filas) {
+  const bases = leerBases(nid), prods = filas.filter(x => x.fila.col === 'productos' && !x.fila.borrado && bases[x.fila.id] && existencias(x.fila.datos));
+  for (let i = 0; i < prods.length; i += 100) {
+    const parte = prods.slice(i, i + 100);
+    const { data, error } = await c.from('registros').select('id, datos, borrado').eq('negocio_id', nid).eq('col', 'productos').in('id', parte.map(x => x.fila.id));
+    if (error) throw error;
+    const nube = new Map((data || []).filter(r => !r.borrado).map(r => [r.id, r.datos]));
+    parte.forEach(x => { const n = nube.get(x.fila.id); if (!n) return; const j = juntarExistencias(x.fila.datos, bases[x.fila.id], n); if (j !== x.fila.datos) { x.fila = Object.assign({}, x.fila, { datos: j }); x.junto = true; } });
+  }
+}
+// Lo que quedó en la nube pasa a ser la base; si se juntó con lo de otro aparato, también se ve aquí.
+function trasSubir(nid, subidas) {
+  const bases = leerBases(nid), cambio = [];
+  subidas.forEach(x => {
+    if (x.fila.col !== 'productos') return;
+    if (x.fila.borrado) { delete bases[x.fila.id]; return; }
+    const e = existencias(x.fila.datos); if (e) bases[x.fila.id] = e;
+    if (x.junto) cambio.push(x);
+  });
+  guardarBases(nid, bases);
+  if (cambio.length) aplicarRemoto(s => ({ productos: s.productos.map(p => {
+    const x = cambio.find(y => y.fila.id === String(p.id)); if (!x) return p;
+    // Si aquí se vendió algo mientras se subía, eso se suma encima (y se sube en la próxima vuelta).
+    return p === x.ref ? x.fila.datos : juntarExistencias(p, existencias(x.ref), x.fila.datos);
+  }) }));
+}
+// Lo que llega de otro aparato también es base.
+function basesDe(nid, filas) {
+  const ps = filas.filter(r => r.col === 'productos'); if (!ps.length) return;
+  const bases = leerBases(nid);
+  ps.forEach(r => { const e = !r.borrado && existencias(r.datos); if (e) bases[r.id] = e; else delete bases[r.id]; });
+  guardarBases(nid, bases);
+}
+
 // ---------- subir y bajar ----------
 const cursorClave = nid => 'orbe-nube-cursor-' + nid;
 let ocupado = false, reloj = 0, cadaRato = 0;
@@ -275,13 +338,17 @@ async function subir(c, nid) {
   if (!pend.size) return;
   const S = leer(), dv = idDispositivo(), filas = [], porClave = new Map();
   // Un mismo registro va una sola vez por subida (si se borró y se restauró con “Deshacer”, queda lo que hay ahora).
-  const agregar = (k, clave, fila) => { const ya = porClave.get(clave); if (ya) { ya.ks.push(k); ya.fila = fila; return; } const x = { k, ks: [k], fila }; porClave.set(clave, x); filas.push(x); };
+  const agregar = (k, clave, fila, ref) => { const ya = porClave.get(clave); if (ya) { ya.ks.push(k); ya.fila = fila; ya.ref = ref; return; } const x = { k, ks: [k], fila, ref }; porClave.set(clave, x); filas.push(x); };
   [...pend].forEach(k => {
     const [col, id] = k.split('|');
-    if (col === 'obj') { if (S[id] != null) agregar(k, 'obj|' + id, { negocio_id: nid, col: 'obj', id, datos: S[id], borrado: false, dispositivo: dv }); else pend.delete(k); return; }
+    if (col === 'obj') { if (S[id] != null) agregar(k, 'obj|' + id, { negocio_id: nid, col: 'obj', id, datos: S[id], borrado: false, dispositivo: dv }, S[id]); else pend.delete(k); return; }
     const el = (S[col] || []).find(y => idDe(col, y) === id);
-    agregar(k, col + '|' + id, { negocio_id: nid, col, id, datos: el || {}, borrado: !el, dispositivo: dv });
+    agregar(k, col + '|' + id, { negocio_id: nid, col, id, datos: el || {}, borrado: !el, dispositivo: dv }, el);
   });
+  await juntarConNube(c, nid, filas);
+  // Si algo cambió aquí mientras se subía, queda pendiente para la próxima vuelta (antes se perdía ese cambio).
+  const sigueIgual = x => { const S1 = leer(); if (x.fila.col === 'obj') return S1[x.fila.id] === x.ref; return (S1[x.fila.col] || []).find(y => idDe(x.fila.col, y) === x.fila.id) === x.ref; };
+  const listo = xs => { xs.forEach(x => { if (sigueIgual(x)) x.ks.forEach(k => pend.delete(k)); }); trasSubir(nid, xs); };
   // De a poco: lotes de hasta ~400 KB (las fotos y el logo pesan).
   let lote = [], peso = 0;
   const rechazados = [];
@@ -294,13 +361,12 @@ async function subir(c, nid) {
       for (const x of lote) {
         const { error: e1 } = await c.from('registros').upsert([x.fila], { onConflict: 'negocio_id,col,id' });
         if (e1 && !esSoloDueno(e1)) throw e1;
-        if (e1) rechazados.push(x.fila);
-        x.ks.forEach(k => pend.delete(k));
+        if (e1) { rechazados.push(x.fila); x.ks.forEach(k => pend.delete(k)); } else listo([x]);
       }
       guardarPend(); lote = []; peso = 0; return;
     }
     if (error) throw error;
-    lote.forEach(x => x.ks.forEach(k => pend.delete(k))); guardarPend(); lote = []; peso = 0;
+    listo(lote); guardarPend(); lote = []; peso = 0;
   };
   for (const x of filas) {
     const p = JSON.stringify(x.fila.datos).length;
@@ -336,7 +402,7 @@ async function bajar(c, nid) {
     if (!data || !data.length) break;
     // Lo que subió este mismo aparato ya está aquí; lo que tiene pendiente aquí manda (se sube después).
     const ajenos = data.filter(r => r.dispositivo !== dv && !pend.has(r.col + '|' + r.id) && !pend.has(r.col + '|' + r.id + '|x') && !(r.col === 'obj' && pend.has('obj|' + r.id)));
-    if (ajenos.length) aplicarRemoto(s => mezclar(s, ajenos));
+    if (ajenos.length) { basesDe(nid, ajenos); aplicarRemoto(s => mezclar(s, ajenos)); }
     cursor = data[data.length - 1].actualizado;
     try { localStorage.setItem(cursorClave(nid), cursor); } catch (e) { /* sin espacio */ }
     if (data.length < 500) break;
@@ -466,6 +532,7 @@ export async function bajarNegocio(nid) {
   ['ventas', 'abonos', 'gastos', 'movCaja', 'registro', 'citas'].forEach(k => { if (d[k]) d[k].sort((a, b) => (a.t || 0) - (b.t || 0)); });
   d.negocio = Object.assign({}, d.negocio, { nubeId: nid });
   pend.clear(); guardarPend();
+  guardarBases(nid, {}); basesDe(nid, (d.productos || []).map(p => ({ col: 'productos', id: String(p.id), datos: p, borrado: false })));
   const ok = await restaurar(d);
   if (!ok) throw new Error('No se pudo abrir ese negocio');
   try { localStorage.setItem(cursorClave(nid), new Date().toISOString()); } catch (e) { /* sin cursor */ }
