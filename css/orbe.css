@@ -1984,3 +1984,36 @@ button.pildora { border: 0; font: inherit; font-size: 12px; font-weight: 700; mi
 .sem-atr b { color: var(--out-text); }
 .sem-est { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--fill2); border-radius: 14px; padding: 10px 12px; }
 .sem-est-det { margin-top: 16px; padding: 12px 14px; }
+
+
+/* ---------- v203: modo claro con la misma lógica del oscuro (aprobado, opción A) ----------
+   Fondo liso de un solo tono, burbujas blancas sólidas que resaltan, sin filos ni bordes grises.
+   La barra del celular y el menú de la computadora siguen oscuros. El modo oscuro no cambia. */
+:root[data-theme="light"] { --bg: #eeedf4; --line: #e4e2ec; --surface2: #f7f6fb; --fill: rgba(25,23,47,.06); --fill2: rgba(25,23,47,.035);
+  --fondo: radial-gradient(1000px 480px at 80% -12%, rgba(116,102,242,.07), transparent 60%), var(--bg);
+  --tarj: #ffffff; --tarj-filo: 0 0 0 0 transparent;
+  --sombra-tarj: 0 1px 2px rgba(25,23,47,.04), 0 12px 28px -20px rgba(40,30,120,.28);
+  --shadow: 0 1px 2px rgba(25,23,47,.04), 0 12px 28px -20px rgba(40,30,120,.28);
+  --hoja-bg: #eeedf4; --grupo-bg: #ffffff; --grupo-sombra: 0 1px 2px rgba(25,23,47,.04); }
+:root[data-theme="light"] .tchip, :root[data-theme="light"] .tchip.pri { border-color: transparent; box-shadow: var(--sombra-tarj); }
+:root[data-theme="light"] .prod.tarj { border-color: transparent; box-shadow: var(--sombra-tarj); }
+:root[data-theme="light"] .prod.tarj.on { border-color: var(--accent); }
+:root[data-theme="light"] .segmento button.on, :root[data-theme="light"] .segmento.ancho button.on, :root[data-theme="light"] .tel .pedido-cabeza .segmento.ancho button.on { box-shadow: 0 1px 3px rgba(25,23,47,.1); }
+:root[data-theme="light"] .hero { box-shadow: 0 20px 40px -24px rgba(92,76,230,.6); }
+:root[data-theme="light"] .barra-sup .buscador, :root[data-theme="light"] .ayuda-sup .boton-ayuda, :root[data-theme="light"] .cab .boton-ayuda { box-shadow: var(--sombra-tarj); }
+:root[data-theme="light"] .pc .hoja { box-shadow: 0 30px 80px -14px rgba(20,16,60,.3); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme="dark"]) { --bg: #eeedf4; --line: #e4e2ec; --surface2: #f7f6fb; --fill: rgba(25,23,47,.06); --fill2: rgba(25,23,47,.035);
+  --fondo: radial-gradient(1000px 480px at 80% -12%, rgba(116,102,242,.07), transparent 60%), var(--bg);
+  --tarj: #ffffff; --tarj-filo: 0 0 0 0 transparent;
+  --sombra-tarj: 0 1px 2px rgba(25,23,47,.04), 0 12px 28px -20px rgba(40,30,120,.28);
+  --shadow: 0 1px 2px rgba(25,23,47,.04), 0 12px 28px -20px rgba(40,30,120,.28);
+  --hoja-bg: #eeedf4; --grupo-bg: #ffffff; --grupo-sombra: 0 1px 2px rgba(25,23,47,.04); }
+:root:not([data-theme="dark"]) .tchip, :root:not([data-theme="dark"]) .tchip.pri { border-color: transparent; box-shadow: var(--sombra-tarj); }
+:root:not([data-theme="dark"]) .prod.tarj { border-color: transparent; box-shadow: var(--sombra-tarj); }
+:root:not([data-theme="dark"]) .prod.tarj.on { border-color: var(--accent); }
+:root:not([data-theme="dark"]) .segmento button.on, :root:not([data-theme="dark"]) .segmento.ancho button.on, :root:not([data-theme="dark"]) .tel .pedido-cabeza .segmento.ancho button.on { box-shadow: 0 1px 3px rgba(25,23,47,.1); }
+:root:not([data-theme="dark"]) .hero { box-shadow: 0 20px 40px -24px rgba(92,76,230,.6); }
+:root:not([data-theme="dark"]) .barra-sup .buscador, :root:not([data-theme="dark"]) .ayuda-sup .boton-ayuda, :root:not([data-theme="dark"]) .cab .boton-ayuda { box-shadow: var(--sombra-tarj); }
+:root:not([data-theme="dark"]) .pc .hoja { box-shadow: 0 30px 80px -14px rgba(20,16,60,.3); }
+}
