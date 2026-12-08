@@ -182,7 +182,6 @@ export function Hoy() {
     ${Vendido}
     ${Tasas}
     ${Fichas}
-    ${veSemana(puede) && html`<${EstaSemana} i=${4} />`}
     ${Grafico}
     ${FraseHoy}
     <${AvisoPlan} />
@@ -209,7 +208,7 @@ export function Hoy() {
     </div>
     <${AvisoPlan} />
     <${PrimerosPasos} />
-    ${!S.ventas.length ? html`${FraseHoy}${veSemana(puede) && html`<${EstaSemana} i=${4} />`}<div class="entra" style="--i:4">${Pendientes}</div>` : html`<div class="dos-uno">
+    ${!S.ventas.length ? html`${FraseHoy}<div class="entra" style="--i:4">${Pendientes}</div>${veSemana(puede) && html`<${EstaSemana} i=${4} />`}` : html`<div class="dos-uno">
       <section class="tarjeta entra llena" style="--i:4">
         <div class="tarjeta-tit">Ventas de los últimos ${E && !suc ? '14' : '30'} días<button type="button" class="enlace-tasa toca" onClick=${() => ir('reportes')}>Reportes →</button></div>
         ${E && !suc
@@ -225,7 +224,7 @@ export function Hoy() {
             <div><span class="sub">Contra los ${n} días anteriores</span><b class="num" style=${{ color: q >= 0 ? 'var(--in)' : 'var(--out)' }}>${q > 0 ? '▲ ' : q < 0 ? '▼ ' : '= '}${Math.abs(q)} %</b><span class="sub faint">antes: ${D.m(antes)}</span></div>
           </div>`; })()}
       </section>
-      <div class="entra pila" style="--i:5;gap:14px">${FraseHoy}${veSemana(puede) && html`<${EstaSemana} i=${5} />`}${Pendientes}</div>
+      <div class="entra pila" style="--i:5;gap:14px">${FraseHoy}${Pendientes}${veSemana(puede) && html`<${EstaSemana} i=${5} />`}</div>
     </div>`}
     ${T.mod('cuotas') && puede('fiado') && html`<${PlanesHoy} />`}
     <${RecordatoriosHoy} />
