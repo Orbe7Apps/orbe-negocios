@@ -1414,6 +1414,7 @@ svg .f { fill: currentColor; fill-opacity: .16; stroke: none; }
 .vend-big { font-size: 38px; font-weight: 750; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; }
 .vend.con-meta .vend-big, .vend.con-meta .vend-eti { padding-right: 92px; }
 .vend-bs { font-size: 13.5px; color: rgba(255, 255, 255, .82); }
+.vend .sub, .mley .sub { color: rgba(255, 255, 255, .82); } /* v205: nada gris sobre la tarjeta morada */
 .vend-comp { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; }
 .vend-anis { position: absolute; right: 14px; top: 14px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .vend-ley { align-self: stretch; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: 14px; }
