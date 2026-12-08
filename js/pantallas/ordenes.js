@@ -299,11 +299,13 @@ export function NuevaOrden({ d, cerrar }) {
       onVolver: () => volver(f.items) }));
   };
   const hayProds = f.items.some(it => !it.libre), cosas = T.inv ? 'productos' : 'servicios';
+  // Textos de taller (equipo que se recibe, estado en que llega) solo en el rubro Taller; los demás, neutrales.
+  const taller = S.negocio.rubro === 'taller', ped = f.tipo === 'pedido';
   const perfiles = S.perfiles.filter(p => !p.inactivo && !p.borrado);
   const guardar = c => {
     let cid = f.cli;
     if (!cid && !qc.trim()) { avisar('Elige o escribe el cliente'); return; }
-    if (!f.que.trim()) { avisar(f.tipo === 'pedido' ? 'Escribe qué te piden' : 'Escribe qué te dejan o qué hay que hacer'); return; }
+    if (!f.que.trim()) { avisar(ped ? 'Escribe qué te piden' : taller ? 'Escribe qué te dejan o qué hay que hacer' : 'Escribe qué hay que hacer'); return; }
     if (f.items.some(it => !it.n.trim())) { avisar('Hay un trabajo sin nombre'); return; }
     if (antV > 0 && !fp.ok) { avisar('Reparte el anticipo entre las formas de pago'); return; }
     if (antV > total + 0.004 && total > 0) { avisar('El anticipo es más que el total'); return; }
@@ -323,10 +325,10 @@ export function NuevaOrden({ d, cerrar }) {
           ${sugeridos.length > 0 && html`<div class="lista entra">${sugeridos.map(x => html`<button type="button" key=${x.id} class="item toca" style="color:var(--ink)" onClick=${() => { pon({ cli: x.id }); setQc(''); }}><span class="crece">${x.n}</span><span class="sub">${x.tel || ''}</span></button>`)}</div>`}
           ${qc.trim() && !sugeridos.some(x => x.n.toLowerCase() === qc.trim().toLowerCase()) && html`<div class="tarjeta pila entra" style="box-shadow:none;background:var(--accent-soft);padding:10px 12px;gap:8px"><span class="sub" style="color:var(--ink)">Cliente nuevo: <b>${qc.trim()}</b></span><input type="tel" inputmode="tel" value=${telNuevo} placeholder="Teléfono (para avisarle por WhatsApp)" autocomplete="off" aria-label="Teléfono del cliente nuevo" onInput=${e => setTelNuevo(e.target.value)} /></div>`}`}
       </div>
-      <label class="campo"><span>${f.tipo === 'pedido' ? 'Qué te piden' : 'Qué se recibe y qué hay que hacer'}</span><input type="text" value=${f.que} placeholder=${f.tipo === 'pedido' ? 'Ej.: 3 tortas de cumpleaños' : 'Ej.: Laptop HP 15 — no enciende'} autocomplete="off" onInput=${e => pon({ que: e.target.value })} /></label>
-      <label class="campo"><span>${f.tipo === 'pedido' ? 'Detalles del pedido' : 'Detalles y estado en que llega'} (opcional)</span><textarea rows="2" value=${f.det} placeholder=${f.tipo === 'pedido' ? 'Sabor, tamaño, dirección de envío…' : 'Con cargador. Rayón en la tapa. Clave de desbloqueo…'} onInput=${e => pon({ det: e.target.value })}></textarea></label>
+      <label class="campo"><span>${ped ? 'Qué te piden' : taller ? 'Qué se recibe y qué hay que hacer' : 'Qué hay que hacer'}</span><input type="text" value=${f.que} placeholder=${ped ? 'Ej.: 3 tortas de cumpleaños' : taller ? 'Ej.: Laptop HP 15 — no enciende' : 'Ej.: Limpieza de oficina'} autocomplete="off" onInput=${e => pon({ que: e.target.value })} /></label>
+      <label class="campo"><span>${ped ? 'Detalles del pedido' : taller ? 'Detalles y estado en que llega' : 'Detalles'} (opcional)</span><textarea rows="2" value=${f.det} placeholder=${ped ? 'Sabor, tamaño, dirección de envío…' : taller ? 'Con cargador. Rayón en la tapa. Clave de desbloqueo…' : 'Dirección, medidas, lo que pidió el cliente…'} onInput=${e => pon({ det: e.target.value })}></textarea></label>
       ${(f.tipo === 'pedido' || f.foto) && html`<${FotoDiseno} foto=${f.foto} onCambio=${v => pon({ foto: v })} />`}
-      <div class="campo"><span>${T.inv ? 'Trabajos, repuestos y productos' : 'Trabajos y servicios'}</span>
+      <div class="campo"><span>${T.inv ? (taller ? 'Trabajos, repuestos y productos' : 'Trabajos y productos') : 'Trabajos y servicios'}</span>
         <div class="tarjeta pila" style="box-shadow:none;background:var(--fill2);padding:8px 12px;gap:0">
           ${hayProds && html`<div class="lista lineas">${f.items.map((it, i) => it.libre ? null : html`<div class="item entra" key=${it.pid + (it.vid || '') + i}>
             <span class="crece" style="display:flex;flex-direction:column;min-width:0"><b class="corta" style="font-size:14px;font-weight:600">${it.n}</b><span class="sub faint num">${D.m(it.p)}${it.u ? ' / ' + it.u : ' c/u'}</span></span>
@@ -345,7 +347,7 @@ export function NuevaOrden({ d, cerrar }) {
           </div>`)}
           <div class="pila" style="gap:10px;padding:10px 0 6px">
             ${prods.length > 0 && html`<button type="button" class="btn2 acento toca" data-guia="elegir-productos" style="min-height:50px;border-radius:25px;justify-content:center;gap:8px" onClick=${() => elegir(c)}><${Icono} n="grilla" t=${17} />${hayProds ? 'Agregar más ' + cosas : 'Elegir ' + cosas}</button>`}
-            <div class="chips" style="justify-content:center">${['Diagnóstico', 'Mano de obra', 'Revisión'].map(n => html`<button type="button" class="chip chico toca" onClick=${() => libre(n)}>+ ${n}</button>`)}<button type="button" class="chip chico toca" onClick=${() => libre('')}>+ Otro trabajo</button></div>
+            <div class="chips" style="justify-content:center">${(taller ? ['Diagnóstico', 'Mano de obra', 'Revisión'] : ['Mano de obra', 'Envío']).map(n => html`<button type="button" class="chip chico toca" onClick=${() => libre(n)}>+ ${n}</button>`)}<button type="button" class="chip chico toca" onClick=${() => libre('')}>+ Otro trabajo</button></div>
           </div>
           ${f.items.length > 0 && html`<div class="fila" style="padding:9px 0 3px"><span class="crece sub">Total</span><b class="num">${D.m(total)}</b></div>`}
         </div>
