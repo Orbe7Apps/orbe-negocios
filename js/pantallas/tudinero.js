@@ -35,7 +35,7 @@ function Estimado({ w, detalle }) {
   </div>`;
 }
 
-// Tarjeta de Hoy. En el celular va debajo de las fichas; en la computadora, a la derecha, encima de “Para hacer hoy”.
+// Tarjeta de Hoy. En el celular va debajo de las fichas; en la computadora, a la derecha, debajo de “Para hacer hoy”.
 export function EstaSemana({ i = 3 }) {
   const { D, S, T, abrir, puede, suc } = useApp();
   const w = semanaDinero({ suc, mods: modsSemana(T, puede) });
