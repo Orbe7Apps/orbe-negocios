@@ -111,6 +111,8 @@ export function monedaEfectivo(P, m) {
   if (/US\$|USD|Dólar|Efectivo \$/i.test(m)) return { cod: 'USD', s: 'US$', otra: true };
   return { cod: P.eur ? 'EUR' : COD[P.id] || 'USD', s: P.s, otra: false };
 }
+// Formas de pago que se cobran en la otra moneda (en Venezuela, las de bolívares).
+export const enOtra = (P, m) => P.id === 'VE' ? /Bs|Pago Móvil|Punto de venta/.test(m) : P.usd2 ? /USDT|US\$|Efectivo \$|Zelle|Binance/.test(m) : false;
 export const billetesDe = cod => BILLETES[cod] || BILLETES.USD;
 
 // Formato de dinero según el país. Los montos se guardan en la moneda principal del negocio

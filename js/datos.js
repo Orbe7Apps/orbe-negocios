@@ -1,7 +1,7 @@
 // Datos de Orbe Negocios. Todo se guarda primero en el aparato (funciona sin internet).
 // Regla de Orbe: si algo se daña al cargar, se aparta y nunca se borra.
 import { useState, useEffect } from './lib/preact-htm.js';
-import { pais, tipo, dinero, TASA_VE_RESPALDO, esDivisa, EUR_USD } from './paises.js';
+import { pais, tipo, dinero, TASA_VE_RESPALDO, esDivisa, EUR_USD, enOtra } from './paises.js';
 import { ROLES_BASE, PERMISOS, ROL_MESONERO } from './permisos.js';
 import { rubro, modulosDe } from './rubros.js';
 import { encadenar, revisar, firmaVenta, firmaRegistro, firmaCierre, sha256 } from './hash.js';
@@ -494,6 +494,30 @@ function tasaHoy(k) {
   if (k === 'euro') return (S.tasas.euro && S.tasas.euro.valor) || prin * EUR_USD;
   return (S.tasas[k] && S.tasas[k].valor) || prin;
 }
+// Tasa propia: la que el negocio eligió para cobrar en Bs en vez de la oficial (la que más usan sus formas de pago en Bs).
+// Con ella salen TODOS los Bs: precios, cobros y también los reportes. Vacío si cobra con la oficial (BCV).
+export function claveTasaPropia(s = S) {
+  if (!s || !s.negocio) return '';
+  const P = pais(s.negocio.pais); if (P.id !== 'VE' && !P.usd2) return '';
+  const tp = s.negocio.tasaPago || {}, cuenta = {};
+  (s.negocio.pays || []).filter(m => enOtra(P, m) && tp[m]).forEach(m => { cuenta[tp[m]] = (cuenta[tp[m]] || 0) + 1; });
+  return Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0] || '';
+}
+// Tasa propia de un día: la guardada ese día (o la última antes); si no hay, la de hoy en la misma proporción que la BCV de ese día.
+function tasaPropiaDelDia(k, t, bcv) {
+  const dia = diaClave(t), h = m('tp' + k + dia, () => { let v = 0, d0 = ''; (S.historialTasas || []).forEach(x => { if (x.f === k && x.dia <= dia && x.dia >= d0) { v = x.v; d0 = x.dia; } }); return v; });
+  return h || tasaHoy(k) * (bcv || tasaHoy()) / tasaHoy();
+}
+// Tasa con la que pasan a Bs los números de una venta, abono o gasto: la propia de su día si el negocio cobra con tasa propia;
+// si no, la BCV de su día. Las nuevas guardan la propia del momento (tb).
+export function tasaBsDe(x) {
+  const k = claveTasaPropia();
+  if (!k) return (x && x.tasa) || tasaDe();
+  if (x && x.tb > 0 && x.tbk === k) return x.tb;
+  return tasaPropiaDelDia(k, (x && x.t) || Date.now(), x && x.tasa);
+}
+// Lo que se guarda en cada venta, abono o gasto nuevo: la tasa propia de ese momento (si la hay).
+const conTasaPropia = (o, s = S) => { const k = claveTasaPropia(s); if (k) { o.tb = tasaHoy(k); o.tbk = k; } return o; };
 export const tasaMetodo = m => tasaDe(((S.negocio && S.negocio.tasaPago) || {})[m]);
 // Tasa del euro (bolívares o moneda local por euro). Si no se ha leído, se estima con el dólar.
 export const tasaEuro = () => tasaHoy('euro');
@@ -541,6 +565,7 @@ export function vender({ items, pagos, cli, suc, fiado, total: conImpuesto, igtf
   // Si el impuesto va aparte, el total cobrado es mayor que la suma de los productos.
   const total = conImpuesto || items.reduce((a, it) => a + it.q * it.p, 0);
   const venta = { id: id(), n: sigNumero(), t: Date.now(), items, total, pagos, cli: cli || '', suc: suc || S.negocio.sucursales[0], fiado: !!fiado, por: S.ajustes.perfil || '', tasa: S.tasa.valor || 0 };
+  conTasaPropia(venta);
   if (igtf) venta.igtf = igtf;
   if (orden) venta.orden = orden;
   if (S.negocio.euro) venta.tasaEur = tasaEuro();
@@ -582,6 +607,7 @@ export function devolver(vid, lineas, pagos, motivo, monto) {
 export function abonar(cli, pagos, nota, extra) {
   const v = pagos.reduce((a, p) => a + p.v, 0);
   const ab = Object.assign({ id: id(), t: Date.now(), cli, v, m: juntar(pagos), pagos, por: S.ajustes.perfil || '', tasa: S.tasa.valor || 0 }, extra || {});
+  conTasaPropia(ab);
   if (S.negocio.fiadoUsd) ab.fu = dolarDe(v);
   if (nota) ab.nota = nota;
   cambiar(s => ({ abonos: s.abonos.concat([ab]) }));
@@ -811,7 +837,7 @@ export function cancelarOrden(oid, motivo, anticipoComo) {
   }, nota(s, 'Canceló la orden ' + numeroOrden(o0) + (motivo ? ' (' + motivo + ')' : '') + (ant > 0 ? anticipoComo === 'devolver' ? ' · devolvió el anticipo' : ' · el anticipo quedó como saldo a favor' : ''))));
 }
 const conPagos = g => g.pagos && g.pagos.length ? Object.assign({}, g, { m: juntar(g.pagos) }) : g;
-export function anotarGasto(g) { cambiar(s => ({ gastos: repetirGastos(s.gastos.concat([Object.assign({ id: id(), t: Date.now(), suc: s.negocio.sucursales[0], por: s.ajustes.perfil || '', tasa: s.tasa.valor || 0 }, conPagos(g))])) })); }
+export function anotarGasto(g) { cambiar(s => ({ gastos: repetirGastos(s.gastos.concat([conTasaPropia(Object.assign({ id: id(), t: Date.now(), suc: s.negocio.sucursales[0], por: s.ajustes.perfil || '', tasa: s.tasa.valor || 0 }, conPagos(g)), s)])) })); }
 export function editarGasto(gid, g) { cambiar(s => ({ gastos: repetirGastos(s.gastos.map(x => x.id === gid ? Object.assign({}, x, conPagos(g)) : x)) })); }
 export function borrarGasto(gid) {
   const g = S.gastos.find(x => x.id === gid); if (!g) return;
@@ -1208,12 +1234,12 @@ export function resumen(desde, hasta, suc) {
     const porPago = {}, porHora = new Array(24).fill(0), porSuc = {}, porProd = {}, porPersona = {};
     let total = 0, vendido = 0, cost = 0, impuestos = 0, fiado = 0, totalAlt = 0, ganAlt = 0, repo = 0, totalEur = 0, ganEur = 0, abonosOrden = 0;
     // En Venezuela y Argentina: lo mismo en la otra moneda (Bs o US$) con la tasa del día de cada venta.
-    const ve = S.negocio.pais === 'VE', alt = (x, t) => ve ? x * (t || tasaDe()) : x / (t || tasaDe());
+    const ve = S.negocio.pais === 'VE', alt = (x, de) => ve ? x * tasaBsDe(de) : x / tasaBsDe(de);
     // En euros, con la tasa del euro de su día (o, si no se guardó, la del dólar de ese día por la relación de hoy).
     const rel = tasaEuro() / tasaDe(), eur = (x, v) => { const te = v.tasaEur || (v.tasa || tasaDe()) * rel; return ve ? x * (v.tasa || tasaDe()) / te : x / te; };
     const costoHoy = {}; S.productos.forEach(p => { costoHoy[p.id] = costoReposicion(p); });
     const entra = (x, t, de, sucX, por) => {
-      total += x; totalAlt += alt(x, de.tasa); totalEur += eur(x, de);
+      total += x; totalAlt += alt(x, de); totalEur += eur(x, de);
       porHora[new Date(t).getHours()] += x;
       porSuc[sucX] = (porSuc[sucX] || 0) + x;
       if (por != null) porPersona[por] = (porPersona[por] || 0) + x;
@@ -1223,7 +1249,7 @@ export function resumen(desde, hasta, suc) {
       const ant = v.pagos.reduce((a, p) => a + (POR_ABONOS.includes(p.m) ? p.v : 0), 0);
       const imp = impDe(v);
       vendido += v.total; cost += costo(v); impuestos += imp;
-      ganAlt += alt(v.total - imp - costo(v), v.tasa); ganEur += eur(v.total - imp - costo(v), v);
+      ganAlt += alt(v.total - imp - costo(v), v); ganEur += eur(v.total - imp - costo(v), v);
       entra(v.total - ant, v.t, v, v.suc, v.por || '');
       v.items.forEach(it => { repo += it.q * (it.p - (costoHoy[it.pid] != null ? costoHoy[it.pid] : it.c)); }); repo -= imp;
       fiado += fiadoDe(v);
@@ -1284,8 +1310,8 @@ export function deudores() {
   }).sort((a, b) => b.deuda - a.deuda));
 }
 export function porPagar() { return m('pp', () => S.gastos.filter(g => !g.pagado).sort((a, b) => a.vence - b.vence)); }
-// Un gasto en la otra moneda, con la tasa de su día.
-export const gastoAlt = g => S.negocio.pais === 'VE' ? g.v * (g.tasa || tasaDe()) : g.v / (g.tasa || tasaDe());
+// Un gasto en la otra moneda, con la tasa de su día (la propia, si el negocio cobra con tasa propia).
+export const gastoAlt = g => S.negocio.pais === 'VE' ? g.v * tasaBsDe(g) : g.v / tasaBsDe(g);
 export const gastoEur = g => { const t = g.tasa || tasaDe(), te = t * tasaEuro() / tasaDe(); return S.negocio.pais === 'VE' ? g.v * t / te : g.v / te; };
 export function gastosEntre(desde, hasta) { return m('ge' + desde + hasta, () => S.gastos.filter(g => g.pagado && g.t >= desde && g.t < hasta)); }
 // Productos que se venden por debajo de lo que cuesta reponerlos (o casi sin ganancia).

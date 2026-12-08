@@ -130,6 +130,8 @@ function Cobrar({ d, cerrar }) {
   const ultimaForma = (() => { for (let i = S.ventas.length - 1; i >= 0 && i >= S.ventas.length - 30; i--) { const v = S.ventas[i]; if (v.anulada || !v.pagos || !v.pagos.length) continue; const m0 = v.pagos[0].m; return S.negocio.pays.includes(m0) ? m0 : undefined; } })();
   const fp = usePagos(cobra, metodos, ultimaForma, m => P.id === 'VE' && S.negocio.igtf && esDivisa(m) ? 1.03 : 1);
   const [recibe, setRecibe] = useState(0);
+  // Con cuánto paga, escrito a mano (si no es ninguno de los billetes sugeridos). En la moneda de esa forma de pago.
+  const [recibeTxt, setRecibeTxt] = useState('');
   const [vueltoElegido, setVueltoEn] = useState(null);
   const [comoSaldo, setComoSaldo] = useState(false);
   // Con pagos combinados también se puede fiar solo una parte.
@@ -151,6 +153,8 @@ function Cobrar({ d, cerrar }) {
       billetesDe(monEf.cod).forEach(u => { const x = Math.ceil(t0 / u - 1e-9) * u; if (x > t0 + 1e-9 && !out.includes(x) && out.length < 4) out.push(x); });
       return out.sort((a, b) => a - b).map((x, i) => ({ v: i ? conv.de(x) : totalCobrar, ver: i ? monEf.s + ' ' + x.toLocaleString(P.loc) : 'Exacto' })); })()
     : D.billetes(totalCobrar).map((v, i) => ({ v, ver: i ? D.m(v) : 'Exacto' }));
+  // Al cambiar de forma de pago, lo escrito era en otra moneda: se borra.
+  useEffect(() => { setRecibeTxt(''); setRecibe(0); }, [fp.m]);
   const vueltoEn = vueltoElegido || (monEf && monEf.eur ? 'e' : monEf && monEf.otra ? 's' : 'p');
   const dado = recibe >= totalCobrar ? recibe : totalCobrar;
   const vuelto = efectivo ? D.redondo(dado - totalCobrar) : fp.vuelto;
@@ -180,7 +184,7 @@ function Cobrar({ d, cerrar }) {
     if (ahorro > 0) venta.descuento = ahorro;
     venta.recibido = vuelto > 0 ? totalCobrar + vuelto : 0; venta.imp = d.tt.imp; venta.impTxt = d.tt.txt; if (d.tt.desglose && d.tt.desglose.length > 1) venta.impDesglose = d.tt.desglose;
     if (vuelto > 0 && comoSaldo && cli) { venta.vueltoSaldo = vuelto; abonar(cli, [{ m: efectivo ? fp.m : (partes.find(p => esEfectivo(p.m)) || partes[0]).m, v: vuelto }], 'Vuelto como saldo a favor'); }
-    else if (vuelto > 0 && vueltoEn !== 'p') venta.vueltoEn = vueltoEn;
+    else if (vuelto > 0 && vueltoEn !== 'p') { venta.vueltoEn = vueltoEn; if (vueltoEn === 's') venta.vueltoTasa = tasaMetodo('Efectivo Bs'); }
     // Quién atendió va al final: guarda una copia de la venta y, si fuera antes, se perderían el IVA, el descuento y el vuelto.
     if (conPro && pro) guardarAtendio(venta.id, pro);
     d.onListo && d.onListo(venta);
@@ -230,7 +234,9 @@ function Cobrar({ d, cerrar }) {
       </div></div>`}
       ${!modoPlan && metodos.length > 1 && !fp.varias && html`<${Pista} id="dividir-pago"><span><b>Nuevo:</b> toca “Dividir pago” si te pagan con dos formas${puede('fiado') ? ' o dejan una parte fiada' : ''}.</span></${Pista}>`}
       ${efectivo && html`<div class="campo entra"><span>¿Con cuánto te paga?</span>
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opcionesPago.map(o => html`<button type="button" class=${'chip toca' + (Math.abs(o.v - dado) < 0.005 ? ' on' : '')} style="justify-content:center;padding:0 4px;color:var(--ink)" onClick=${() => setRecibe(o.v)}>${o.ver}</button>`)}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${opcionesPago.map(o => html`<button type="button" class=${'chip toca' + (!recibeTxt && Math.abs(o.v - dado) < 0.005 ? ' on' : '')} style="justify-content:center;padding:0 4px;color:var(--ink)" onClick=${() => { setRecibeTxt(''); setRecibe(o.v); }}>${o.ver}</button>`)}</div>
+        <input class="num" type="text" inputmode="decimal" autocomplete="off" data-guia="otro-monto" value=${recibeTxt} placeholder=${'Otro monto en ' + (monEf ? monEf.s : P.s)} aria-label="Con cuánto te paga, otro monto" onInput=${e => { const t = e.target.value, n = numero(t); setRecibeTxt(t); setRecibe(n > 0 ? D.redondo(conv ? conv.de(n) : n) : 0); }} />
+        ${recibeTxt && recibe > 0 && recibe < totalCobrar - 0.004 && html`<span class="sub num entra" style="color:var(--amber-text)">Falta ${conv ? monEf.s + ' ' + fmt2(conv.a(totalCobrar - recibe)) : D.m(totalCobrar - recibe)} para el total</span>`}
       </div>`}
       ${vuelto > 0 && html`<div class="pila entra" style="gap:8px">
         <div class="fila" style="border-radius:16px;background:var(--in-soft);padding:12px 14px"><span class="crece in" style="font-size:14px;font-weight:600">${comoSaldo ? 'Queda a favor del cliente' : 'Vuelto'}</span><span style="display:flex;flex-direction:column;align-items:flex-end"><${Monto} v=${comoSaldo ? vuelto : vueltoEn === 's' ? D.aOtra(vuelto, tasaMetodo('Efectivo Bs')) : vueltoEn === 'e' ? D.aEur(vuelto) : vuelto} f=${comoSaldo ? D.m : vueltoEn === 's' ? (x => (P.id === 'VE' ? 'Bs ' : 'US$ ') + fmt2(x)) : vueltoEn === 'e' ? (x => '€ ' + fmt2(x)) : D.m} clase="in" />${D.dual && !comoSaldo && html`<span class="sub num">${vueltoEn !== 'p' ? '= ' + D.m(vuelto) : '= ' + (P.id === 'VE' ? 'Bs ' : 'US$ ') + fmt2(D.aOtra(vuelto, tasaMetodo('Efectivo Bs')))}</span>`}</span></div>
@@ -276,7 +282,7 @@ function Recibo({ d, cerrar }) {
   const formas = v.pagos.map(p => p.m).filter((x, i, a) => a.indexOf(x) === i).join(' + ') || (v.fiado ? 'Fiado' : '');
   const nf2 = n => new Intl.NumberFormat(P.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const fl = (izq, der, st) => html`<div class="fila" style=${'justify-content:space-between;gap:10px;' + (st || '')}><span class="crece">${izq}</span><span class="num" style="flex:none">${der}</span></div>`;
-  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0))) : '';
+  const vuelto = v.recibido > 0 && !v.vueltoSaldo ? (v.vueltoEn === 's' ? (P.id === 'VE' ? 'Bs ' : 'US$ ') + nf2(D.aOtra(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.vueltoTasa || v.tasa)) : v.vueltoEn === 'e' ? '€ ' + nf2(D.aEur(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0), v.tasaEur)) : D.m(v.recibido - v.total - (v.igtf || 0) - (v.prop || 0))) : '';
   const verPagos = v.pagos.length > 1 || v.pagos.some(p => p.ref) || vuelto || v.vueltoSaldo > 0;
   return html`<${Hoja} titulo=${v.dev ? 'Devolución #' + v.n : 'Venta #' + v.n} onCerrar=${cerrar} contenido=${c => ({
     cuerpo: html`

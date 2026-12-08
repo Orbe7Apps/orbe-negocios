@@ -6,7 +6,7 @@ import { useApp } from '../ctx.js';
 import { Icono, Chips, Atajo, simbolo } from '../ui.js';
 import { tasaMetodo } from '../datos.js';
 import { CampoOpcion } from '../elegir.js';
-import { esElectronico, esEuro, TASAS_EXTRA } from '../paises.js';
+import { esElectronico, esEuro, TASAS_EXTRA, enOtra } from '../paises.js';
 
 export const conSimbolo = lista => lista.map(x => ({ v: x, n: html`<span class="simb"><${Icono} n=${simbolo(x)} t=${13} g=${2.2} /></span>${x}` }));
 // Lee lo que se escribe: “1.250,50”, “1250,5”, “1,5”, “0.125”. El punto es de miles solo si está en grupos de tres
@@ -20,7 +20,7 @@ export const numero = t => {
 export const esEfectivo = m => /Efectivo/.test(m);
 
 // Formas que normalmente se pagan en la otra moneda: en Venezuela, bolívares; en Argentina, dólares.
-export const enOtra = (P, m) => P.id === 'VE' ? /Bs|Pago Móvil|Punto de venta/.test(m) : P.usd2 ? /USDT|US\$|Efectivo \$|Zelle|Binance/.test(m) : false;
+export { enOtra };
 // Moneda en que se escribe un monto con esa forma de pago: principal ('p'), la otra ('s': Bs o US$) o euros ('e').
 export const monedaForma = (S, P, D, m) => D.dual && !!S.negocio.euro && esEuro(m) ? 'e' : D.dual && enOtra(P, m) ? 's' : 'p';
 // Nombre de la tasa con que se pasa a Bs esa forma de pago (vacío si es la principal).
