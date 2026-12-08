@@ -182,7 +182,6 @@ export function Hoy() {
     ${Vendido}
     ${Tasas}
     ${Fichas}
-    ${veSemana(puede) && html`<${EstaSemana} i=${4} />`}
     ${Grafico}
     ${FraseHoy}
     <${AvisoPlan} />

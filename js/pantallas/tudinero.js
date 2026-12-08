@@ -9,7 +9,8 @@ import { Icono, Hoja, explica } from '../ui.js';
 const DIA = 86400000;
 // Qué entra en la cuenta según las funciones del negocio y lo que puede ver la persona.
 export const modsSemana = (T, puede) => ({ cuotas: T.mod('cuotas') && puede('fiado'), ordenes: T.mod('ordenes') && puede('ordenes'), fiado: T.mod('fiado') && puede('fiado'), gastos: puede('gastos') });
-export const veSemana = puede => puede('gastos');
+// La ven quienes pueden ver gastos y también ganancias y reportes (“ver estadísticas”).
+export const veSemana = puede => puede('gastos') && puede('ganancias');
 const corto = t => new Date(t).toLocaleDateString('es', { weekday: 'short' }).replace('.', '');
 const largo = (t, i) => (i === 0 ? 'Hoy · ' : i === 1 ? 'Mañana · ' : '') + new Date(t).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(',', '');
 
