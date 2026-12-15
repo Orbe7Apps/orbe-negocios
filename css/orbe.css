@@ -1984,8 +1984,8 @@ button.pildora { border: 0; font: inherit; font-size: 12px; font-weight: 700; mi
 
 .sem-atr { font-size: 12px; margin-top: 4px; color: var(--out-text); }
 .sem-atr b { color: var(--out-text); }
-.sem-est { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--fill2); border-radius: 14px; padding: 10px 12px; }
-.sem-est-det { margin-top: 16px; padding: 12px 14px; }
+.sem-est { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; background: var(--fill2); border-radius: 14px; padding: 10px 14px; }
+.sem-est-det { justify-content: flex-start; margin-top: 16px; padding: 12px 14px; }
 
 
 /* ---------- v203: modo claro con la misma lógica del oscuro (aprobado, opción A) ----------

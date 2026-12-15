@@ -30,8 +30,8 @@ function Estimado({ w, detalle }) {
   if (!(w.estimado > 0)) return null;
   return html`<div class=${'sem-est' + (detalle ? ' sem-est-det' : '')}>
     <span class="ic t-azu" style="width:34px;height:34px;border-radius:11px;flex:none"><${Icono} n="grafico" t=${17} /></span>
-    <span class="crece" style="display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left"><b style="font-size:14px;font-weight:600">${detalle ? 'Ventas que podrías hacer' : 'Podrías vender'}</b>${ex && html`<span class="sub">${detalle ? 'Lo que sueles vender en 7 días, según tus últimos ' + w.diasBase + ' días. Es un cálculo: no se suma.' : 'Cálculo · no se suma'}</span>`}</span>
-    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none"><b class="num" style="font-size:14px">~${D.m(w.estimado)}</b><span class="pildora sem-pil t-azu">Estimado</span></span>
+    <span style=${'display:flex;flex-direction:column;gap:1px;min-width:0;' + (detalle ? 'flex:1;text-align:left' : 'align-items:center;text-align:center')}><b style="font-size:14px;font-weight:600">${detalle ? 'Ventas que podrías hacer' : 'Podrías vender'}</b>${ex && html`<span class="sub">${detalle ? 'Lo que sueles vender en 7 días, según tus últimos ' + w.diasBase + ' días. Es un cálculo: no se suma.' : 'Cálculo · no se suma'}</span>`}</span>
+    <span style=${'display:flex;flex-direction:column;gap:3px;flex:none;' + (detalle ? 'align-items:flex-end' : 'align-items:center')}><b class="num" style="font-size:14px">~${D.m(w.estimado)}</b><span class="pildora sem-pil t-azu">Estimado</span></span>
   </div>`;
 }
 
