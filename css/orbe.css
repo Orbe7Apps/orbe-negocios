@@ -784,7 +784,7 @@ html.en-recorrido .nav-tel { background: var(--oscuro); }
 .herramientas button b { font-weight: 600; }
 .herramientas em { position: absolute; top: 6px; right: 10px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; background: var(--out); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
 .pc .herramientas { display: flex; gap: 8px; } .pc .herramientas button { flex-direction: row; padding: 6px 12px 6px 6px; border-radius: 18px; font-size: 13px; } .pc .herramientas button span { width: 28px; height: 28px; border-radius: 9px; }
-.segmento.ancho { display: flex; } .tel .segmento.ancho { width: 100%; } .tel .segmento.ancho button { flex: 1; padding: 0 6px; }
+.segmento.ancho { display: flex; width: 100%; } .segmento.ancho button { flex: 1; padding: 0 6px; }
 .segmento.ancho { background: var(--fill); } .segmento.ancho button { color: var(--muted); } .segmento.ancho button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(25, 23, 47, .12); }
 .resumen-inv { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px; font-size: 13px; color: var(--muted); }
 .resumen-inv b { color: var(--ink); }
@@ -1000,11 +1000,13 @@ details.avanzado[open] summary::after { transform: rotate(180deg); }
 .srv-cita .marca-check { position: absolute; left: 12px; top: 12px; width: 20px; height: 20px; border-radius: 7px; }
 .srv-cita.on { border-color: var(--accent); background: var(--accent-soft); }
 .srv-cita.on .marca-check { background: var(--accent); border-color: var(--accent); }
-.pros-cita { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
-.pro-cita { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; padding: 8px 6px; border: 1.5px solid transparent; border-radius: 18px; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; }
+.pros-cita { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 2px; }
+.pros-cita > :first-child { margin-left: auto; }
+.pros-cita > :last-child { margin-right: auto; }
+.pro-cita { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; padding: 6px; border: 0; border-radius: 18px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
 .pro-cita .logo { width: 44px; height: 44px; font-size: 15px; transition: transform .25s var(--spring); }
-.pro-cita.on { border-color: var(--accent); background: var(--accent-soft); }
-.pro-cita.on .logo { transform: scale(1.06); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+.pro-cita.on { color: var(--ink); font-weight: 700; }
+.pro-cita.on .logo { transform: scale(1.06); box-shadow: 0 0 0 3px var(--hoja-bg, var(--surface)), 0 0 0 5px var(--accent); }
 .horas-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
 .resumen-cita { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 4px 4px; color: var(--muted); }
 .resumen-cita b { color: var(--ink); }

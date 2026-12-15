@@ -247,6 +247,10 @@ export function NuevaCita({ d, cerrar }) {
   const [f, setF] = useState(c0 && !c0.bloq ? { nom: c0.nom, tel: c0.tel || '', cli: c0.cli || '', srv: c0.srv.slice(), pro: c0.pro || '', dia: dia0, min: Math.round((c0.t - dia0) / 60000), nota: c0.nota || '' }
     : { nom: '', tel: '', cli: '', srv: [], pro: d.pro || (pros.length === 1 ? pros[0].id : (pros[0] || {}).id || ''), dia: dia0, min: null, nota: '' });
   const pon = o => setF(x => Object.assign({}, x, o));
+  const [durManual, setDurManual] = useState(() => c0 && !c0.bloq && c0.dur ? c0.dur : null);
+  const [durTxt, setDurTxt] = useState(() => c0 && !c0.bloq && c0.dur ? String(c0.dur) : '');
+  const [editDur, setEditDur] = useState(false);
+  const [otraDurC, setOtraDurC] = useState(false);
 
   // Estado para “Bloquear hora”.
   const hIniBase = horarioDe(S, d.pro || '');
@@ -273,7 +277,8 @@ export function NuevaCita({ d, cerrar }) {
   };
 
   const elegidos = f.srv.map(id => srvs.find(p => p.id === id)).filter(Boolean);
-  const dur = Math.max(30, elegidos.reduce((a, p) => a + (p.dur || 30), 0));
+  const durAuto = Math.max(30, elegidos.reduce((a, p) => a + (p.dur || 30), 0));
+  const dur = durManual != null && durManual >= 15 ? durManual : durAuto;
   const total = elegidos.reduce((a, p) => a + p.p, 0);
   // Clientes que se parecen a lo escrito.
   const sug = f.nom.trim().length >= 2 && !f.cli ? S.clientes.filter(x => !x.borrado && normal(x.n).includes(normal(f.nom.trim()))).slice(0, 4) : [];
@@ -336,7 +341,15 @@ export function NuevaCita({ d, cerrar }) {
       ${sug.length > 0 && html`<div class="chips entra">${sug.map(x => html`<button type="button" key=${x.id} class="chip chico toca" onClick=${() => pon({ nom: x.n, tel: x.tel || f.tel, cli: x.id })}><${Icono} n="personas" t=${13} />${x.n}</button>`)}</div>`}
       <label class="campo"><span class="sr">Teléfono</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="Teléfono (para avisarle por WhatsApp)" autocomplete="off" onInput=${e => pon({ tel: e.target.value })} /></label>
 
-      <div class="paso-cita"><span class="paso-n">2</span><b>¿Qué se va a hacer?</b>${elegidos.length > 0 && html`<span class="sub">${dur} min · ${D.m(total)}</span>`}</div>
+      <div class="paso-cita"><span class="paso-n">2</span><b>¿Qué se va a hacer?</b>${elegidos.length > 0 && html`<button type="button" class="chip chico toca" onClick=${() => setEditDur(!editDur)}>${dur} min · ${D.m(total)}${durManual != null ? ' · manual' : ' · cambiar'}</button>`}</div>
+      ${(editDur || durManual != null) && html`<div class="campo entra"><span>Duración de la cita${durManual == null ? ' (automática)' : ' (manual)'}</span>
+        <div class="chips">
+          ${[15, 30, 45, 60, 90, 120].map(m => html`<button type="button" key=${m} class=${'chip chico toca' + (!otraDurC && dur === m && durManual != null ? ' on' : '')} onClick=${() => { setOtraDurC(false); setDurManual(m); setDurTxt(String(m)); pon({ min: null }); }}>${m >= 60 ? (m === 60 ? '1 hora' : m === 90 ? '1 h 30' : '2 horas') : m + ' min'}</button>`)}
+          <button type="button" class=${'chip chico toca' + (otraDurC ? ' on' : '')} onClick=${() => { setOtraDurC(!otraDurC); if (!otraDurC) setDurTxt(durManual != null ? String(durManual) : String(dur)); }}>Otra</button>
+          ${durManual != null && html`<button type="button" class="chip chico toca" onClick=${() => { setOtraDurC(false); setDurManual(null); setDurTxt(''); pon({ min: null }); }}>Automática (${durAuto} min)</button>`}
+        </div>
+        ${otraDurC && html`<label class="campo entra"><span>Minutos</span><input class="num" type="text" inputmode="numeric" value=${durTxt} placeholder="Ej.: 75" autocomplete="off" onInput=${e => { const s = String(e.target.value).replace(/\D/g, ''); setDurTxt(s); const v = Number(s) || 0; setDurManual(v >= 15 ? v : null); pon({ min: null }); }} /></label>`}
+      </div>`}
       ${!srvs.length && html`<div class="tarjeta pila" style="box-shadow:none;background:var(--amber-soft);gap:8px"><b style="font-size:14px">Primero agrega tus servicios</b><span class="sub">Así la cita sabe cuánto dura y cuánto cobrar.</span><button type="button" class="btn2 chico lleno toca" style="align-self:center" onClick=${() => c(() => abrir('sugerencias'))}>Agregar lo típico</button></div>`}
       ${srvs.length > 0 && html`<div class="servicios-cita">${srvs.map(p => { const on = f.srv.includes(p.id); return html`
         <button type="button" key=${p.id} class=${'srv-cita toca' + (on ? ' on' : '')} aria-pressed=${on ? 'true' : 'false'} onClick=${() => pon({ srv: on ? f.srv.filter(x => x !== p.id) : f.srv.concat([p.id]) })}>
