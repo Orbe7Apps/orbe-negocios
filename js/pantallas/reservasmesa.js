@@ -96,7 +96,7 @@ export function NuevaReserva({ d, cerrar }) {
   const r0 = d.rid ? reservaDe(d.rid) : null;
   const base = () => { const x = new Date(d.dia || Date.now()); x.setHours(20, 0, 0, 0); return x.getTime(); };
   const [f, setF] = useState(r0 ? { nom: r0.nom, tel: r0.tel || '', t: r0.t, pers: r0.pers || 2, mesa: r0.mesa || '', nota: r0.nota || '', cli: r0.cli || '' } : { nom: '', tel: '', t: base(), pers: 2, mesa: '', nota: '', cli: '' });
-  const pon = o => setF(Object.assign({}, f, o));
+  const pon = o => setF(x => Object.assign({}, x, o));
   const conf = confMesas(S), todas = [].concat(...conf.zonas.map(mesasDe));
   // Libre a esa hora: ninguna otra reserva pendiente de la misma mesa a menos de 2 horas.
   const ocupada = m => reservasDe(S).some(r => r.id !== (r0 && r0.id) && r.est === 'pend' && r.mesa === m && Math.abs(r.t - f.t) < 2 * 60 * MIN);

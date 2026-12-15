@@ -843,6 +843,7 @@ function NuevoCliente({ d, cerrar }) {
   const { S, D, P, abrir } = useApp();
   const c0 = d.cid ? S.clientes.find(x => x.id === d.cid) : null;
   const [f, setF] = useState(c0 ? { n: c0.n, doc: c0.doc || '', tel: c0.tel || '', tipo: c0.tipo || 'persona', consent: !!c0.consent } : { n: '', doc: '', tel: '', tipo: 'persona', consent: false });
+  const pon = o => setF(x => Object.assign({}, x, o));
   const permiso = f.consent ? { consent: (c0 && c0.consent) || Date.now() } : { consent: 0 };
   const ve = P.id === 'VE', nDoc = ve ? (f.tipo === 'empresa' ? 'RIF' : 'Cédula o RIF') : 'Documento de identidad';
   const guardar = c => {
@@ -869,11 +870,11 @@ function NuevoCliente({ d, cerrar }) {
     c(() => abrir('confirmar', { deshacer: 'Cliente borrado', titulo: '¿Borrar a ' + c0.n + '?', texto: 'Se borran su nombre, su identificación y su teléfono, y ya no sale en tu lista. Sus compras se quedan en los reportes sin sus datos personales.', boton: 'Sí, borrar sus datos', si: () => { anonimizarCliente(c0.id); avisar('Datos del cliente borrados'); } }));
   };
   return html`<${Hoja} titulo=${c0 ? 'Editar cliente' : 'Nuevo cliente'} onCerrar=${cerrar} contenido=${c => ({
-    cuerpo: html`<label class="campo"><span>Nombre</span><input type="text" value=${f.n} onInput=${e => setF(Object.assign({}, f, { n: e.target.value }))} autocomplete="name" /></label>
-      <label class="campo"><span>${nDoc}</span><input type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" value=${f.doc} placeholder=${ve ? (f.tipo === 'empresa' ? 'J-12345678-9' : 'V-12345678') : ''} onInput=${e => setF(Object.assign({}, f, { doc: e.target.value }))} onBlur=${e => setF(Object.assign({}, f, { doc: docLimpio(e.target.value) }))} /></label>
-      <label class="campo"><span>WhatsApp</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-555-1234" onInput=${e => setF(Object.assign({}, f, { tel: e.target.value }))} /></label>
-      ${S.negocio.escala === 'empresa' && html`<div class="campo"><span>Es</span><${Chips} opciones=${[{ v: 'persona', n: 'Persona' }, { v: 'empresa', n: 'Empresa' }]} valor=${f.tipo} onCambio=${v => setF(Object.assign({}, f, { tipo: v }))} /></div>`}
-      <${Interruptor} on=${f.consent} onCambio=${v => setF(Object.assign({}, f, { consent: v }))} titulo="Aceptó que guardemos sus datos" sub="Para enviarle recibos y recordatorios." />`,
+    cuerpo: html`<label class="campo"><span>Nombre</span><input type="text" value=${f.n} onInput=${e => pon({ n: e.target.value })} autocomplete="name" /></label>
+      <label class="campo"><span>${nDoc}</span><input type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" value=${f.doc} placeholder=${ve ? (f.tipo === 'empresa' ? 'J-12345678-9' : 'V-12345678') : ''} onInput=${e => pon({ doc: e.target.value })} onBlur=${e => pon({ doc: docLimpio(e.target.value) })} /></label>
+      <label class="campo"><span>WhatsApp</span><input type="tel" inputmode="tel" value=${f.tel} placeholder="0414-555-1234" onInput=${e => pon({ tel: e.target.value })} /></label>
+      ${S.negocio.escala === 'empresa' && html`<div class="campo"><span>Es</span><${Chips} opciones=${[{ v: 'persona', n: 'Persona' }, { v: 'empresa', n: 'Empresa' }]} valor=${f.tipo} onCambio=${v => pon({ tipo: v })} /></div>`}
+      <${Interruptor} on=${f.consent} onCambio=${v => pon({ consent: v })} titulo="Aceptó que guardemos sus datos" sub="Para enviarle recibos y recordatorios." />`,
     pie: html`<button type="button" class="btn toca" onClick=${() => guardar(c)}>Guardar</button>${c0 ? html`<div class="rejilla-2">${Pie2('Exportar sus datos', () => exportarCliente(c0))}${Pie2('Borrar cliente', () => borrar(c), 'rojo')}</div>` : null}`
   })} />`;
 }
