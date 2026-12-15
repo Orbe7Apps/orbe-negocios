@@ -75,7 +75,7 @@ export function Hoy() {
   // Empleados que olvidaron su PIN: el dueño (o quien maneja el equipo) les pone uno nuevo.
   if (puede('equipo')) (S.solicitudes || []).filter(x => x.tipo === 'pin' && x.estado === 'abierta').forEach(x => { const p = S.perfiles.find(y => y.id === x.pid); if (p) pendientes.unshift({ i: 'candado', t: 't-amb', txt: p.n.split(' ')[0] + ' olvidó su PIN', sub: ex ? 'Toca para ponerle uno nuevo' : '', go: () => abrir('pin', { pid: p.id }) }); });
   // Agenda: la próxima cita del día (y quién está esperando).
-  const citasHoy = T.mod('agenda') ? citasDelDia(S, hoy0) : [];
+  const citasHoy = T.mod('agenda') ? citasDelDia(S, hoy0).filter(c => !c.bloq) : [];
   if (citasHoy.length) {
     const espera = citasHoy.filter(c => c.estado === 'llego'), prox = citasHoy.find(c => c.estado === 'pendiente' && c.t > Date.now() - 15 * 60000);
     if (espera.length) pendientes.unshift({ i: 'personas', t: 't-amb', txt: espera.length + (espera.length === 1 ? ' cliente esperando' : ' clientes esperando'), sub: espera.map(c => c.nom.split(' ')[0]).join(', '), go: () => abrir('cita', { cid: espera[0].id }) });

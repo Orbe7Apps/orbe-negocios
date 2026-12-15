@@ -29,7 +29,7 @@ export function recordatorios(S, T, P, D, ahora = Date.now()) {
   const prods = listaProductos();
   const add = r => { if (!env[r.k] && r.tel) out.push(r); };
   // Citas: un día antes (de 2 a 30 horas antes) y una hora antes (en los próximos 90 minutos).
-  (S.citas || []).filter(c => c.estado === 'pendiente' && c.t > ahora).forEach(c => {
+  (S.citas || []).filter(c => !c.bloq && c.estado === 'pendiente' && c.t > ahora).forEach(c => {
     const falta = c.t - ahora, srv = (c.srv || []).map(id => (prods.find(p => p.id === id) || {}).n).filter(Boolean).join(' + ');
     const cli = S.clientes.find(x => x.id === c.cli) || {}, tel = c.tel || cli.tel || '', nom = c.nom || cli.n || '';
     if (usa(tipo('cita1h')) && falta <= 1.5 * H) add({ k: 'c1h:' + c.id, tipo: 'cita1h', quien: nom, tel, cuando: c.t, sub: 'Cita hoy a las ' + hora(c.t),

@@ -794,14 +794,23 @@ export function borrarCotizacion(cid) {
 export function guardarAtendio(vid, pro) { cambiar(s => ({ ventas: s.ventas.map(v => v.id === vid ? Object.assign({}, v, { pro }) : v) })); }
 // ---------- citas (agenda) ----------
 // Una cita: cuándo (t), cuánto dura (dur, minutos), qué servicios (srv), con quién (pro) y para quién (cli o nom + tel).
+// Si lleva bloq: 1 es un horario ocupado/bloqueado (no suma a citas ni dinero; se libera con Deshacer).
 export const ESTADOS_CITA = { pendiente: 'Por llegar', llego: 'En espera', atendida: 'Atendida', cancelada: 'Cancelada', falto: 'No vino' };
 export const citaActiva = c => c.estado === 'pendiente' || c.estado === 'llego';
+export const citaReal = c => c && !c.bloq;
 export function guardarCita(c) {
   const es = c.id && S.citas.some(x => x.id === c.id);
   const cita = Object.assign({ estado: 'pendiente', nota: '' }, c, { id: c.id || 'ci' + id() });
   const cuando = new Date(cita.t).toLocaleString('es', { weekday: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  cambiar(s => Object.assign({ citas: es ? s.citas.map(x => x.id === cita.id ? Object.assign({}, x, cita) : x) : s.citas.concat([cita]) }, nota(s, (es ? 'Cambió la cita de ' : 'Agendó a ') + (cita.nom || 'un cliente') + ' (' + cuando + ')')));
+  const msg = cita.bloq
+    ? (es ? 'Cambió el horario bloqueado' : 'Bloqueó horario') + ' (' + cuando + ')'
+    : (es ? 'Cambió la cita de ' : 'Agendó a ') + (cita.nom || 'un cliente') + ' (' + cuando + ')';
+  cambiar(s => Object.assign({ citas: es ? s.citas.map(x => x.id === cita.id ? Object.assign({}, x, cita) : x) : s.citas.concat([cita]) }, nota(s, msg)));
   return cita.id;
+}
+export function borrarBloqueo(cid) {
+  const c0 = S.citas.find(x => x.id === cid && x.bloq); if (!c0) return;
+  cambiar(s => Object.assign({ citas: s.citas.filter(x => x.id !== cid) }, nota(s, 'Liberó el horario ocupado')));
 }
 export function estadoCita(cid, estado, extra) {
   const c0 = S.citas.find(x => x.id === cid); if (!c0) return;

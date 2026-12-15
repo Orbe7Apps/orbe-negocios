@@ -176,8 +176,9 @@ button.item { width: 100%; background: none; border: 0; text-align: left; }
 .pc .hoja.sale { opacity: 0; transform: translate(-50%, -47%) scale(.96) !important; transition: opacity .24s ease, transform .26s cubic-bezier(.4,0,.8,.4) !important; }
 .pc .hoja.sale > * { animation: none; }
 .pc .hoja-cab .rayita { display: none; }
-.pc .hoja-pie { padding-bottom: 18px; flex-direction: row; }
+.pc .hoja-pie { padding-bottom: 18px; flex-direction: row; flex-wrap: wrap; }
 .pc .hoja-pie > * { flex: 1; }
+.pc .hoja-pie > .resumen-cita, .pc .hoja-pie > .fila { flex: 1 0 100%; min-width: 0; }
 .app-fondo { transition: transform .5s var(--spring), border-radius .5s var(--spring); transform-origin: 50% 50%; }
 .tel-raiz .app-fondo { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior-y: contain; background: var(--bg); }
 /* Con una hoja abierta la pantalla de atrás queda quieta (antes se achicaba y parecía un zoom). */
@@ -1783,8 +1784,14 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 .cg-cita.chica span { flex: none; }
 .cg-cita.llego { background: color-mix(in srgb, var(--amber) 18%, var(--surface)); border-left-color: var(--amber); }
 .cg-cita.cerrada { opacity: .55; }
-.cg-ahora { position: absolute; left: 56px; right: 0; height: 2px; background: var(--out); pointer-events: none; z-index: 2; }
-.cg-ahora span { position: absolute; left: -54px; top: -9px; padding: 1px 4px; border-radius: 6px; background: var(--surface); font-size: 10.5px; font-weight: 700; color: var(--out); }
+.cg-ahora { position: absolute; left: 56px; right: 0; height: 2px; background: var(--out); pointer-events: none; z-index: 3; }
+.cg-ahora span { position: absolute; left: -54px; top: -10px; padding: 2px 6px; border-radius: 999px; background: var(--out); font-size: 10px; font-weight: 700; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.pc .dias-agenda { margin: 0; padding: 4px 2px 6px; }
+.cg-bloq { position: absolute; left: 4px; right: 4px; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 7px 10px; overflow: hidden; border: 1px dashed color-mix(in srgb, var(--muted) 42%, var(--surface)); border-left: 3px solid var(--muted); border-radius: 10px; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--muted) 8%, var(--surface)), color-mix(in srgb, var(--muted) 8%, var(--surface)) 7px, var(--surface) 7px, var(--surface) 14px); color: var(--muted); font: inherit; text-align: left; cursor: pointer; z-index: 1; }
+.cg-bloq b { font-size: 12.5px; color: var(--ink); }
+.cg-bloq span { font-size: 11.5px; color: var(--muted); }
+.cita-fila.bloq { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--muted) 7%, var(--surface)), color-mix(in srgb, var(--muted) 7%, var(--surface)) 7px, var(--surface) 7px, var(--surface) 14px); border-left-color: var(--muted); }
+.cita-fila.bloq::before { background: var(--muted); }
 /* Tallas y colores en cuadrícula (como la maqueta) */
 .punto-color { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); }
 .chip .punto-color { margin-right: 2px; }
@@ -1826,7 +1833,9 @@ html, body { background: var(--fondo, var(--bg)); background-attachment: fixed; 
 /* ventanas: fondo agrupado y grupos en blanco */
 .hoja { background: var(--hoja-bg); }
 .pc .hoja { border: 0; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 30px 80px -10px rgba(20,16,60,.35); }
-.hoja .campo input, .hoja .campo select, .hoja .campo textarea, .hoja .buscador input { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.hoja .buscador { width: 100%; background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.hoja .campo input, .hoja .campo select, .hoja .campo textarea { background: var(--grupo-bg); border-color: transparent; box-shadow: var(--grupo-sombra); }
+.hoja .buscador input { background: transparent; border-color: transparent; box-shadow: none; }
 .hoja .campo input:focus, .hoja .campo select:focus, .hoja .campo textarea:focus { border-color: var(--accent); }
 .hoja .opcion { background: var(--grupo-bg); border-radius: 18px; padding: 10px 14px; min-height: 58px; box-shadow: var(--grupo-sombra); }
 .hoja .opcion + .opcion { margin-top: 8px; }

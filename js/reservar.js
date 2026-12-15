@@ -45,7 +45,7 @@ function App() {
   const elegidos = f.srv.map(id => pag.servicios.find(s => s.id === id)).filter(Boolean);
   const dur = Math.max(30, elegidos.reduce((a, s) => a + (s.dur || 30), 0));
   const ocupados = (pag.ocupado || []).concat(pag.pendientes || []);
-  const choca = (pro, t) => ocupados.some(o => (o.pro || '') === (pro || '') && o.t < t + dur * 60000 && o.t + (o.dur || 30) * 60000 > t);
+  const choca = (pro, t) => ocupados.some(o => (!o.pro || !pro || o.pro === pro) && o.t < t + dur * 60000 && o.t + (o.dur || 30) * 60000 > t);
   const pros = pag.pros || [];
   const conQuien = f.pro ? [f.pro] : pros.length ? pros.map(p => p.id) : [''];
   // Una hora se ofrece si alguna de las personas posibles trabaja y está libre.
