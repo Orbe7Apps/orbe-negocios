@@ -22,11 +22,17 @@ export function Clientes() {
   // Celular: la tarjeta solo dice el total; la lista de abajo ya va del que más debe al que menos (sin repetirlos).
   const vencidoTel = deben.filter(viejo).reduce((a, c) => a + c.deuda, 0);
 
-  const Resumen = html`<section class=${'tarjeta entra' + (tel ? ' resumen-deben' : '')} data-tour="deben" style=${tel ? null : 'background:var(--amber-soft);box-shadow:none'}>
-    <div class="fila" style="align-items:flex-start">
-      <span class="crece" style="display:flex;flex-direction:column;gap:2px"><span class="sub">Te deben</span><b class="num amber" style="font-size:24px;letter-spacing:-0.02em"><${Monto} v=${tot} f=${D.m} /></b>${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}</span>
-      <span class="pildora t-amb" style="flex-shrink:0">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
-    </div>
+  const Resumen = html`<section class=${'tarjeta entra' + (tel ? ' resumen-deben tel-centro' : '')} data-tour="deben" style=${tel ? null : 'background:var(--amber-soft);box-shadow:none'}>
+    ${tel ? html`<div class="pila" style="align-items:center;gap:4px">
+        <span class="sub">Te deben</span>
+        <b class="num amber" style="font-size:26px;letter-spacing:-0.02em"><${Monto} v=${tot} f=${D.m} /></b>
+        ${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}
+        <span class="pildora t-amb" style="margin-top:2px">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
+      </div>`
+      : html`<div class="fila" style="align-items:flex-start">
+        <span class="crece" style="display:flex;flex-direction:column;gap:2px"><span class="sub">Te deben</span><b class="num amber" style="font-size:24px;letter-spacing:-0.02em"><${Monto} v=${tot} f=${D.m} /></b>${D.dual && html`<span class="sub num">${D.st(tot)}</span>`}</span>
+        <span class="pildora t-amb" style="flex-shrink:0">${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</span>
+      </div>`}
     ${tel && vencidoTel > 0.004 && html`<span class="sub" style="display:block;margin-top:8px">De eso, <b class="out num">${D.m(vencidoTel)}</b> lleva más de 15 días.</span>`}
     ${tel && fiado && deben.filter(c => c.tel).length > 1 && html`<button type="button" class="btn2 chico verde toca" data-guia="recordar-todos" style="margin-top:12px" onClick=${() => abrir('recordarTodos')}><${Icono} n="movil" t=${14} />Recordar a todos</button>`}
     ${deben.length > 0 && !tel && html`<div style="margin-top:14px"><${BarrasH} total=${tot} datos=${deben.slice(0, 5).map((c, i) => ({ n: c.n, v: c.deuda, txt: D.m(c.deuda), c: viejo(c) ? 'var(--out)' : 'var(--amber)', sub: viejo(c) ? 'Desde ' + hace(c.desde) + ' · vencido' : 'Desde ' + hace(c.desde) }))} /></div>`}
